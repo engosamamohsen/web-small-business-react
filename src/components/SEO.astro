@@ -1,5 +1,6 @@
 ---
 import { clampDescription } from "@/lib/meta-text";
+import { pageRobots } from "@/lib/indexing";
 
 interface Props {
   title: string;
@@ -54,7 +55,10 @@ const fullImageURL = previewImage.startsWith('http') ? previewImage : new URL(pr
 const ogWidth = imageWidth ?? (usesDefaultImage ? 1200 : undefined);
 const ogHeight = imageHeight ?? (usesDefaultImage ? 630 : undefined);
 
-const robotsContent = noindex ? 'noindex, follow' : 'index, follow';
+// Q1: a Testing / QA store's pages say noindex, nofollow whatever the page asked for (src/lib/indexing.ts)
+const indexingState = Astro.locals.indexing;
+const robotsContent = pageRobots(indexingState, noindex);
+const hideCanonical = noindex || indexingState === 'qa';
 
 // Optional Google Search Console meta-tag verification. Only needed if you
 // verify via the HTML-tag method; DNS / domain-property verification needs nothing.
@@ -73,7 +77,7 @@ const structuredData = jsonLd
 <meta name="robots" content={robotsContent} />
 <meta name="googlebot" content={robotsContent} />
 {/* A page kept out of search results (404, cart, account…) names no canonical address */}
-{!noindex && <link rel="canonical" href={canonicalURL} />}
+{!hideCanonical && <link rel="canonical" href={canonicalURL} />}
 
 {googleSiteVerification && (
   <meta name="google-site-verification" content={googleSiteVerification} />

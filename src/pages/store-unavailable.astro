@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import { fetchSettings } from "@/hooks/fetchSettings";
 import { storeUnavailableStatus } from "@/lib/store-status";
+import { suspendedHeaders } from "@/lib/indexing";
 
 // Rendered on-demand: middleware rewrites every storefront route here when the
 // tenant's subscription has expired, or (with HTTP 404) when the store no longer
@@ -31,10 +32,15 @@ if (!storeMissing) {
     }
 }
 
-Astro.response.status = storeUnavailableStatus(storeMissing);
+// R1 (owner decision 2026-11-28): a suspended store answers 503 (temporary), never cached, so search engines keep
+// trying and the store is back as soon as it is reactivated. No Retry-After: a suspension has no known end.
+const suspended = !storeMissing && Boolean(Astro.locals.storeSuspended);
+Astro.response.status = storeUnavailableStatus(storeMissing, suspended);
 if (storeMissing) {
     Astro.response.headers.set("Cache-Control", "no-store");
     Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+} else if (suspended) {
+    for (const [name, value] of Object.entries(suspendedHeaders(null))) Astro.response.headers.set(name, value);
 }
 
 const pageTitle = shopName ? `${shopName} — غير متاح` : "المتجر غير متاح";

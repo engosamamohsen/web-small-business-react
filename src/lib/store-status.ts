@@ -37,9 +37,11 @@ export function decideStoreAccess(input: {
     return input.expired ? "expired" : "open";
 }
 
-/** HTTP status for the store-unavailable page. */
-export function storeUnavailableStatus(missing: boolean): number {
-    return missing ? 404 : 200;
+/** HTTP status for the store-unavailable page: 404 for a store that doesn't exist, 503 (temporarily unavailable,
+ *  R1) for a suspended / expired store, 200 when the page is opened directly on an open store. */
+export function storeUnavailableStatus(missing: boolean, suspended: boolean = false): number {
+    if (missing) return 404;
+    return suspended ? 503 : 200;
 }
 
 // ── Per-host caches ──────────────────────────────────────────────────────────

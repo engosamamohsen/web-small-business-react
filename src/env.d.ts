@@ -32,6 +32,10 @@ declare namespace App {
         // The tenant API says this store doesn't exist (deleted): every page is the
         // store-unavailable page with HTTP 404. See src/lib/store-status.ts.
         storeMissing?: boolean;
+        // R1: the store is suspended / expired: every page is the store-unavailable page with HTTP 503.
+        storeSuspended?: boolean;
+        // What search engines may do with this store now (src/lib/indexing.ts): normal, qa, suspended, missing.
+        indexing?: import("@/lib/indexing").IndexingState;
         // Set by src/middleware.ts for the sitemap's last known-good copy (src/lib/sitemap.ts sitemapTrust):
         // true only when THIS request positively confirmed the store is open (settings answered OK, not
         // expired) and, on a custom domain, that the domain is connected. A failed lookup is never true.

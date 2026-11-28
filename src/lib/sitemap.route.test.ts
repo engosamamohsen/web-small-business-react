@@ -99,7 +99,7 @@ describe("GET /sitemap.xml through the real route and real HTTP", () => {
 
         expect(res.status).toBe(200);
         expect(res.headers.get("Content-Type")).toBe("application/xml; charset=utf-8");
-        expect(res.headers.get("Cache-Control")).toBe("public, max-age=3600");
+        expect(res.headers.get("Cache-Control")).toBe("public, max-age=30");
         expect(body.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
         expect((body.match(/<loc>https:\/\/emandbuild\.com\/product\//g) ?? []).length).toBe(250);
         expect(errors).toHaveLength(0);
@@ -162,13 +162,13 @@ describe("GET /sitemap.xml: last known-good copy through the real route", () => 
     beforeEach(() => vi.useFakeTimers({ toFake: ["Date"] }));
     afterEach(() => vi.useRealTimers());
 
-    it("active store + connected domain + a 429 from the store API → the last complete copy, 5-minute cache, X-Sitemap-Stale", async () => {
+    it("active store + connected domain + a 429 from the store API → the last complete copy, 30-second cache, X-Sitemap-Stale", async () => {
         const good = await at(start, "ok", "https://stale-ok.example.com", confirmed);
         const stale = await at(later, "429", "https://stale-ok.example.com", confirmed);
 
         expect(stale.res.status).toBe(200);
         expect(stale.body).toBe(good.body);
-        expect(stale.res.headers.get("Cache-Control")).toBe("public, max-age=300");
+        expect(stale.res.headers.get("Cache-Control")).toBe("public, max-age=30");
         expect(stale.res.headers.get("X-Sitemap-Stale")).toBe("660");
         expect(errors.map((l) => JSON.parse(l).event)).toEqual(["sitemap_failed", "sitemap_served_stale"]);
     });

@@ -63,6 +63,9 @@ export type SettingsResponse = {
   custom_domain?: string | null;
   // Shipping policy (S1): the product page's shipping texts and the JSON-LD shippingDetails (src/lib/store-policies.ts).
   shipping?: ShippingPolicy | null;
+  // Q1 (Laravel docs/store-activation-plan.md 11): a Testing / QA store. Open as usual, but every page says
+  // noindex, nofollow, the sitemap is empty and robots.txt has no Sitemap line (src/lib/indexing.ts).
+  never_index?: boolean;
   // Top-level sibling of `data` in the setting-profile response. Drives the
   // expired-store lockout (see src/lib/subscription.ts + src/middleware.ts).
   current_subscription_plan?: CurrentSubscriptionPlan | null;
@@ -84,10 +87,12 @@ const FETCH_TIMEOUT = 10000;
 const SETTINGS_CACHE_KEY = "app_settings";
 const SETTINGS_CACHE_TIMESTAMP_KEY = "app_settings_timestamp";
 const CACHE_DURATION = 1000 * 60 * 15; // 15 minutes — storefront settings (e.g. WhatsApp number) propagate within this window on the client
-const SERVER_CACHE_DURATION = 1000 * 60 * 5; // 5 minutes on server
-// After this age a cached entry is still served, but refreshed in the background, so a
-// deleted store is noticed (and its cache dropped) within about a minute, not five.
-const SERVER_REVALIDATE_AFTER = 1000 * 60;
+// Server cache: an entry is never served when older than this. The indexing state in these settings (QA mode,
+// suspension: src/lib/indexing.ts) must reach every page, robots.txt and the sitemap within 60 seconds of a change
+// (Laravel docs/store-activation-plan.md, Q1 gate G6): 30 s here + at most 30 s of HTTP caching (INDEXING_MAX_AGE).
+export const SERVER_CACHE_DURATION = 1000 * 30;
+// After this age a cached entry is still served, but refreshed in the background.
+const SERVER_REVALIDATE_AFTER = 1000 * 15;
 
 // ===== Server-side Cache =====
 // Keyed by apiBase so different tenants never share cached settings.
@@ -104,6 +109,7 @@ const serverSettingsCache = new Map<
     booking: BookingSetting;
     custom_domain: string | null;
     shipping: ShippingPolicy | null;
+    never_index: boolean;
     timestamp: number;
   }
 >();
@@ -206,6 +212,7 @@ async function fetchSettingsBase(token?: string, baseUrl?: string): Promise<Sett
       booking: bookingFromSettings(result.booking),
       custom_domain: typeof result.custom_domain === "string" ? result.custom_domain : null,
       shipping: shippingPolicyFrom(result.shipping),
+      never_index: result.never_index === true,
       is_login: result.is_login ?? false,
       cart_count: result.cart_count ?? 0,
       ok: true,
@@ -253,6 +260,7 @@ export async function fetchSettings(
           booking: cached.booking,
           custom_domain: cached.custom_domain,
           shipping: cached.shipping,
+          never_index: cached.never_index,
           ok: true,
           status: 200,
         };
@@ -314,6 +322,7 @@ function refresh(
             booking: result.booking ?? { enabled: false },
             custom_domain: result.custom_domain ?? null,
             shipping: result.shipping ?? null,
+            never_index: result.never_index === true,
             timestamp: Date.now(),
           });
         } else {

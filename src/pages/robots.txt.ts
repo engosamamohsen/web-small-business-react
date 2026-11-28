@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { getSiteOrigin } from "@/lib/site-origin";
+import { robotsTxt } from "@/lib/indexing";
 
 // Per-tenant robots.txt. The Sitemap directive must be an absolute URL, so it
 // has to reflect the requesting tenant's own host — a static file can't (every
@@ -18,25 +19,7 @@ export const GET: APIRoute = ({ request, url, locals }) => {
         });
     }
 
-    const body =
-        [
-            "User-agent: *",
-            "Allow: /",
-            "",
-            "# Utility pages — not useful in search results",
-            "Disallow: /shop/cart",
-            "Disallow: /shop/checkout",
-            "Disallow: /auth/",
-            "Disallow: /user/",
-            "Disallow: /order/",
-            "",
-            `Sitemap: ${origin}/sitemap.xml`,
-        ].join("\n") + "\n";
-
-    return new Response(body, {
-        headers: {
-            "Content-Type": "text/plain; charset=utf-8",
-            "Cache-Control": "public, max-age=3600",
-        },
-    });
+    // Always valid and crawlable. A suspended (R1) or Testing / QA (Q1) store has no Sitemap line; never
+    // `Disallow: /`, so search engines can still see the 503 / noindex answers (src/lib/indexing.ts).
+    return robotsTxt(origin, locals.indexing);
 };

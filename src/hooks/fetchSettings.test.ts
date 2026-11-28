@@ -100,13 +100,14 @@ describe("fetchSettings for a deleted store", () => {
     expect(again.data).toBeUndefined();
   });
 
-  it("refreshes a cached store in the background after a minute and forgets it when it's gone", async () => {
+  it("refreshes a cached store in the background after 15 seconds and forgets it when it's gone", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const host = "https://admin-later.cashierthru.com/api/";
     vi.stubGlobal("fetch", async () => live());
     await fetchSettings(undefined, true, host);
 
-    vi.setSystemTime(Date.now() + 2 * 60 * 1000);
+    // Older than the 15 s revalidate point, younger than the 30 s limit (Q1 gate G6: indexing state ≤ 60 s)
+    vi.setSystemTime(Date.now() + 20 * 1000);
     let calls = 0;
     vi.stubGlobal("fetch", async () => {
       calls++;

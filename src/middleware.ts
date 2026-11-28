@@ -14,6 +14,7 @@ import type { CarrierProfile } from "@/lib/shipping/types";
 import type { APIContext, MiddlewareNext } from "astro";
 import { forgetSitemap, sitemapStoreKey, sitemapTrust } from "@/lib/sitemap";
 import { getSiteOrigin } from "@/lib/site-origin";
+import { decideIndexing, isSeoFile, withIndexingHeaders } from "@/lib/indexing";
 
 // Store mode for this request (basic / premium), read by storeConfig on the server.
 // See src/lib/store-config.ts.
@@ -192,11 +193,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
     // target page's own data fetches never run.
     //
     // Guards:
-    //   • only GET navigations (forms/asset requests are left alone)
+    //   • only GET and HEAD navigations (forms/asset requests are left alone; HEAD gets the same answer as GET,
+    //     so a `curl -I` check sees the real status and headers)
     //   • skip the lockout page itself — rewrite re-runs middleware, so checking
     //     it again would loop
     //   • fetchSettings fails OPEN (network/API error → store stays available)
-    const isGet = context.request.method === "GET";
+    const isGet = context.request.method === "GET" || context.request.method === "HEAD";
     const isLockoutPage = context.url.pathname === STORE_UNAVAILABLE_PATH;
     context.locals.plan = "basic";
     context.locals.socialLogin = [];
@@ -205,6 +207,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
     context.locals.booking = { enabled: false };
     context.locals.shopType = null;
     context.locals.storeMissing = context.locals.storeMissing ?? false; // kept across the rewrite below
+    context.locals.storeSuspended = context.locals.storeSuspended ?? false; // kept across the rewrite below
+    context.locals.indexing = context.locals.indexing ?? "normal";
     if (isGet && !isLockoutPage) {
         // Tracking test view (?ct_debug=1, the dashboard's "Test in my browser"):
         // load fresh settings so it shows what was saved a second ago, plus the test panel.
@@ -236,7 +240,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
                 settingsOk: Boolean(settings.ok),
                 access,
             });
-            if (trust.forget) forgetSitemap(siteOrigin); // store gone or expired: drop its sitemap
+            // R1 / Q1 (src/lib/indexing.ts): missing → suspended → (only then) QA mode → normal
+            const indexing = decideIndexing({ access, neverIndex: settings.ok && settings.never_index === true, tenantUnknown });
+            context.locals.indexing = indexing;
+            // store gone, expired or in QA mode: drop its sitemap, so no stale copy is ever served
+            if (trust.forget || indexing === "qa") forgetSitemap(siteOrigin);
             context.locals.storeVerified = trust.storeVerified;
             // Which store answered: a custom domain that moved to another store never gets the old one's sitemap
             context.locals.storeKey = settings.ok && !tenantUnknown ? sitemapStoreKey(apiBase, settings.data) : null;
@@ -293,7 +301,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
                 context.locals.theme = settings.data.storefront_theme;
             }
             if (access === "expired") {
-                return context.rewrite(STORE_UNAVAILABLE_PATH);
+                // R1: robots.txt (crawlable, no Sitemap line) and sitemap.xml (empty) answer for themselves;
+                // every other page is the store-unavailable page with 503 (src/pages/store-unavailable.astro).
+                if (!isSeoFile(context.url.pathname)) {
+                    context.locals.storeSuspended = true;
+                    return context.rewrite(STORE_UNAVAILABLE_PATH);
+                }
             }
         } catch {
             // fail open — never lock out a store because the settings call hiccuped
@@ -301,7 +314,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
 
     // Render the page inside this store's mode, so storeConfig answers for this store only.
-    return planContext.run(context.locals.plan, () =>
-        bookingContext.run(Boolean(context.locals.booking?.enabled), () => next()),
+    // A QA store's pages also get X-Robots-Tag: noindex, nofollow and no-store (src/lib/indexing.ts).
+    return withIndexingHeaders(
+        planContext.run(context.locals.plan, () =>
+            bookingContext.run(Boolean(context.locals.booking?.enabled), () => next()),
+        ),
+        context.locals.indexing,
+        context.url.pathname,
     );
 });

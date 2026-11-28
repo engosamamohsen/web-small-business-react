@@ -101,7 +101,7 @@ describe("sitemap.xml from v1/sitemap", () => {
         const { res, body } = await run(SUB, api.fetcher);
 
         expect(res.status).toBe(200);
-        expect(res.headers.get("Cache-Control")).toBe("public, max-age=3600");
+        expect(res.headers.get("Cache-Control")).toBe("public, max-age=30"); // ≤ 30 s: Q1/R1 changes show within 60 s
         expect(res.headers.get("Content-Type")).toContain("application/xml");
         expect(api.calls).toEqual(["v1/sitemap"]);
         const urls = locs(body);
@@ -510,14 +510,15 @@ describe("last known-good sitemap: serving it", () => {
         return r.body;
     }
 
-    it("serves the last complete copy with a 5-minute cache header, X-Sitemap-Stale and a log line when the store is confirmed", async () => {
+    it("serves the last complete copy with a 30-second cache header, X-Sitemap-Stale and a log line when the store is confirmed", async () => {
         const good = await goodCopy(CUSTOM, 0);
         const t = CACHE_TTL_MS + 60_000; // rebuild needed, copy is 11 minutes old
         const { res, body, logs } = await run(CUSTOM, failing().fetcher, { now: () => t, staleAllowed: true });
 
         expect(res.status).toBe(200);
         expect(body).toBe(good);
-        expect(res.headers.get("Cache-Control")).toBe("public, max-age=" + STALE_MAX_AGE_SECONDS);
+        // HTTP caching of the stale copy is capped at 30 s too (Q1/R1: a change shows within 60 s)
+        expect(res.headers.get("Cache-Control")).toBe("public, max-age=30");
         expect(STALE_MAX_AGE_SECONDS).toBe(300);
         expect(res.headers.get("X-Sitemap-Stale")).toBe(String(Math.floor(t / 1000)));
         expect(res.headers.get("Content-Type")).toBe("application/xml; charset=utf-8");
@@ -592,7 +593,7 @@ describe("last known-good sitemap: serving it", () => {
 
         const fresh = await run(SUB, fakeApi(() => sitemapApi(products(7))).fetcher, { now: () => t, staleAllowed: true });
         expect(fresh.res.status).toBe(200);
-        expect(fresh.res.headers.get("Cache-Control")).toBe("public, max-age=3600");
+        expect(fresh.res.headers.get("Cache-Control")).toBe("public, max-age=30");
         expect(fresh.res.headers.get("X-Sitemap-Stale")).toBeNull();
         expect(locs(fresh.body).filter((u) => u.includes("/product/"))).toHaveLength(7);
 

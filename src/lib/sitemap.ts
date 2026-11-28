@@ -16,6 +16,7 @@
 import { buildProductPath } from "@/lib/product-url";
 import { categoryPagePath } from "@/lib/category/category-param";
 import { SERVICES_PATH, servicePath } from "@/lib/booking/seo";
+import { INDEXING_MAX_AGE_SECONDS } from "@/lib/indexing";
 
 export interface FetchResult {
     ok: boolean;
@@ -474,9 +475,10 @@ function ok(body: string): Response {
     return new Response(body, {
         headers: {
             "Content-Type": "application/xml; charset=utf-8",
-            // Cache at the edge/CDN for an hour; catalogue changes pick up next pull. Only a complete
-            // sitemap ever gets this header.
-            "Cache-Control": "public, max-age=3600",
+            // Short HTTP caching: a QA-mode switch or a suspension must show within 60 s end to end
+            // (src/lib/indexing.ts; the 10-minute in-memory copy is checked against that state first).
+            // Only a complete sitemap ever gets this header.
+            "Cache-Control": "public, max-age=" + INDEXING_MAX_AGE_SECONDS,
         },
     });
 }
@@ -503,7 +505,7 @@ function lastKnownGood(
     return new Response(entry.body, {
         headers: {
             "Content-Type": "application/xml; charset=utf-8",
-            "Cache-Control": "public, max-age=" + STALE_MAX_AGE_SECONDS,
+            "Cache-Control": "public, max-age=" + Math.min(STALE_MAX_AGE_SECONDS, INDEXING_MAX_AGE_SECONDS),
             "X-Sitemap-Stale": String(ageSeconds),
         },
     });
