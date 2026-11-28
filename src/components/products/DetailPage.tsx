@@ -7,7 +7,7 @@ import { useSettingsData } from "@/providers/SettingsProvider";
 import type { SettingsData } from "@/providers/SettingsProvider";
 import { buildWhatsAppLink, resolveWhatsappNumber } from "@/lib/whatsapp-order";
 import { toCartVariations } from "@/lib/product/variations";
-import type { ShippingTexts } from "@/lib/store-policies";
+import type { ReturnTexts, ShippingTexts } from "@/lib/store-policies";
 
 // Detail sub-components
 import {
@@ -28,11 +28,14 @@ export default function DetailPage({
     product,
     settings: settingsProp,
     shippingTexts,
+    returnTexts,
 }: {
     product: ProductType;
     settings?: SettingsData | null;
     /** The store's shipping policy lines from the store API (S1, src/lib/store-policies.ts); null keeps the old text. */
     shippingTexts?: ShippingTexts | null;
+    /** The store's return policy from the store API (S2, src/lib/store-policies.ts); null keeps the old text. */
+    returnTexts?: ReturnTexts | null;
 }) {
     const [isCartOpen, setIsCartOpen] = useState(false);
     // Prefer explicitly-passed prop (works across Astro island boundaries)
@@ -191,6 +194,26 @@ export default function DetailPage({
                 <div className="mt-6 w-full space-y-4">
                     {/* Return Policy */}
                     <PolicySection title="سياسة العائدات" icon="↩️">
+                        {returnTexts ? (
+                            <div className="space-y-4 text-right">
+                                {returnTexts.sections.map((section, i) => (
+                                    <section key={i}>
+                                        {section.title && <h3 className="mb-2 font-bold text-slate-700">{section.title}</h3>}
+                                        <ul className="space-y-1.5 text-slate-600">
+                                            {section.items.map((item, j) => (
+                                                <li key={j} className="flex gap-2"><span>•</span><span>{item}</span></li>
+                                            ))}
+                                        </ul>
+                                    </section>
+                                ))}
+                                {returnTexts.note && (
+                                    <section>
+                                        <h3 className="mb-2 font-bold text-slate-700">شروط إضافية</h3>
+                                        <p className="whitespace-pre-line text-slate-600">{returnTexts.note}</p>
+                                    </section>
+                                )}
+                            </div>
+                        ) : (
                         <div className="space-y-4 text-right">
                             <section>
                                 <h3 className="mb-2 font-bold text-slate-700">شروط العودة</h3>
@@ -221,6 +244,7 @@ export default function DetailPage({
                                 </ul>
                             </section>
                         </div>
+                        )}
                     </PolicySection>
 
                     {/* COD Policy */}

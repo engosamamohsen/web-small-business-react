@@ -23,6 +23,7 @@ import { fetchSettings } from "@/hooks/fetchSettings";
 import { fetchHook } from "@/hooks/fetch-hook";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { buildStoreOrganization, normalizeKeywords } from "@/lib/seo";
+import { productReturnPolicy } from "@/lib/store-policies";
 import { resolveWhatsappNumber } from "@/lib/whatsapp-order";
 import packageJson from "../../package.json";
 import { Product } from "@/lib/product/product";
@@ -270,7 +271,9 @@ const foodBusiness = salonHome
 // A salon home adds the store as a BeautySalon / LocalBusiness with its services, and offers no
 // product search box unless it sells products.
 const homeJsonLd = [
-    buildStoreOrganization(settingsData, siteOrigin),
+    // The store-wide return policy (S2) only when the store has products to return: a services-only store (salon,
+    // service business, or any store with no active products) declares none.
+    buildStoreOrganization(settingsData, siteOrigin, { returnPolicy: storeSells ? productReturnPolicy(settingsResponse?.returns) : null }),
     ...(salonHome ? [buildSalonBusinessJsonLd(settingsData, siteOrigin, salonServices)] : []),
     ...(foodBusiness ? [foodBusiness] : []),
     ...(categorySeo ? [categorySeo.breadcrumb] : []),

@@ -74,3 +74,80 @@ export function productShippingDetails(policy: ShippingPolicy | null | undefined
 
     return g;
 }
+
+// ─── Return policy (S2, 2026-11-28) ─────────────────────────────────────────────────────────────────────────
+//
+// The backend (StorePolicies::returns) builds the product page's «سياسة العائدات» AND the Product JSON-LD
+// `offers.hasMerchantReturnPolicy`. Older store APIs send no `returns`: the page keeps its previous text and no
+// return policy is added to the JSON-LD. The owner's note is website-only and never part of `google`.
+
+export interface ReturnSection {
+    title: string | null;
+    items: string[];
+}
+
+export interface ReturnTexts {
+    sections: ReturnSection[];
+    note: string | null;
+}
+
+export interface ReturnsPolicy {
+    kind?: "food" | "online";
+    effective?: "window" | "none";
+    days?: number | null;
+    google: Record<string, unknown> | null;
+    texts?: { ar?: ReturnTexts; en?: ReturnTexts };
+}
+
+/** The return policy from the setting-profile response, or null when absent or malformed. */
+export function returnsPolicyFrom(raw: unknown): ReturnsPolicy | null {
+    if (!raw || typeof raw !== "object") return null;
+    const r = raw as Record<string, unknown>;
+    return {
+        kind: r.kind === "food" || r.kind === "online" ? r.kind : undefined,
+        effective: r.effective === "window" || r.effective === "none" ? r.effective : undefined,
+        days: typeof r.days === "number" ? r.days : null,
+        google: r.google && typeof r.google === "object" ? (r.google as Record<string, unknown>) : null,
+        texts: r.texts && typeof r.texts === "object" ? (r.texts as ReturnsPolicy["texts"]) : undefined,
+    };
+}
+
+const isText = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
+
+/** The policy sections + note in this language (Arabic when English is missing), or null to keep the old text. */
+export function returnTexts(policy: ReturnsPolicy | null | undefined, lang: "ar" | "en" = "ar"): ReturnTexts | null {
+    const set = policy?.texts?.[lang] ?? policy?.texts?.ar;
+    if (!set || !Array.isArray(set.sections) || set.sections.length === 0) return null;
+    const sections = set.sections;
+    const ok = sections.every(
+        (s) => s && (s.title === null || isText(s.title)) && Array.isArray(s.items) && s.items.length > 0 && s.items.every(isText),
+    );
+    if (!ok) return null;
+    return { sections, note: isText(set.note) ? set.note : null };
+}
+
+const RETURN_WINDOW = "https://schema.org/MerchantReturnFiniteReturnWindow";
+const RETURN_NOT_PERMITTED = "https://schema.org/MerchantReturnNotPermitted";
+
+/**
+ * Google's MerchantReturnPolicy for the store, only when it meets Google's requirements:
+ * applicableCountry EG + returnPolicyCategory; a finite window also needs whole merchantReturnDays ≥ 1.
+ * It is rebuilt from those fields only: no returnMethod, returnFees, refund type or note ever passes, because the
+ * merchant chooses none of them (owner review 2026-11-28). Used on the Organization (src/lib/seo.ts).
+ */
+export function productReturnPolicy(policy: ReturnsPolicy | null | undefined): Record<string, unknown> | undefined {
+    const g = policy?.google;
+    if (!g || g["@type"] !== "MerchantReturnPolicy" || g.applicableCountry !== "EG") return undefined;
+    if (g.returnPolicyCategory === RETURN_NOT_PERMITTED) {
+        return { "@type": "MerchantReturnPolicy", applicableCountry: "EG", returnPolicyCategory: RETURN_NOT_PERMITTED };
+    }
+    if (g.returnPolicyCategory !== RETURN_WINDOW) return undefined;
+    const days = g.merchantReturnDays;
+    if (typeof days !== "number" || !Number.isInteger(days) || days < 1) return undefined;
+    return {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "EG",
+        returnPolicyCategory: RETURN_WINDOW,
+        merchantReturnDays: days,
+    };
+}

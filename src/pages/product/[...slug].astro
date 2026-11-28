@@ -15,7 +15,7 @@ import { productPageJsonLd } from "@/lib/product-schema";
 import { buildProductPath, parseProductPath } from "@/lib/product-url";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { buildStoreOrganization, storeOrganizationId } from "@/lib/seo";
-import { productShippingDetails, shippingTexts } from "@/lib/store-policies";
+import { productReturnPolicy, productShippingDetails, returnTexts, shippingTexts } from "@/lib/store-policies";
 import packageJson from "../../../package.json";
 import type { ProductType } from "@/lib/types";
 
@@ -120,10 +120,13 @@ const productImage: string | undefined = productImages[0];
 // about / contact + facebook/instagram via sameAs), built from the tenant's
 // settings and linked as the offer's seller by @id, so the brand + social data
 // is present on product pages too.
-const storeOrg = buildStoreOrganization(settingsData, siteOrigin);
 // Shipping (S1): exactly what the store API built (StorePolicies), only when complete and valid (src/lib/store-policies.ts).
 const shippingDetails = productShippingDetails(settingsResponse?.shipping);
 const shippingPolicyTexts = shippingTexts(settingsResponse?.shipping, "ar");
+// Returns (S2): the store-wide policy goes on the Organization (hasMerchantReturnPolicy), sent on every product
+// page whether or not the Product itself is sent (P1), and the page shows the same policy's text.
+const returnPolicyTexts = returnTexts(settingsResponse?.returns, "ar");
+const storeOrg = buildStoreOrganization(settingsData, siteOrigin, { returnPolicy: productReturnPolicy(settingsResponse?.returns) });
 // Product JSON-LD only for a product with a real price (src/lib/product-schema.ts, owner decision 2026-11-28):
 // a "price on request" product sends just the Organization; the page itself stays indexable.
 const schema = JSON.stringify(
@@ -173,6 +176,7 @@ export const prerender = false;
                 product={productData}
                 settings={settingsData}
                 shippingTexts={shippingPolicyTexts}
+                returnTexts={returnPolicyTexts}
                 client:load
             />
         </main>
