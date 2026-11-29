@@ -65,4 +65,9 @@ describe("listing page title", () => {
         expect(listingTitle(p("view=all"), cats, "منتجاتنا")).toBe("منتجاتنا");
         expect(listingTitle(p("category=99-x"), cats, "منتجاتنا")).toBe("منتجاتنا");
     });
+    it("names the sub-category on its page", () => {
+        const withSubs = [{ id: 5, name: "مخبوزات", subcategories: [{ id: 9, name: "كرواسون" }] }];
+        expect(listingTitle(p("category=5-bread&sub_category=9-x"), withSubs, "منتجاتنا")).toBe("كرواسون");
+        expect(listingTitle(p("category=5-bread&sub_category=77"), withSubs, "منتجاتنا")).toBe("مخبوزات");
+    });
 });

@@ -2,11 +2,12 @@
    Logical properties: the title sits on the start side and "More" on the end side in RTL and LTR. */
 .ct-homesecs { display: flex; flex-direction: column; gap: 2rem; padding-block: 1.5rem 2.5rem; }
 .ct-homesec__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block-end: .75rem; }
-.ct-homesec__title { margin: 0; font-size: 1.25rem; font-weight: 800; line-height: 1.3; min-width: 0; }
+/* Row titles are the page's section headings (<h2>): big enough to scan the page by, smaller than the hero's <h1> */
+.ct-homesec__title { margin: 0; font-size: clamp(1.35rem, 1.05rem + 1vw, 1.75rem); font-weight: 800; line-height: 1.3; min-width: 0; }
 .ct-homesec__title a { color: inherit; text-decoration: none; }
 .ct-homesec__title a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .ct-homesec--offers .ct-homesec__title::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-inline-end: .5rem; border-radius: 50%; background: var(--main-color, #F47C20); vertical-align: middle; }
-.ct-homesec__more { display: inline-flex; align-items: center; gap: .25rem; flex: none; min-height: 44px; padding-inline: .75rem; border-radius: 999px; font-weight: 700; font-size: .95rem; color: #0d7a73; text-decoration: none; }
+.ct-homesec__more { display: inline-flex; align-items: center; gap: .25rem; flex: none; min-height: 44px; padding-inline: .75rem; border-radius: 999px; font-weight: 700; font-size: 1rem; color: #0d7a73; text-decoration: none; }
 .ct-homesec__more:hover { background: rgba(13, 122, 115, .08); }
 .ct-homesec__more:focus-visible, .ct-homesec__title a:focus-visible, .ct-homesecs__allbtn:focus-visible { outline: 3px solid #0d7a73; outline-offset: 2px; }
 [dir="ltr"] .ct-homesec__more svg { transform: scaleX(-1); }
@@ -39,11 +40,31 @@
 .ct-listbar__crumbs [aria-current] { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ct-listbar__sep { flex: none; opacity: .6; }
 [dir="ltr"] .ct-listbar__sep { transform: scaleX(-1); }
-.ct-listbar__pick { display: flex; align-items: center; gap: .5rem; margin: 0; flex: 1 1 220px; max-width: 360px; }
+/* min-width 0: a long category name in the dropdown must not stretch the page on phones */
+.ct-listbar__pick { display: flex; align-items: center; gap: .5rem; margin: 0; flex: 1 1 220px; min-width: 0; max-width: min(360px, 100%); }
 .ct-listbar__label { font-weight: 700; flex: none; }
-.ct-listbar__select { flex: 1; min-width: 0; min-height: 44px; padding-inline: .75rem 2rem; border: 1px solid #cbd5e1; border-radius: .75rem; background-color: #fff; font: inherit; color: #0f172a; }
+.ct-listbar__select { flex: 1; min-width: 0; width: 100%; text-overflow: ellipsis; min-height: 44px; padding-inline: .75rem 2rem; border: 1px solid #cbd5e1; border-radius: .75rem; background-color: #fff; font: inherit; color: #0f172a; }
 .ct-listbar__select:focus-visible { outline: 3px solid #0d7a73; outline-offset: 1px; }
-@media (max-width: 575.98px) { .ct-listbar__pick { max-width: none; } }
+@media (max-width: 575.98px) { .ct-listbar__pick { max-width: 100%; } }
+/* A department's sub-categories under the bar: one row of pills that scrolls sideways on phones, 44 px targets */
+.ct-listbar__subs { flex: 1 1 100%; min-width: 0; }
+.ct-listbar__subs ul { display: flex; gap: .5rem; margin: 0; padding: 0 0 .25rem; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.ct-listbar__subs li { flex: none; }
+.ct-listbar__subs a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 1rem; border: 1px solid var(--t-line, #cbd5e1); border-radius: 999px; background: var(--t-surface, #fff); color: var(--t-ink, #0f172a); font-weight: 600; text-decoration: none; white-space: nowrap; transition: border-color .15s ease, color .15s ease; }
+.ct-listbar__subs a:hover { border-color: var(--main-color, #16A39B); color: var(--main-color, #16A39B); }
+.ct-listbar__subs a[aria-current="page"] { border-color: var(--main-color, #16A39B); background: var(--main-color, #16A39B); color: var(--t-accent-ink, #fff); }
+.ct-listbar__subs a:focus-visible { outline: 3px solid #0d7a73; outline-offset: 2px; }
 
 /* Salon's display face (Markazi Text) draws small for its size: its row titles get the room the other themes' do */
-[data-theme="salon"] .ct-homesec__title { font-size: 1.6rem; font-weight: 700; }
+[data-theme="salon"] .ct-homesec__title { font-size: clamp(1.7rem, 1.3rem + 1.3vw, 2.2rem); font-weight: 700; }
+
+/* The themes (not Classic): a short accent bar under each row title, on its start side, that grows on hover */
+.ct-homesecs:not(.ct-homesecs--classic) .ct-homesec__title a {
+  padding-block-end: .35rem;
+  background: linear-gradient(var(--main-color, #16A39B), var(--main-color, #16A39B)) no-repeat right bottom / 2.25rem 3px;
+}
+[dir="ltr"] .ct-homesecs:not(.ct-homesecs--classic) .ct-homesec__title a { background-position: left bottom; }
+.ct-homesecs:not(.ct-homesecs--classic) .ct-homesec__title a:hover { text-decoration: none; background-size: 100% 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ct-homesecs:not(.ct-homesecs--classic) .ct-homesec__title a { transition: background-size .3s ease; }
+}

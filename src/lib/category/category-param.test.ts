@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoryParam, inPlaceClick, isPlainClick, isSelectedCategory } from "./category-param";
+import { categoryPagePath, categoryParam, inPlaceClick, isPlainClick, isSelectedCategory, subCategoryPagePath } from "./category-param";
 import { idFromParam } from "@/lib/products-query";
 
 // ?category= of a category chip (CategorySwiper). A category without a slug crashed the home page (2026-11-23).
@@ -67,5 +67,17 @@ describe("category link clicks", () => {
         const newTab = { button: 0, ctrlKey: true, prevented: false, preventDefault() { this.prevented = true; } };
         onClick(newTab);
         expect([ran, newTab.prevented]).toEqual([1, false]);
+    });
+});
+
+describe("subCategoryPagePath", () => {
+    it("is the parent's page plus the sub-category", () => {
+        const parent = { id: 7, name: "بديل خشب" };
+        expect(subCategoryPagePath(parent, { id: 12, name: "فيوتيك" })).toBe(`${categoryPagePath(parent)}&sub_category=12-فيوتيك`);
+        expect(subCategoryPagePath(parent, { id: 12 })).toBe(`${categoryPagePath(parent)}&sub_category=12`);
+    });
+    it("falls back to the parent's page without a sub-category id", () => {
+        expect(subCategoryPagePath({ id: 7, name: "x" }, null)).toBe(categoryPagePath({ id: 7, name: "x" }));
+        expect(subCategoryPagePath(null, { id: 3 })).toBe("/");
     });
 });

@@ -1,0 +1,49 @@
+---
+// The "sections" home page rows (docs/home-layout.md), each row its own island: it hydrates (add-to-cart buttons,
+// row arrows) only when it comes near the screen, so a store with 20 rows doesn't wake them all at once.
+// Animation: the themes that move (theme.motion other than "none") bring each row in with AstroAnimate's ScaleIn
+// (@astroanimate/core, MIT): the row is visible without JavaScript, hidden only once its script runs, and left
+// still for visitors who ask for reduced motion. Classic (motion "none") gets no animation.
+import ScaleIn from "@astroanimate/core/ScaleIn";
+import { HomeSectionRow } from "@/components/Home/HomeSections";
+import { ALL_PRODUCTS_PATH, HOME_STRINGS, OFFERS_PATH, sectionPath, type HomeSectionsData } from "@/lib/home-sections";
+
+interface Props {
+    data: HomeSectionsData;
+    classic: boolean;
+    defaultImage?: string;
+    /** Entrance animation per row (the theme moves). */
+    animate: boolean;
+}
+
+const { data, classic, defaultImage, animate } = Astro.props;
+
+const rows = [
+    ...(data.offers
+        ? [{ id: "home-offers", title: HOME_STRINGS.offers, href: OFFERS_PATH, row: data.offers, offers: true }]
+        : []),
+    ...data.sections.map((section) => ({
+        id: `home-cat-${section.category.id}`,
+        title: section.category.name,
+        href: sectionPath(section.category),
+        row: section,
+        offers: false,
+    })),
+];
+const wrapClass = classic ? "ct-homesecs ct-homesecs--classic container relative mx-auto px-4 sm:px-6 lg:px-8" : "ct-homesecs ct-wrap";
+---
+
+<div class={wrapClass}>
+    {rows.map((r) =>
+        animate ? (
+            <ScaleIn enhance once initialScale={0.97} duration={520} easing="cubic-bezier(0.22, 1, 0.36, 1)" margin="0px 0px -8% 0px" class="ct-homesec__in">
+                <HomeSectionRow id={r.id} title={r.title} href={r.href} row={r.row} classic={classic} defaultImage={defaultImage} offers={r.offers} client:visible />
+            </ScaleIn>
+        ) : (
+            <HomeSectionRow id={r.id} title={r.title} href={r.href} row={r.row} classic={classic} defaultImage={defaultImage} offers={r.offers} client:visible />
+        ),
+    )}
+    <div class="ct-homesecs__all">
+        <a href={ALL_PRODUCTS_PATH} class="ct-homesecs__allbtn">{HOME_STRINGS.browseAll}</a>
+    </div>
+</div>
