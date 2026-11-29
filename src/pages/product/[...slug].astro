@@ -15,9 +15,14 @@ import { productPageJsonLd } from "@/lib/product-schema";
 import { buildProductPath, parseProductPath } from "@/lib/product-url";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { buildStoreOrganization, storeOrganizationId } from "@/lib/seo";
-import { productShippingDetails, shippingTexts } from "@/lib/store-policies";
+import { codTexts, productReturnPolicy, productShippingDetails, returnTexts, shippingTerms, shippingTexts } from "@/lib/store-policies";
 import packageJson from "../../../package.json";
 import type { ProductType } from "@/lib/types";
+import MenuDrawer from "@/components/Categories/MenuDrawer";
+import { fetchHook } from "@/hooks/fetch-hook";
+import { menuCategoriesFrom, menuSettingsFrom } from "@/lib/category/menu-layout";
+// Styles of the vertical menu panel (only used when the store picked "Vertical")
+import "@/components/Categories/menu.css";
 
 // SEO-friendly URL: /product/{id}/{name}  (e.g. /product/8/فتة-شاورما-فراخ), src/lib/product-url.ts.
 // Older single-segment addresses (/product/ft-shaorma-frakh-8-…, /product/8) still resolve and
@@ -44,6 +49,13 @@ const settingsResponse = await fetchSettings(token, false, apiBase);
 
 // Extract data with defaults
 const settingsData = settingsResponse?.data ?? null;
+// Menu layout "Vertical" (docs/menu-layout.md): the header's ☰ button opens the same category panel as on the home
+// page; here its links open the home page on that category. Categories are only fetched when the store uses it.
+const productMenu = menuSettingsFrom(settingsData);
+const menuCategories = productMenu.layout === "vertical"
+    ? menuCategoriesFrom(await fetchHook({ url: "v1/categories", init: {}, token, baseUrl: apiBase }).catch(() => null))
+    : [];
+const showMenu = menuCategories.length > 0;
 const isLogin = settingsResponse?.ok
     ? Boolean(settingsResponse?.is_login)
     : false;
@@ -120,10 +132,16 @@ const productImage: string | undefined = productImages[0];
 // about / contact + facebook/instagram via sameAs), built from the tenant's
 // settings and linked as the offer's seller by @id, so the brand + social data
 // is present on product pages too.
-const storeOrg = buildStoreOrganization(settingsData, siteOrigin);
 // Shipping (S1): exactly what the store API built (StorePolicies), only when complete and valid (src/lib/store-policies.ts).
 const shippingDetails = productShippingDetails(settingsResponse?.shipping);
 const shippingPolicyTexts = shippingTexts(settingsResponse?.shipping, "ar");
+// Extra shipping terms and the cash on delivery policy (2026-11-29): null on older APIs keeps the old text.
+const shippingPolicyTerms = shippingTerms(settingsResponse?.shipping, "ar");
+const codPolicyTexts = codTexts(settingsResponse?.cod, "ar");
+// Returns (S2): the store-wide policy goes on the Organization (hasMerchantReturnPolicy), sent on every product
+// page whether or not the Product itself is sent (P1), and the page shows the same policy's text.
+const returnPolicyTexts = returnTexts(settingsResponse?.returns, "ar");
+const storeOrg = buildStoreOrganization(settingsData, siteOrigin, { returnPolicy: productReturnPolicy(settingsResponse?.returns) });
 // Product JSON-LD only for a product with a real price (src/lib/product-schema.ts, owner decision 2026-11-28):
 // a "price on request" product sends just the Organization; the page itself stays indexable.
 const schema = JSON.stringify(
@@ -165,7 +183,10 @@ export const prerender = false;
         <FaviconHandler client:load />
 
         <!-- Header -->
-        <Header client:load />
+        <Header menuButton={showMenu} client:load />
+        {showMenu && (
+            <MenuDrawer categories={menuCategories} subDisplay={productMenu.subcategories} inPlace={false} client:load />
+        )}
 
         <!-- Main Content -->
         <main class="min-h-screen">
@@ -173,6 +194,9 @@ export const prerender = false;
                 product={productData}
                 settings={settingsData}
                 shippingTexts={shippingPolicyTexts}
+                returnTexts={returnPolicyTexts}
+                codTexts={codPolicyTexts}
+                shippingTerms={shippingPolicyTerms}
                 client:load
             />
         </main>

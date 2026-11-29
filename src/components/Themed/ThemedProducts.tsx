@@ -68,8 +68,11 @@ function Card({
 }: {
   product: ProductType;
   defaultImage?: string;
-  /** Place in its row, for the scroll-reveal cascade (src/components/motion/scroll-reveal.ts). */
-  cascade: number;
+  /**
+   * Place in its row, for the scroll-reveal cascade (src/components/motion/scroll-reveal.ts). null: no reveal (the
+   * home page rows scroll sideways, where a card off to the side would wait hidden).
+   */
+  cascade: number | null;
 }) {
   const { base, now, discount, hasDiscount } = prices(product);
   const [broken, setBroken] = useState(false); // the photo failed to load: show "no image"
@@ -77,7 +80,7 @@ function Card({
   const href = buildProductPath(product);
 
   return (
-    <article className="ct-card" {...revealProps(cascade)}>
+    <article className="ct-card" {...(cascade === null ? {} : revealProps(cascade))}>
       <Link
         href={href}
         className="ct-card__img"
@@ -284,3 +287,6 @@ export default function ThemedProducts({
     </div>
   );
 }
+
+/** The grid card, also used by the home page rows (src/components/Home/HomeSections.tsx). */
+export { Card as ThemedCard };

@@ -72,3 +72,35 @@ describe("the Classic categories section on a direct link (server HTML)", () => 
         }
     });
 });
+
+// Menu layout (docs/menu-layout.md): the dropdown and show-all sub-categories on the Classic row.
+describe("the Classic row with the menu layout sub-category modes", () => {
+    const renderMode = (subDisplay: "dropdown" | "expanded", category: string | null = null, sub: string | null = null) =>
+        renderToStaticMarkup(
+            <Categories categoriesData={DATA} isSuccess initialCategory={category} initialSubCategory={sub} subDisplay={subDisplay} />,
+        );
+
+    it("dropdown: a chevron only on the category that has sub-categories, and no separate row", () => {
+        const html = renderMode("dropdown", "10-bakery");
+        expect((html.match(/class="ct-subtoggle /g) ?? []).length).toBe(1);
+        expect(html).toContain('aria-label="الأقسام الفرعية في Bakery"');
+        expect(html).not.toContain("اختر الفئة الفرعية");
+        // The list opens on a tap; it isn't in the first HTML
+        expect(html).not.toContain("Cakes sub");
+    });
+
+    it("show all: the sub-categories follow their category as real links, with no chevron and no separate row", () => {
+        const html = renderMode("expanded");
+        expect(html).toContain('aria-label="Category Cakes sub"');
+        expect(html).toContain('aria-label="Category Pies sub"');
+        expect(html.indexOf("Category Bakery")).toBeLessThan(html.indexOf("Category Cakes sub"));
+        expect(html.indexOf("Category Pies sub")).toBeLessThan(html.indexOf("Category Drinks"));
+        expect(html).toContain("sub_category=11-cakes");
+        expect(html).not.toContain("ct-subtoggle");
+        expect(html).not.toContain("اختر الفئة الفرعية");
+    });
+
+    it("show all: marks the linked sub-category", () => {
+        expect(renderMode("expanded", "10-bakery", "12")).toMatch(/aria-current="true"[^>]*aria-label="Category Pies sub"/);
+    });
+});

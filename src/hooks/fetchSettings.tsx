@@ -1,5 +1,5 @@
 // src/hooks/fetchSettings.ts
-import { shippingPolicyFrom, type ShippingPolicy } from "@/lib/store-policies";
+import { codPolicyFrom, returnsPolicyFrom, shippingPolicyFrom, type CodPolicy, type ReturnsPolicy, type ShippingPolicy } from "@/lib/store-policies";
 import { getApiUrl } from "@/lib/config";
 import type { CurrentSubscriptionPlan } from "@/lib/subscription";
 import type { TrackingItem } from "@/lib/tracking/providers";
@@ -36,6 +36,14 @@ export interface SettingsData {
   shop_type?: string;
   /** Website theme picked in the dashboard (src/themes/registry.ts). */
   storefront_theme?: string;
+  /** Menu layout (dashboard → Website settings, src/lib/category/menu-layout.ts): "horizontal" | "vertical". */
+  menu_layout?: string;
+  /** How sub-categories are shown: "default" | "dropdown" | "expanded". */
+  subcategory_display?: string;
+  /** Home page layout (src/lib/home-sections.ts): "catalog" (as before) | "sections". */
+  home_layout?: string;
+  /** The Offers row on the sections home page (true only with "sections"). */
+  home_offers?: boolean;
 }
 
 /** "Continue with Google / Facebook" (full e-commerce plans). The storefront adds &return=<path>. */
@@ -63,6 +71,10 @@ export type SettingsResponse = {
   custom_domain?: string | null;
   // Shipping policy (S1): the product page's shipping texts and the JSON-LD shippingDetails (src/lib/store-policies.ts).
   shipping?: ShippingPolicy | null;
+  // Return policy (S2): the product page's return texts and the JSON-LD hasMerchantReturnPolicy (src/lib/store-policies.ts).
+  returns?: ReturnsPolicy | null;
+  // Cash on delivery policy (2026-11-29): the product page's «سياسة الدفع عند التسليم» texts (src/lib/store-policies.ts).
+  cod?: CodPolicy | null;
   // Q1 (Laravel docs/store-activation-plan.md 11): a Testing / QA store. Open as usual, but every page says
   // noindex, nofollow, the sitemap is empty and robots.txt has no Sitemap line (src/lib/indexing.ts).
   never_index?: boolean;
@@ -109,6 +121,8 @@ const serverSettingsCache = new Map<
     booking: BookingSetting;
     custom_domain: string | null;
     shipping: ShippingPolicy | null;
+    returns: ReturnsPolicy | null;
+    cod: CodPolicy | null;
     never_index: boolean;
     timestamp: number;
   }
@@ -212,6 +226,8 @@ async function fetchSettingsBase(token?: string, baseUrl?: string): Promise<Sett
       booking: bookingFromSettings(result.booking),
       custom_domain: typeof result.custom_domain === "string" ? result.custom_domain : null,
       shipping: shippingPolicyFrom(result.shipping),
+      returns: returnsPolicyFrom(result.returns),
+      cod: codPolicyFrom(result.cod),
       never_index: result.never_index === true,
       is_login: result.is_login ?? false,
       cart_count: result.cart_count ?? 0,
@@ -260,6 +276,8 @@ export async function fetchSettings(
           booking: cached.booking,
           custom_domain: cached.custom_domain,
           shipping: cached.shipping,
+          returns: cached.returns,
+          cod: cached.cod,
           never_index: cached.never_index,
           ok: true,
           status: 200,
@@ -322,6 +340,8 @@ function refresh(
             booking: result.booking ?? { enabled: false },
             custom_domain: result.custom_domain ?? null,
             shipping: result.shipping ?? null,
+            returns: result.returns ?? null,
+            cod: result.cod ?? null,
             never_index: result.never_index === true,
             timestamp: Date.now(),
           });

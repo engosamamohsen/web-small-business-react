@@ -19,22 +19,26 @@ export const PolicySection = memo(({
 
     return (
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+            {/* In reading order (owner QA 2026-11-29): icon and title on the start side (right in Arabic), the
+                chevron at the end (left). They used to be drawn the other way round, title on the left. */}
             <button
+                type="button"
                 onClick={() => setIsOpen((p) => !p)}
-                className="flex w-full items-center justify-between gap-3 px-6 py-4 text-right transition hover:bg-slate-50"
+                className="flex w-full items-center justify-between gap-3 px-6 py-4 text-start transition hover:bg-slate-50"
                 aria-expanded={isOpen}
             >
+                <span className="flex items-center gap-3">
+                    <span className="text-2xl" aria-hidden="true">{icon}</span>
+                    <span className="text-base font-bold text-slate-800">{title}</span>
+                </span>
                 <ChevronDown
                     size={20}
+                    aria-hidden="true"
                     className={cn(
                         "flex-shrink-0 text-slate-400 transition-transform duration-300",
                         isOpen && "rotate-180"
                     )}
                 />
-                <div className="flex items-center gap-3">
-                    <span className="text-base font-bold text-slate-800">{title}</span>
-                    <span className="text-2xl">{icon}</span>
-                </div>
             </button>
 
             <div

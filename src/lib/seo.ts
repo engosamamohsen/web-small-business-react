@@ -25,10 +25,16 @@ export function storeOrganizationId(origin: string): string {
  * Build the store's Organization JSON-LD from the tenant settings. Every field
  * is conditional — only settings that are actually present get emitted, so a
  * store missing (say) an Instagram link simply omits it.
+ *
+ * `returnPolicy` (S2, owner review 2026-11-28): the store-wide MerchantReturnPolicy, already validated by
+ * productReturnPolicy (src/lib/store-policies.ts). Google wants a policy that applies to most or all products on
+ * the Organization (hasMerchantReturnPolicy); an Offer-level policy is only for product-specific exceptions.
+ * It does not depend on any Product being sent, so price-on-request stores (P1) still declare it.
  */
 export function buildStoreOrganization(
     settings: SettingsData | null | undefined,
     origin: string,
+    options: { returnPolicy?: Record<string, unknown> | null } = {},
 ): Record<string, unknown> {
     const about = settings?.about_us?.replace(/\s+/g, " ").trim();
     const sameAs = httpUrls(settings?.facebook_link, settings?.instagram_link);
@@ -65,6 +71,7 @@ export function buildStoreOrganization(
                   },
               }
             : {}),
+        ...(options.returnPolicy ? { hasMerchantReturnPolicy: options.returnPolicy } : {}),
     };
 }
 

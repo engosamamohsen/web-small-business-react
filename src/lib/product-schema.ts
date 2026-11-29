@@ -9,7 +9,8 @@
 //
 // It is dynamic: the decision comes from the product's current price (schemaOfferPrice), so a
 // product that gets a real price later sends a full Product with its Offer on the next render.
-// Shipping (S1, shippingDetails) is only ever added inside an Offer; it never replaces a price.
+// Shipping (S1, shippingDetails) and a product-specific return override are only ever added inside an Offer; they
+// never replace a price. The store-wide return policy (S2) lives on the Organization (src/lib/seo.ts).
 
 import { schemaOfferPrice } from "@/lib/price-display";
 
@@ -22,6 +23,11 @@ export type ProductSchemaInput = {
     brandName?: string | null;
     sellerId: string;
     shippingDetails?: Record<string, unknown> | null;
+    /**
+     * A PRODUCT-SPECIFIC return policy that differs from the store's (none exists yet). The store-wide policy is
+     * never passed here: it is the Organization's hasMerchantReturnPolicy (src/lib/seo.ts, Google's guidance).
+     */
+    returnPolicyOverride?: Record<string, unknown> | null;
 };
 
 /** The Product JSON-LD object, or null when the product has no real price (price on request). */
@@ -47,6 +53,7 @@ export function buildProductSchema(input: ProductSchemaInput): Record<string, un
             availability: product.in_stock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
             seller: { "@id": input.sellerId },
             ...(input.shippingDetails ? { shippingDetails: input.shippingDetails } : {}),
+            ...(input.returnPolicyOverride ? { hasMerchantReturnPolicy: input.returnPolicyOverride } : {}),
         },
         // No `category`: Google Merchant listings wants a Google product taxonomy value there and flags the
         // store's own category name ("Invalid value in field category", Search Console 2026-11-26).
