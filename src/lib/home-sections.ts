@@ -95,6 +95,8 @@ export const HOME_STRINGS = {
     moreLabel: (name: string) => `كل منتجات ${name}`,
     allProducts: "كل المنتجات",
     browseAll: "تصفّح كل المنتجات",
+    prevLabel: (name: string) => `منتجات ${name} السابقة`,
+    nextLabel: (name: string) => `منتجات ${name} التالية`,
     pickCategory: "القسم",
     home: "الرئيسية",
 } as const;

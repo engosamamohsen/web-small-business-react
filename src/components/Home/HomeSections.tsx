@@ -3,7 +3,8 @@
 // server (crawlable links), hydrated for the add-to-cart buttons. Classic uses its own card, the themes the themed one.
 import { Product } from "@/components/Product/Product";
 import { ThemedCard } from "@/components/Themed/ThemedProducts";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
     ALL_PRODUCTS_PATH,
     HOME_STRINGS,
@@ -32,19 +33,59 @@ function Row({
     offers?: boolean;
 }) {
     const headingId = `${id}-title`;
+    const strip = useRef<HTMLUListElement>(null);
+    // Arrows for a mouse (touch screens swipe): shown only once the row is wider than the page, each one
+    // disabled at its end. RTL: scrollLeft runs from 0 down to minus the overflow.
+    const [ends, setEnds] = useState<{ overflow: boolean; atStart: boolean; atEnd: boolean }>({ overflow: false, atStart: true, atEnd: true });
+    const measure = useCallback(() => {
+        const el = strip.current;
+        if (!el) return;
+        const max = el.scrollWidth - el.clientWidth;
+        const pos = Math.abs(el.scrollLeft);
+        setEnds({ overflow: max > 4, atStart: pos <= 4, atEnd: pos >= max - 4 });
+    }, []);
+    useEffect(() => {
+        const el = strip.current;
+        if (!el) return;
+        measure();
+        el.addEventListener("scroll", measure, { passive: true });
+        const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+        resize?.observe(el);
+        return () => {
+            el.removeEventListener("scroll", measure);
+            resize?.disconnect();
+        };
+    }, [measure]);
+    const page = (toEnd: boolean) => {
+        const el = strip.current;
+        if (!el) return;
+        const rtl = getComputedStyle(el).direction === "rtl";
+        const step = Math.max(el.clientWidth * 0.85, 200) * (toEnd ? 1 : -1) * (rtl ? -1 : 1);
+        el.scrollBy({ left: step });
+    };
     return (
         <section className={`ct-homesec${offers ? " ct-homesec--offers" : ""}`} aria-labelledby={headingId}>
             <div className="ct-homesec__head">
                 <h2 className="ct-homesec__title" id={headingId}>
                     <a href={href}>{title}</a>
                 </h2>
+                {ends.overflow && (
+                    <div className="ct-homesec__nav">
+                        <button type="button" className="ct-homesec__arrow" onClick={() => page(false)} disabled={ends.atStart} aria-label={HOME_STRINGS.prevLabel(title)} aria-controls={`${id}-strip`}>
+                            <ChevronRight size={20} aria-hidden="true" />
+                        </button>
+                        <button type="button" className="ct-homesec__arrow" onClick={() => page(true)} disabled={ends.atEnd} aria-label={HOME_STRINGS.nextLabel(title)} aria-controls={`${id}-strip`}>
+                            <ChevronLeft size={20} aria-hidden="true" />
+                        </button>
+                    </div>
+                )}
                 <a className="ct-homesec__more" href={href} aria-label={HOME_STRINGS.moreLabel(title)}>
                     <span>{HOME_STRINGS.more}</span>
                     {row.total > row.products.length && <span className="ct-homesec__count">({row.total})</span>}
                     <ChevronLeft size={18} aria-hidden="true" />
                 </a>
             </div>
-            <ul className="ct-homesec__strip" role="list">
+            <ul className="ct-homesec__strip" role="list" id={`${id}-strip`} ref={strip}>
                 {row.products.map((product: ProductType) => (
                     <li className="ct-homesec__item" key={product.id}>
                         {classic ? (

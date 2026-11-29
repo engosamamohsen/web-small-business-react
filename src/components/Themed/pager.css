@@ -1,0 +1,24 @@
+/* Themed product list pager (ThemedPager.tsx). Theme tokens: src/styles/themes.css. 44 px targets. */
+.ct-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; padding-block: .5rem 2.5rem; }
+.ct-pager__pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.ct-pager__page,
+.ct-pager__step {
+  display: inline-flex; align-items: center; justify-content: center; gap: .3rem;
+  min-width: 44px; min-height: 44px; padding-inline: .75rem;
+  border: 1px solid var(--t-line, #e2e8f0); border-radius: 999px;
+  background: var(--t-surface, #fff); color: var(--t-ink, #0f172a);
+  font-weight: 700; font-size: 1rem; line-height: 1; text-decoration: none;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.ct-pager__page:hover, a.ct-pager__step:hover { border-color: var(--main-color, #16A39B); color: var(--main-color, #16A39B); }
+.ct-pager__page[aria-current="page"] { border-color: var(--main-color, #16A39B); background: var(--main-color, #16A39B); color: var(--t-accent-ink, #fff); }
+.ct-pager__step[aria-disabled="true"] { opacity: .45; cursor: default; }
+.ct-pager__page:focus-visible, .ct-pager__step:focus-visible { outline: 3px solid var(--main-color, #0d7a73); outline-offset: 2px; }
+.ct-pager__gap { min-width: 1.5rem; text-align: center; color: var(--t-muted, #64748b); }
+/* The arrows point the way the pages go: in Arabic "next" is on the left */
+[dir="ltr"] .ct-pager__step svg { transform: scaleX(-1); }
+/* Phones: the arrows keep their words off to save room; screen readers still read them */
+@media (max-width: 420px) {
+  .ct-pager__step span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ct-pager__step { padding-inline: 0; }
+}
