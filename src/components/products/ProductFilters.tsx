@@ -2,7 +2,7 @@ import { useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { PRODUCT_SORTS, hasActiveFilters, type ProductFilters as Filters } from "@/lib/products-query";
 
-// Search, price range and sort above the product list (full e-commerce stores).
+// Search, price range and sort above the product list (every store since 2026-11-29; before: full e-commerce only).
 // Applying reloads the page with the filters in the URL, so results are server-rendered
 // and shareable; the category filter in the URL is kept.
 

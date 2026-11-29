@@ -7,7 +7,6 @@ import Image from "@/components/common/Image";
 import { fetchHookClient } from "@/hooks/fetch-hook-client";
 import { buildProductPath } from "@/lib/product-url";
 import { isPriceOnRequest, PRICE_ON_REQUEST } from "@/lib/price-display";
-import { storeConfig } from "@/lib/store-config";
 
 type Category = {
     id?: number | string;
@@ -153,8 +152,9 @@ export default function SearchBar() {
                         if (results.length > 0) setIsOpen(true);
                     }}
                     onKeyDown={(e) => {
-                        // Full e-commerce stores: Enter shows every result on the product list.
-                        if (e.key === "Enter" && storeConfig.isPremium && query.trim()) {
+                        // Enter shows every result on the product list (every store since 2026-11-29: the search /
+                        // price / sort filters are no longer a full e-commerce extra).
+                        if (e.key === "Enter" && query.trim()) {
                             e.preventDefault();
                             window.location.href = `/?q=${encodeURIComponent(query.trim())}#products`;
                         }

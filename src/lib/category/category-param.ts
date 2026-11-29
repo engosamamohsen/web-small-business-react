@@ -40,6 +40,21 @@ export function categoryPagePath(category: { id?: number | string | null; name?:
 }
 
 /**
+ * The address of a sub-category's page: its parent's page plus "&sub_category=<id>-<name>" (the products API filters
+ * on both). Search engines treat it as part of the parent's page (its canonical is the parent's).
+ */
+export function subCategoryPagePath(
+    parent: { id?: number | string | null; name?: string | null } | null | undefined,
+    sub: { id?: number | string | null; name?: string | null } | null | undefined,
+): string {
+    const base = categoryPagePath(parent);
+    const id = sub?.id === null || sub?.id === undefined ? "" : String(sub.id).trim();
+    if (!id || base === "/") return base;
+    const name = sub?.name ? slugify(sub.name) : "";
+    return `${base}&sub_category=${name ? `${id}-${name}` : id}`;
+}
+
+/**
  * True for a plain left click on a category link: the page then filters in place (pushState, no
  * reload). A click that asks for a new tab or window (Ctrl / Cmd / Shift / Alt, middle button) is
  * left to the browser, which opens the link's own address (categoryPagePath).

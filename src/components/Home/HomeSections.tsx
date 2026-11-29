@@ -133,3 +133,6 @@ export default function HomeSections({
         </div>
     );
 }
+
+/** One row, for pages that render each row as its own island (src/components/Home/HomeRows.astro). */
+export { Row as HomeSectionRow };

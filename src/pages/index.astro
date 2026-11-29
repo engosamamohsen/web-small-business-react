@@ -28,7 +28,6 @@ import { resolveWhatsappNumber } from "@/lib/whatsapp-order";
 import packageJson from "../../package.json";
 import { Product } from "@/lib/product/product";
 import { productsUrl as buildProductsUrl, filtersFromParams } from "@/lib/products-query";
-import { storeConfig } from "@/lib/store-config";
 import ProductFilters from "@/components/products/ProductFilters";
 import { isFoodStore, productsWording } from "@/lib/shop-type";
 import { resizedUrl, storeSrcSet } from "@/lib/responsive-image";
@@ -44,13 +43,13 @@ import { getReviews, HOME_TIMEOUT_MS } from "@/lib/reviews/api";
 import { pickReviewsLang } from "@/lib/reviews/strings";
 import { collectProductImages } from "@/components/products/detail-components/gallery-images";
 import { buildFoodBusinessJsonLd, categoryPageSeo, foodBusinessType } from "@/lib/local-seo";
-import { categoryPagePath } from "@/lib/category/category-param";
+import { categoryPagePath, subCategoryPagePath } from "@/lib/category/category-param";
 import MenuDrawer from "@/components/Categories/MenuDrawer";
 // Styles of the menu layout modes (vertical panel, sub-category dropdown / show all); unused by the default row
 import "@/components/Categories/menu.css";
 import { menuSettingsFrom } from "@/lib/category/menu-layout";
 // Home page "sections" layout (docs/home-layout.md); its styles are unused by the catalog home
-import HomeSections from "@/components/Home/HomeSections";
+import HomeRows from "@/components/Home/HomeRows.astro";
 import ListingBar from "@/components/Home/ListingBar";
 import "@/components/Home/home-sections.css";
 import {
@@ -234,8 +233,28 @@ if (sectionsMode && !listingView) {
 const showHomeSections = sectionsMode && !listingView && hasHomeSections(homeData);
 // The category row only belongs to the catalog home; the sections layout uses its rows and the dropdown
 const showCategoryRow = !sectionsMode || (!listingView && !showHomeSections);
+const listingCategory = categoryId ? categoriesData.find((c: any) => c?.id?.toString() === categoryId) ?? null : null;
+const listingSub = listingCategory && subCategoryId
+    ? (listingCategory.subcategories ?? []).find((s: any) => s?.id?.toString() === subCategoryId) ?? null
+    : null;
+// A department with sub-categories: its page lists them as links under the bar ("الكل" first), so its
+// sub-categories are one tap away from "المزيد" too (owner 2026-11-29)
+const listingSubNav = listingCategory && (listingCategory.subcategories ?? []).length > 0
+    ? [
+          { label: "الكل", href: categoryPagePath(listingCategory), current: !listingSub },
+          ...(listingCategory.subcategories ?? [])
+              .filter((s: any) => s?.id !== undefined && s?.id !== null)
+              .map((s: any) => ({
+                  label: String(s.name ?? ""),
+                  href: subCategoryPagePath(listingCategory, s),
+                  current: listingSub?.id === s.id,
+              })),
+      ]
+    : [];
 const listingPath = categoryParam
-    ? categoryPagePath(categoriesData.find((c: any) => c?.id?.toString() === categoryId) ?? { id: categoryId })
+    ? listingSub
+        ? subCategoryPagePath(listingCategory, listingSub)
+        : categoryPagePath(listingCategory ?? { id: categoryId })
     : searchParams.get("offer") === "1"
       ? OFFERS_PATH
       : searchParams.get("view") === "all"
@@ -424,7 +443,7 @@ const homeJsonLd = [
                             client:visible
                         />
                     )}
-                    {showShop && !showHomeSections && storeConfig.isPremium && (
+                    {showShop && (
                         <ProductFilters
                             filters={filtersFromParams(searchParams)}
                             priceRange={productsPriceRange}
@@ -434,11 +453,11 @@ const homeJsonLd = [
                     )}
                     {showHomeSections && (
                         <section id="products">
-                            <HomeSections
+                            <HomeRows
                                 data={homeData}
                                 classic={false}
                                 defaultImage={settingsData?.product_default_image}
-                                client:visible
+                                animate={theme.motion !== "none"}
                             />
                         </section>
                     )}
@@ -530,27 +549,17 @@ const homeJsonLd = [
             <ListingBar
                 categories={categoriesData}
                 current={listingPath}
+                parent={listingSub ? { name: listingCategory?.name ?? "", href: categoryPagePath(listingCategory) } : null}
+                subNav={listingSubNav}
                 offers={Boolean(settingsData?.home_offers)}
                 title={listingTitle(searchParams, categoriesData, searchParams.get("q") ? `"${searchParams.get("q")}"` : wording.title)}
                 client:load
             />
         )}
 
-        {showHomeSections && (
-            <section id="products">
-                <HomeSections
-                    data={homeData}
-                    classic={isClassic}
-                    defaultImage={settingsData?.product_default_image}
-                    client:visible
-                />
-            </section>
-        )}
-
-        {showProducts && foodStore && <MealHelperPrompt />}
-
-        {/* Search, price and sort (full e-commerce stores only; other stores look exactly as before) */}
-        {showShop && !showHomeSections && storeConfig.isPremium && (
+        {/* Search, price and sort: every store (owner 2026-11-29, before: full e-commerce stores only). On the
+            sections home they sit above the rows, and searching or filtering there opens the listing page. */}
+        {showShop && (
             <ProductFilters
                 filters={filtersFromParams(searchParams)}
                 priceRange={productsPriceRange}
@@ -558,6 +567,20 @@ const homeJsonLd = [
                 client:load
             />
         )}
+
+        {showHomeSections && (
+            <section id="products">
+                <HomeRows
+                    data={homeData}
+                    classic={isClassic}
+                    defaultImage={settingsData?.product_default_image}
+                    animate={!isClassic && theme.motion !== "none"}
+                />
+            </section>
+        )}
+
+        {showProducts && foodStore && <MealHelperPrompt />}
+
 
         {
             showShop && !showHomeSections && !isClassic && (

@@ -1,5 +1,5 @@
 /* Themed product list pager (ThemedPager.tsx). Theme tokens: src/styles/themes.css. 44 px targets. */
-.ct-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; padding-block: .5rem 2.5rem; }
+.ct-pager { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; padding-block: .5rem 2.5rem; }
 .ct-pager__pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem; margin: 0; padding: 0; list-style: none; }
 .ct-pager__page,
 .ct-pager__step {

@@ -84,6 +84,9 @@ export function listingTitle(
 ): string {
     const id = params.get("category")?.match(/^(\d+)/)?.[1];
     const category = id ? categories.find((c) => String(c.id) === id) : undefined;
+    const subId = params.get("sub_category")?.match(/^(\d+)/)?.[1];
+    const sub = subId ? (category as { subcategories?: { id?: number | string; name?: string }[] } | undefined)?.subcategories?.find((s) => String(s.id) === subId) : undefined;
+    if (sub?.name) return sub.name;
     if (category?.name) return category.name;
     if (params.get("offer") === "1") return HOME_STRINGS.offers;
     return fallback;
@@ -98,5 +101,6 @@ export const HOME_STRINGS = {
     prevLabel: (name: string) => `منتجات ${name} السابقة`,
     nextLabel: (name: string) => `منتجات ${name} التالية`,
     pickCategory: "القسم",
+    subCategories: "الأقسام الفرعية",
     home: "الرئيسية",
 } as const;
