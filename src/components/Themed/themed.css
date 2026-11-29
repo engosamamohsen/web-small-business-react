@@ -523,10 +523,10 @@ html[data-theme="souq"] h3.ct-card__name { font-family: var(--t-font); font-weig
 .ct-add > button.ct-choose:focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; }
 .ct-add .ct-choose__icon { display: inline-block; width: 0.95rem; height: 0.95rem; }
 .ct-row .ct-add > button.ct-choose { width: auto !important; height: 2.25rem !important; padding-inline: 0.8rem; }
-/* Narrow cards (two per row on phones): the price keeps its room and the button becomes an
+/* Narrow cards (two per row on phones, the home page rows, three per row on tablets): the price keeps its room and the button becomes an
    icon the size of the add-to-cart button; the words stay for screen readers (and the aria-label). */
 .ct-card { container-type: inline-size; }
-@container (max-width: 14rem) {
+@container (max-width: 16.5rem) {
   .ct-card .ct-add > button.ct-choose { width: 2.5rem; padding: 0; justify-content: center; }
   .ct-card .ct-choose__label {
     position: absolute;

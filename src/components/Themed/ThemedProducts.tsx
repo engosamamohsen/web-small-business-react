@@ -1,6 +1,8 @@
 "use client";
 
 import { useProductsFilter } from "@/hooks/useProductsFilter";
+import { useSearchParams } from "@/lib/navigation";
+import ThemedPager from "./ThemedPager";
 import { ProductType } from "@/lib/types";
 import { buildProductPath } from "@/lib/product-url";
 import { autoSelectedExtra } from "@/lib/product/variations";
@@ -212,19 +214,27 @@ export default function ThemedProducts({
   defaultImage,
   layout,
   title,
+  query = "",
 }: {
   // Same shape the classic ProductsSection gets from the page (products API items).
   products?: { data?: any[]; pagination?: any };
   defaultImage?: string;
   layout: ThemeLayout["products"];
   title: string;
+  /** The page's query string from the server render (the browser reads its own address once running). */
+  query?: string;
 }) {
   const {
     products: list,
+    pagination,
     isLoading,
     isEmpty,
   } = useProductsFilter(products?.data, products?.pagination);
   const items: ProductType[] = list ?? [];
+  // Page links: the server has no window, so it uses the query it was given; the browser follows its address
+  // (a category picked in place changes it without a reload).
+  const liveParams = useSearchParams();
+  const params = typeof window === "undefined" ? new URLSearchParams(query) : liveParams;
 
   let body;
   if (isLoading) {
@@ -284,6 +294,7 @@ export default function ThemedProducts({
         {title}
       </h2>
       {body}
+      {!isLoading && items.length > 0 && <ThemedPager params={params} last={Number(pagination?.last_page) || 1} />}
     </div>
   );
 }

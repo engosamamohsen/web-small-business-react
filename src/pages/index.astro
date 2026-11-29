@@ -307,7 +307,23 @@ const categorySeo = seoCategory
           food: foodStore,
       })
     : null;
-const pageTitle = categorySeo?.title ?? homeTitle;
+// Pages 2, 3… of a list (the themed pager's ?page=N links): each page is its own address for search engines, so it
+// names itself as canonical (never page 1, whose canonical would hide the products further on) and its title says
+// which page it is. Only for the plain lists (all products, a category); a search, filter or sort keeps the list's
+// own canonical, as before. Classic (its own pager, unchanged) keeps its tags exactly as before.
+const plainList = ["q", "min_price", "max_price", "sort", "sub_category", "offer", "view"].every((k) => !searchParams.get(k));
+const listPage =
+    !isClassic && currentPage > 1 && currentPage <= (Number(productsPagination?.last_page) || 1) && plainList && (!categoryParam || categorySeo)
+        ? Math.floor(currentPage)
+        : 1;
+const pagedCanonical =
+    listPage > 1
+        ? categorySeo
+            ? `${categorySeo.canonical}&page=${listPage}`
+            : `${siteOrigin}/?page=${listPage}`
+        : undefined;
+const pageSuffix = listPage > 1 ? ` - صفحة ${listPage}` : "";
+const pageTitle = (categorySeo?.title ?? homeTitle) + pageSuffix;
 const pageDescription = categorySeo?.description ?? homeDescription;
 const pageKeywords = seoCategory?.name ? [seoCategory.name, ...homeKeywords] : homeKeywords;
 
@@ -353,7 +369,7 @@ const homeJsonLd = [
     title={pageTitle}
     description={pageDescription}
     keywords={pageKeywords}
-    canonical={categorySeo?.canonical}
+    canonical={pagedCanonical ?? categorySeo?.canonical}
     image={settingsData?.logo}
     favicon={settingsData?.logo}
     jsonLd={homeJsonLd}
@@ -433,6 +449,7 @@ const homeJsonLd = [
                                     ? { data: productsData, pagination: productsPagination }
                                     : { data: [] }}
                                 defaultImage={settingsData?.product_default_image}
+                                query={Astro.url.search}
                                 layout={layout.products}
                                 title={wording.title}
                                 client:visible
@@ -550,6 +567,7 @@ const homeJsonLd = [
                             ? { data: productsData, pagination: productsPagination }
                             : { data: [] }}
                         defaultImage={settingsData?.product_default_image}
+                        query={Astro.url.search}
                         layout={layout.products}
                         title={listingView ? listingTitle(searchParams, categoriesData, wording.title) : wording.title}
                         client:visible

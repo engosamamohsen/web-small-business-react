@@ -10,6 +10,16 @@
 .ct-homesec__more:hover { background: rgba(13, 122, 115, .08); }
 .ct-homesec__more:focus-visible, .ct-homesec__title a:focus-visible, .ct-homesecs__allbtn:focus-visible { outline: 3px solid #0d7a73; outline-offset: 2px; }
 [dir="ltr"] .ct-homesec__more svg { transform: scaleX(-1); }
+/* Row arrows: a mouse can't swipe, so desktops get previous / next (touch screens keep swiping). The title
+   takes the free room, so the arrows sit beside "More" on the end side. */
+.ct-homesec__title { flex: 1 1 auto; }
+.ct-homesec__nav { display: none; flex: none; gap: .4rem; }
+@media (hover: hover) and (pointer: fine) { .ct-homesec__nav { display: inline-flex; } }
+.ct-homesec__arrow { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--t-line, #cbd5e1); background: var(--t-surface, #fff); color: var(--t-ink, #0f172a); cursor: pointer; transition: border-color .15s ease, color .15s ease; }
+.ct-homesec__arrow:hover:not(:disabled) { border-color: var(--main-color, #16A39B); color: var(--main-color, #16A39B); }
+.ct-homesec__arrow:disabled { opacity: .35; cursor: default; }
+.ct-homesec__arrow:focus-visible { outline: 3px solid #0d7a73; outline-offset: 2px; }
+[dir="ltr"] .ct-homesec__arrow svg { transform: scaleX(-1); }
 .ct-homesec__count { font-weight: 400; opacity: .8; }
 .ct-homesec__strip { display: flex; gap: 1rem; margin: 0; padding: 0 0 .75rem; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 0; scrollbar-width: thin; }
 .ct-homesec__item { flex: 0 0 clamp(170px, 46%, 240px); scroll-snap-align: start; display: flex; }
@@ -34,3 +44,6 @@
 .ct-listbar__select { flex: 1; min-width: 0; min-height: 44px; padding-inline: .75rem 2rem; border: 1px solid #cbd5e1; border-radius: .75rem; background-color: #fff; font: inherit; color: #0f172a; }
 .ct-listbar__select:focus-visible { outline: 3px solid #0d7a73; outline-offset: 1px; }
 @media (max-width: 575.98px) { .ct-listbar__pick { max-width: none; } }
+
+/* Salon's display face (Markazi Text) draws small for its size: its row titles get the room the other themes' do */
+[data-theme="salon"] .ct-homesec__title { font-size: 1.6rem; font-weight: 700; }
