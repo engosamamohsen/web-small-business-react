@@ -7,7 +7,7 @@ import { useSettingsData } from "@/providers/SettingsProvider";
 import type { SettingsData } from "@/providers/SettingsProvider";
 import { buildWhatsAppLink, resolveWhatsappNumber } from "@/lib/whatsapp-order";
 import { toCartVariations } from "@/lib/product/variations";
-import type { ReturnTexts, ShippingTexts } from "@/lib/store-policies";
+import type { PolicyTexts, PolicyTextSection, ReturnTexts, ShippingTexts } from "@/lib/store-policies";
 
 // Detail sub-components
 import {
@@ -17,7 +17,7 @@ import {
     ProductOptions,
     CartActions,
     ProductSpecifications,
-    PolicySection,
+    StorePolicies,
     ShareButton,
 } from "./detail-components";
 
@@ -29,6 +29,8 @@ export default function DetailPage({
     settings: settingsProp,
     shippingTexts,
     returnTexts,
+    codTexts,
+    shippingTerms,
 }: {
     product: ProductType;
     settings?: SettingsData | null;
@@ -36,6 +38,10 @@ export default function DetailPage({
     shippingTexts?: ShippingTexts | null;
     /** The store's return policy from the store API (S2, src/lib/store-policies.ts); null keeps the old text. */
     returnTexts?: ReturnTexts | null;
+    /** The store's cash on delivery policy from the store API (src/lib/store-policies.ts); null keeps the old text. */
+    codTexts?: PolicyTexts | null;
+    /** The store's extra shipping terms (sections 5…); null keeps the old sections 5–7. */
+    shippingTerms?: PolicyTextSection[] | null;
 }) {
     const [isCartOpen, setIsCartOpen] = useState(false);
     // Prefer explicitly-passed prop (works across Astro island boundaries)
@@ -190,163 +196,17 @@ export default function DetailPage({
                     </div>
                 )}
 
-                {/* ── Policy sections ── */}
-                <div className="mt-6 w-full space-y-4">
-                    {/* Return Policy */}
-                    <PolicySection title="سياسة العائدات" icon="↩️">
-                        {returnTexts ? (
-                            <div className="space-y-4 text-right">
-                                {returnTexts.sections.map((section, i) => (
-                                    <section key={i}>
-                                        {section.title && <h3 className="mb-2 font-bold text-slate-700">{section.title}</h3>}
-                                        <ul className="space-y-1.5 text-slate-600">
-                                            {section.items.map((item, j) => (
-                                                <li key={j} className="flex gap-2"><span>•</span><span>{item}</span></li>
-                                            ))}
-                                        </ul>
-                                    </section>
-                                ))}
-                                {returnTexts.note && (
-                                    <section>
-                                        <h3 className="mb-2 font-bold text-slate-700">شروط إضافية</h3>
-                                        <p className="whitespace-pre-line text-slate-600">{returnTexts.note}</p>
-                                    </section>
-                                )}
-                            </div>
-                        ) : (
-                        <div className="space-y-4 text-right">
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">شروط العودة</h3>
-                                <ul className="space-y-1.5 text-slate-600">
-                                    <li className="flex gap-2"><span>•</span><span>يمكن للعملاء طلب إرجاع المنتج خلال 14 يومًا من تاريخ استلام الطلب.</span></li>
-                                    <li className="flex gap-2"><span>•</span><span>يجب أن يكون المنتج بحالته الأصلية وغير مستخدم ومزود بجميع الملصقات والتغليف الأصلي.</span></li>
-                                </ul>
-                            </section>
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">إجراءات العودة</h3>
-                                <ul className="space-y-1.5 text-slate-600">
-                                    <li className="flex gap-2"><span>•</span><span>يجب على العميل الاتصال بخدمة العملاء لتقديم طلب الإرجاع والحصول على تعليمات التعبئة والشحن.</span></li>
-                                    <li className="flex gap-2"><span>•</span><span>يلتزم العميل بتغليف المنتج بشكل آمن قبل إرساله إلى مركز الإرجاع.</span></li>
-                                </ul>
-                            </section>
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">المبالغ المستردة</h3>
-                                <ul className="space-y-1.5 text-slate-600">
-                                    <li className="flex gap-2"><span>•</span><span>بعد استلام المنتج ومعاينته، سيتم استرداد المبلغ المدفوع حسب طريقة الدفع المستخدمة.</span></li>
-                                    <li className="flex gap-2"><span>•</span><span>قد يتم خصم تكاليف الشحن من المبلغ المسترد في حالة الإرجاعات التي لا تتعلق بخطأ في المتجر.</span></li>
-                                </ul>
-                            </section>
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">الاستثناءات</h3>
-                                <ul className="space-y-1.5 text-slate-600">
-                                    <li className="flex gap-2"><span>•</span><span>لا يتم قبول إرجاع المنتجات المعدلة أو المستعملة.</span></li>
-                                    <li className="flex gap-2"><span>•</span><span>قد لا تكون بعض المنتجات قابلة للإرجاع لأسباب تتعلق بالصحة أو السلامة، وسيتم توضيح ذلك عند الشراء.</span></li>
-                                </ul>
-                            </section>
-                        </div>
-                        )}
-                    </PolicySection>
-
-                    {/* COD Policy */}
-                    <PolicySection title="سياسة الدفع عند التسليم" icon="💵">
-                        <div className="space-y-4 text-right">
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">تعريف الخدمة</h3>
-                                <ul className="space-y-1.5 text-slate-600">
-                                    <li className="flex gap-2"><span>•</span><span>خدمة الدفع عند الاستلام تتيح للعملاء دفع قيمة الطلب نقدًا أو عن طريق البطاقة الائتمانية عند استلام المنتج مباشرة.</span></li>
-                                </ul>
-                            </section>
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">شروط الخدمة</h3>
-                                <ul className="space-y-1.5 text-slate-600">
-                                    <li className="flex gap-2"><span>•</span><span>هذه الخدمة متاحة في مناطق محددة فقط، وسيتم توضيحها أثناء عملية الشراء.</span></li>
-                                    <li className="flex gap-2"><span>•</span><span>قد يتم فرض رسوم إضافية على هذه الخدمة وفقًا لسياسة المتجر.</span></li>
-                                </ul>
-                            </section>
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">إجراءات الدفع</h3>
-                                <ul className="space-y-1.5 text-slate-600">
-                                    <li className="flex gap-2"><span>•</span><span>عند تسليم الطلب، يطلب من العميل دفع كامل المبلغ نقدًا أو عن طريق بطاقة الائتمان حسب الخيارات المتاحة.</span></li>
-                                    <li className="flex gap-2"><span>•</span><span>إذا لم يكن العميل متواجدًا وقت التسليم، فقد يتم إلغاء الطلب أو إعادة جدولة التسليم.</span></li>
-                                </ul>
-                            </section>
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">مزايا الخدمة</h3>
-                                <ul className="space-y-1.5 text-slate-600">
-                                    <li className="flex gap-2"><span>•</span><span>يمنح العملاء الثقة في استلام المنتج قبل الدفع.</span></li>
-                                    <li className="flex gap-2"><span>•</span><span>تسهيل عملية الشراء للأشخاص الذين لا يفضلون الدفع الإلكتروني.</span></li>
-                                </ul>
-                            </section>
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">ملاحظات هامة</h3>
-                                <ul className="space-y-1.5 text-slate-600">
-                                    <li className="flex gap-2"><span>•</span><span>قد يختلف وقت إعداد الطلب والشحن عند اختيار الدفع عند الاستلام بسبب الإجراءات الإضافية.</span></li>
-                                    <li className="flex gap-2"><span>•</span><span>لا يمكن إرجاع الطلبات المدفوعة نقدًا عند الاستلام إلا وفقًا لسياسة الإرجاع العامة.</span></li>
-                                </ul>
-                            </section>
-                        </div>
-                    </PolicySection>
-
-                    {/* Shipping Policy */}
-                    <PolicySection title="سياسة الشحن" icon="🚚">
-                        <div className="space-y-4 text-right">
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">1. مناطق الشحن</h3>
-                                <p className="text-slate-600">{shippingTexts?.coverage ?? "نقوم بالشحن إلى جميع المحافظات داخل جمهورية مصر العربية."}</p>
-                            </section>
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">2. مدة تجهيز الطلب</h3>
-                                <p className="text-slate-600">{shippingTexts?.prep ?? "يتم تجهيز الطلب خلال مدة تتراوح بين 24 إلى 48 ساعة من تأكيد الطلب."}</p>
-                            </section>
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">3. مدة الشحن والتوصيل</h3>
-                                <p className="text-slate-600">{shippingTexts?.transit ?? "تتراوح مدة الشحن عادة بين 2 إلى 5 أيام عمل حسب المحافظة وموقع العميل."}</p>
-                            </section>
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">4. رسوم الشحن</h3>
-                                <p className="text-slate-600">{shippingTexts?.fees ?? "قد تختلف رسوم الشحن حسب موقع التوصيل ويتم توضيحها للعميل قبل إتمام عملية الشراء."}</p>
-                            </section>
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">5. تأكيد الطلب</h3>
-                                <p className="text-slate-600">قد يتم التواصل مع العميل عبر الهاتف أو البريد الإلكتروني لتأكيد الطلب قبل الشحن.</p>
-                            </section>
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">6. في حالة تأخر الشحن</h3>
-                                <p className="text-slate-600">في بعض الحالات الاستثنائية (مثل العطل الرسمية أو الظروف الجوية) قد يحدث تأخير بسيط في الشحن، وسيتم إبلاغ العميل بذلك.</p>
-                            </section>
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">7. استلام الطلب</h3>
-                                <p className="text-slate-600">يرجى التأكد من سلامة المنتج عند الاستلام، وفي حال وجود أي مشكلة يرجى التواصل معنا خلال 24 ساعة من استلام الطلب.</p>
-                            </section>
-                            <section>
-                                <h3 className="mb-2 font-bold text-slate-700">8. التواصل معنا</h3>
-                                <p className="text-slate-600">
-                                    في حال وجود أي استفسار بخصوص الشحن أو الطلبات يمكنكم التواصل معنا:
-                                </p>
-                                <ul className="mt-2 space-y-1.5 text-slate-600">
-                                    {settings?.contact_email && (
-                                        <li className="flex gap-2">
-                                            <span>•</span>
-                                            <span>البريد الإلكتروني: <a href={`mailto:${settings.contact_email}`} className="text-[var(--main-color)] hover:underline">{settings.contact_email}</a></span>
-                                        </li>
-                                    )}
-                                    {whatsappContactLink && (
-                                        <li className="flex gap-2">
-                                            <span>•</span>
-                                            <span>واتساب: <a href={whatsappContactLink} target="_blank" rel="noreferrer" className="text-[var(--main-color)] hover:underline">{whatsappNumber}</a></span>
-                                        </li>
-                                    )}
-                                    {settings?.phone && (
-                                        <li className="flex gap-2">
-                                            <span>•</span>
-                                            <span>هاتف: <a href={`tel:${settings.phone}`} className="text-[var(--main-color)] hover:underline">{settings.phone}</a></span>
-                                        </li>
-                                    )}
-                                </ul>
-                            </section>
-                        </div>
-                    </PolicySection>
-                </div>
+                {/* ── Policy sections (returns, cash on delivery, shipping): detail-components/StorePolicies.tsx ── */}
+                <StorePolicies
+                    returnTexts={returnTexts}
+                    codTexts={codTexts}
+                    shippingTexts={shippingTexts}
+                    shippingTerms={shippingTerms}
+                    contactEmail={settings?.contact_email}
+                    phone={settings?.phone}
+                    whatsappNumber={whatsappNumber}
+                    whatsappContactLink={whatsappContactLink}
+                />
             </div>
 
             {/* Cart Panel (lazy-loaded) */}

@@ -11,6 +11,8 @@ import type { ThemeLayout } from "@/themes/registry";
 import "./themed.css";
 import { storeImageProps } from "@/lib/responsive-image";
 import { categoryPagePath, categoryParam, inPlaceClick, isSelectedCategory } from "@/lib/category/category-param";
+import { selectSubCategory, subCategoryHref, subcategoriesOf, type SubcategoryDisplay } from "@/lib/category/menu-layout";
+import { SubMenuPopover, SubToggle, useSubMenu, useSubMenuId } from "@/components/Categories/SubMenu";
 
 type Variant = Exclude<ThemeLayout["categories"], "swiper">;
 
@@ -95,6 +97,7 @@ export default function CategoryNav({
   title,
   initialCategory = null,
   initialSubCategory = null,
+  subDisplay = "default",
 }: {
   categories: CategoryType[];
   variant: Variant;
@@ -103,6 +106,8 @@ export default function CategoryNav({
   initialCategory?: string | null;
   /** The page's ?sub_category= value, for the sub-category chips (same reason). */
   initialSubCategory?: string | null;
+  /** Menu layout → sub-categories (docs/menu-layout.md). "default" draws exactly the original row. */
+  subDisplay?: SubcategoryDisplay;
 }) {
   const searchParams = useSearchParams();
   const row = useRowScroll();
@@ -112,6 +117,12 @@ export default function CategoryNav({
     typeof window === "undefined"
       ? initialCategory
       : searchParams.get("category");
+  const selectedSubParam =
+    typeof window === "undefined"
+      ? initialSubCategory
+      : searchParams.get("sub_category");
+  const subMenu = useSubMenu();
+  const subMenuId = useSubMenuId();
   const selected = useMemo(
     () =>
       categories.find(
@@ -126,6 +137,26 @@ export default function CategoryNav({
     category ? selected?.id === category.id : !selectedParam;
 
   const subcategories = selected?.subcategories ?? [];
+
+  // Menu layout: the chevron (dropdown) on a category, and its sub-categories after it (show all).
+  const toggleFor = (category: CategoryType) =>
+    subDisplay === "dropdown" ? (
+      <SubToggle
+        category={category}
+        className="ct-subtoggle--nav"
+        expanded={subMenu.open?.parent.id === category.id}
+        controls={subMenuId}
+        onToggle={(button) => subMenu.toggle(category, button)}
+      />
+    ) : null;
+  const subsAfter = (category: CategoryType) =>
+    subDisplay === "expanded" ? subcategoriesOf(category) : [];
+  const subActive = (parent: CategoryType, sub: CategoryType) =>
+    isActive(parent) && isSelectedCategory(selectedSubParam, sub) ? "true" : undefined;
+  const subLink = (parent: CategoryType, sub: CategoryType) => ({
+    href: subCategoryHref(parent, sub),
+    onClick: inPlaceClick(() => selectSubCategory(parent, sub)),
+  });
 
   const list =
     variant === "chips" ? (
@@ -144,20 +175,34 @@ export default function CategoryNav({
         >
           الكل
         </a>
-        {categories.map((category, i) => (
-          <a
-            key={category.id}
-            className="ct-chip"
-            aria-current={isActive(category) ? "true" : undefined}
-            {...cascade(i + 1)}
-            {...linkProps(category)}
-          >
-            {category.icon && (
-              <img {...storeImageProps(category.icon, "28px", 28)} alt="" width={28} height={28} loading="lazy" decoding="async" />
-            )}
-            {category.name}
-          </a>
-        ))}
+        {categories.map((category, i) => {
+          const chip = (
+            <a
+              key={category.id}
+              className="ct-chip"
+              aria-current={isActive(category) ? "true" : undefined}
+              {...cascade(i + 1)}
+              {...linkProps(category)}
+            >
+              {category.icon && (
+                <img {...storeImageProps(category.icon, "28px", 28)} alt="" width={28} height={28} loading="lazy" decoding="async" />
+              )}
+              {category.name}
+            </a>
+          );
+          if (subDisplay === "default") return chip;
+          return (
+            <span key={category.id} className="ct-menuitem" data-menu-item="">
+              {chip}
+              {toggleFor(category)}
+              {subsAfter(category).map((sub) => (
+                <a key={sub.id} className="ct-chip ct-subitem" aria-current={subActive(category, sub)} {...subLink(category, sub)}>
+                  {sub.name}
+                </a>
+              ))}
+            </span>
+          );
+        })}
       </div>
     ) : (
       <div
@@ -169,7 +214,7 @@ export default function CategoryNav({
       >
         {[null, ...categories].map((category, i) => {
           const base = variant === "tiles" ? "ct-tile" : "ct-round";
-          return (
+          const item = (
             <a
               key={category?.id ?? "all"}
               className={base}
@@ -202,6 +247,25 @@ export default function CategoryNav({
               </span>
             </a>
           );
+          if (subDisplay === "default" || !category) return item;
+          return [
+            <span key={category.id} className="ct-menuitem" data-menu-item="">
+              {item}
+              {toggleFor(category)}
+            </span>,
+            ...subsAfter(category).map((sub) => (
+              <a key={`${category.id}-${sub.id}`} className={`${base} ct-subitem`} aria-current={subActive(category, sub)} {...subLink(category, sub)}>
+                <span className={`${base}__img`}>
+                  {sub.icon ? (
+                    <img {...storeImageProps(sub.icon, "96px", 96)} alt="" loading="lazy" decoding="async" />
+                  ) : (
+                    <span className="text-lg font-bold">{sub.name?.charAt(0)}</span>
+                  )}
+                </span>
+                <span className={`${base}__name`}>{sub.name}</span>
+              </a>
+            )),
+          ];
         })}
       </div>
     );
@@ -211,7 +275,11 @@ export default function CategoryNav({
       className={variant === "chips" ? "ct-chipbar" : "ct-cats"}
       aria-label={title ?? "الأقسام"}
     >
-      <div className="ct-wrap">
+      <div
+        className="ct-wrap"
+        ref={subMenu.wrapRef}
+        style={subDisplay === "dropdown" ? { position: "relative" } : undefined}
+      >
         {title && (
           <h2 className="ct-cats__title" {...revealProps()}>
             {title}
@@ -249,7 +317,17 @@ export default function CategoryNav({
             )}
           </div>
         )}
-        {subcategories.length > 0 && (
+        {subDisplay === "dropdown" && (
+          <SubMenuPopover
+            id={subMenuId}
+            open={subMenu.open}
+            selectedCategory={selectedParam}
+            selectedSub={selectedSubParam}
+            onPicked={() => subMenu.close()}
+          />
+        )}
+        {/* (Dropdown / show all list the sub-categories in the row above instead) */}
+        {subDisplay === "default" && subcategories.length > 0 && (
           <div className="ct-subcats">
             <SubCategories categories={subcategories} initialSubCategory={initialSubCategory} />
           </div>

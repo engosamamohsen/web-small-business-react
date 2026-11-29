@@ -80,3 +80,29 @@ describe("CategoryNav links", () => {
     }
   });
 });
+
+// Menu layout (docs/menu-layout.md): dropdown and show-all sub-categories on the themed rows.
+describe("CategoryNav with the menu layout sub-category modes", () => {
+  const withSubs = [
+    { id: 1, name: "ملابس", slug: "clothes", subcategories: [{ id: 3, name: "قمصان", slug: "shirts" }] },
+    { id: 2, name: "ساعات", slug: "watches", subcategories: [] },
+  ] as unknown as CategoryType[];
+
+  for (const variant of ["tiles", "rounds", "chips"] as const) {
+    it(`dropdown puts a chevron only on categories with sub-categories (${variant})`, () => {
+      const html = renderToString(<CategoryNav categories={withSubs} variant={variant} title={null} subDisplay="dropdown" />);
+      expect((html.match(/class="ct-subtoggle /g) ?? []).length).toBe(1);
+      expect(html).toContain('aria-label="الأقسام الفرعية في ملابس"');
+      expect(html).not.toContain("قمصان");
+    });
+
+    it(`show all lists the sub-categories after their category as links (${variant})`, () => {
+      const html = renderToString(<CategoryNav categories={withSubs} variant={variant} title={null} subDisplay="expanded" />);
+      expect(html).toContain("قمصان");
+      expect(html.indexOf("ملابس")).toBeLessThan(html.indexOf("قمصان"));
+      expect(html.indexOf("قمصان")).toBeLessThan(html.indexOf("ساعات"));
+      expect(html).toContain("sub_category=3-shirts");
+      expect(html).not.toContain("ct-subtoggle");
+    });
+  }
+});

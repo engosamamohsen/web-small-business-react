@@ -3,6 +3,7 @@
 //
 // Page params:  category={id}-{slug}  sub_category={id}-{slug}  page  limit
 //               q (search)  min_price  max_price  sort (newest | price_asc | price_desc | name | discount)
+//               offer=1 (only discounted products: the Offers row's "More", docs/home-layout.md)
 
 export const PRODUCT_SORTS = [
     { value: "", label: "الأحدث" },
@@ -61,6 +62,7 @@ export function productsUrl(params: URLSearchParams, overrides: { category?: str
     if (f.minPrice) query.set("min_price", f.minPrice);
     if (f.maxPrice) query.set("max_price", f.maxPrice);
     if (f.sort) query.set("sort", f.sort);
+    if (params.get("offer") === "1") query.set("offer", "1");
 
     query.set("page", String(Number(params.get("page")) || 1));
     query.set("limit", String(Number(params.get("limit")) || 10));

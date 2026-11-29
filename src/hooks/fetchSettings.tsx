@@ -1,5 +1,5 @@
 // src/hooks/fetchSettings.ts
-import { returnsPolicyFrom, shippingPolicyFrom, type ReturnsPolicy, type ShippingPolicy } from "@/lib/store-policies";
+import { codPolicyFrom, returnsPolicyFrom, shippingPolicyFrom, type CodPolicy, type ReturnsPolicy, type ShippingPolicy } from "@/lib/store-policies";
 import { getApiUrl } from "@/lib/config";
 import type { CurrentSubscriptionPlan } from "@/lib/subscription";
 import type { TrackingItem } from "@/lib/tracking/providers";
@@ -36,6 +36,14 @@ export interface SettingsData {
   shop_type?: string;
   /** Website theme picked in the dashboard (src/themes/registry.ts). */
   storefront_theme?: string;
+  /** Menu layout (dashboard → Website settings, src/lib/category/menu-layout.ts): "horizontal" | "vertical". */
+  menu_layout?: string;
+  /** How sub-categories are shown: "default" | "dropdown" | "expanded". */
+  subcategory_display?: string;
+  /** Home page layout (src/lib/home-sections.ts): "catalog" (as before) | "sections". */
+  home_layout?: string;
+  /** The Offers row on the sections home page (true only with "sections"). */
+  home_offers?: boolean;
 }
 
 /** "Continue with Google / Facebook" (full e-commerce plans). The storefront adds &return=<path>. */
@@ -65,6 +73,8 @@ export type SettingsResponse = {
   shipping?: ShippingPolicy | null;
   // Return policy (S2): the product page's return texts and the JSON-LD hasMerchantReturnPolicy (src/lib/store-policies.ts).
   returns?: ReturnsPolicy | null;
+  // Cash on delivery policy (2026-11-29): the product page's «سياسة الدفع عند التسليم» texts (src/lib/store-policies.ts).
+  cod?: CodPolicy | null;
   // Top-level sibling of `data` in the setting-profile response. Drives the
   // expired-store lockout (see src/lib/subscription.ts + src/middleware.ts).
   current_subscription_plan?: CurrentSubscriptionPlan | null;
@@ -107,6 +117,7 @@ const serverSettingsCache = new Map<
     custom_domain: string | null;
     shipping: ShippingPolicy | null;
     returns: ReturnsPolicy | null;
+    cod: CodPolicy | null;
     timestamp: number;
   }
 >();
@@ -210,6 +221,7 @@ async function fetchSettingsBase(token?: string, baseUrl?: string): Promise<Sett
       custom_domain: typeof result.custom_domain === "string" ? result.custom_domain : null,
       shipping: shippingPolicyFrom(result.shipping),
       returns: returnsPolicyFrom(result.returns),
+      cod: codPolicyFrom(result.cod),
       is_login: result.is_login ?? false,
       cart_count: result.cart_count ?? 0,
       ok: true,
@@ -258,6 +270,7 @@ export async function fetchSettings(
           custom_domain: cached.custom_domain,
           shipping: cached.shipping,
           returns: cached.returns,
+          cod: cached.cod,
           ok: true,
           status: 200,
         };
@@ -320,6 +333,7 @@ function refresh(
             custom_domain: result.custom_domain ?? null,
             shipping: result.shipping ?? null,
             returns: result.returns ?? null,
+            cod: result.cod ?? null,
             timestamp: Date.now(),
           });
         } else {

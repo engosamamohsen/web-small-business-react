@@ -146,8 +146,8 @@ describe("page wiring", () => {
         expect(page).toContain("buildStoreOrganization(settingsData, siteOrigin, { returnPolicy: productReturnPolicy(settingsResponse?.returns) })");
         expect(page).not.toContain("returnPolicyOverride"); // the store policy never goes to the Offer
         expect(page).toContain("returnTexts={returnPolicyTexts}");
-        const detail = read("../components/products/DetailPage.tsx");
-        expect(detail).toContain("returnTexts ? (");
+        const detail = read("../components/products/detail-components/StorePolicies.tsx");
+        expect(detail).toContain("returnTexts && returnTexts.sections.length > 0 ? (");
         // The old static text stays for stores whose API has no `returns` yet.
         expect(detail).toContain("يمكن للعملاء طلب إرجاع المنتج خلال 14 يومًا من تاريخ استلام الطلب.");
     });

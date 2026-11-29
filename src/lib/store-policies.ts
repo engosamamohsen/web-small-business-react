@@ -10,6 +10,11 @@ export interface ShippingTexts {
     prep: string;
     transit: string;
     fees: string;
+    /**
+     * The store's extra shipping terms (2026-11-29), shown after «رسوم الشحن» and before «التواصل معنا».
+     * Older APIs send none: the page keeps its previous sections 5–7. Read it with `shippingTerms()`.
+     */
+    terms?: { sections: PolicyTextSection[] };
 }
 
 export interface ShippingPolicy {
@@ -35,6 +40,15 @@ export function shippingPolicyFrom(raw: unknown): ShippingPolicy | null {
         google_reason: typeof r.google_reason === "string" ? r.google_reason : null,
         texts,
     };
+}
+
+/**
+ * The extra shipping terms in this language (Arabic when English has none), or null to keep the old sections 5–7.
+ * Default: three titled sections; custom: one `title: null` section with one item per line the owner wrote.
+ */
+export function shippingTerms(policy: ShippingPolicy | null | undefined, lang: "ar" | "en" = "ar"): PolicyTextSection[] | null {
+    const terms = (set: ShippingTexts | undefined) => (set && set.terms && typeof set.terms === "object" ? validSections(set.terms.sections) : null);
+    return terms(policy?.texts?.[lang]) ?? terms(policy?.texts?.ar);
 }
 
 /** The four policy lines in this language (Arabic when English is missing), or null to keep the old text. */
@@ -81,15 +95,20 @@ export function productShippingDetails(policy: ShippingPolicy | null | undefined
 // `offers.hasMerchantReturnPolicy`. Older store APIs send no `returns`: the page keeps its previous text and no
 // return policy is added to the JSON-LD. The owner's note is website-only and never part of `google`.
 
-export interface ReturnSection {
+/** One titled (or untitled: `title: null`) block of policy lines, shared by returns, COD and shipping terms. */
+export interface PolicyTextSection {
     title: string | null;
     items: string[];
 }
 
-export interface ReturnTexts {
-    sections: ReturnSection[];
+/** A policy's sections plus the owner's optional free-text note. */
+export interface PolicyTexts {
+    sections: PolicyTextSection[];
     note: string | null;
 }
+
+export type ReturnSection = PolicyTextSection;
+export type ReturnTexts = PolicyTexts;
 
 export interface ReturnsPolicy {
     kind?: "food" | "online";
@@ -114,16 +133,30 @@ export function returnsPolicyFrom(raw: unknown): ReturnsPolicy | null {
 
 const isText = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 
+/**
+ * A non-empty list of sections, each with a title (non-blank text or null) and at least one non-blank item;
+ * null otherwise, so the page never shows an empty or broken policy.
+ */
+function validSections(raw: unknown): PolicyTextSection[] | null {
+    if (!Array.isArray(raw) || raw.length === 0) return null;
+    const ok = raw.every(
+        (s) => s && typeof s === "object" && (s.title === null || isText(s.title)) && Array.isArray(s.items) && s.items.length > 0 && s.items.every(isText),
+    );
+    return ok ? (raw as PolicyTextSection[]) : null;
+}
+
+/** Sections + note of one language set (Arabic when the asked language is missing), or null. */
+function policyTexts(texts: { ar?: PolicyTexts; en?: PolicyTexts } | undefined, lang: "ar" | "en"): PolicyTexts | null {
+    const set = texts?.[lang] ?? texts?.ar;
+    if (!set || typeof set !== "object") return null;
+    const sections = validSections(set.sections);
+    if (!sections) return null;
+    return { sections, note: isText(set.note) ? set.note : null };
+}
+
 /** The policy sections + note in this language (Arabic when English is missing), or null to keep the old text. */
 export function returnTexts(policy: ReturnsPolicy | null | undefined, lang: "ar" | "en" = "ar"): ReturnTexts | null {
-    const set = policy?.texts?.[lang] ?? policy?.texts?.ar;
-    if (!set || !Array.isArray(set.sections) || set.sections.length === 0) return null;
-    const sections = set.sections;
-    const ok = sections.every(
-        (s) => s && (s.title === null || isText(s.title)) && Array.isArray(s.items) && s.items.length > 0 && s.items.every(isText),
-    );
-    if (!ok) return null;
-    return { sections, note: isText(set.note) ? set.note : null };
+    return policyTexts(policy?.texts, lang);
 }
 
 const RETURN_WINDOW = "https://schema.org/MerchantReturnFiniteReturnWindow";
@@ -150,4 +183,32 @@ export function productReturnPolicy(policy: ReturnsPolicy | null | undefined): R
         returnPolicyCategory: RETURN_WINDOW,
         merchantReturnDays: days,
     };
+}
+
+// ─── Cash on delivery policy (2026-11-29) ───────────────────────────────────────────────────────────────────
+//
+// The backend sends `cod` beside `shipping` and `returns`: the product page's «سياسة الدفع عند التسليم».
+// Default = the five titled sections the page used to hard-code; custom = one `title: null` section with one item
+// per line the owner wrote. Older APIs send no `cod`: the page keeps its previous text. Website only, no JSON-LD.
+
+export interface CodPolicy {
+    policy?: "default" | "custom";
+    is_default?: boolean;
+    texts?: { ar?: PolicyTexts; en?: PolicyTexts };
+}
+
+/** The COD policy from the setting-profile response, or null when absent or malformed. */
+export function codPolicyFrom(raw: unknown): CodPolicy | null {
+    if (!raw || typeof raw !== "object") return null;
+    const r = raw as Record<string, unknown>;
+    return {
+        policy: r.policy === "default" || r.policy === "custom" ? r.policy : undefined,
+        is_default: typeof r.is_default === "boolean" ? r.is_default : undefined,
+        texts: r.texts && typeof r.texts === "object" ? (r.texts as CodPolicy["texts"]) : undefined,
+    };
+}
+
+/** The COD sections + note in this language (Arabic when English is missing), or null to keep the old text. */
+export function codTexts(policy: CodPolicy | null | undefined, lang: "ar" | "en" = "ar"): PolicyTexts | null {
+    return policyTexts(policy?.texts, lang);
 }

@@ -1,0 +1,36 @@
+/* Home page "sections" layout (docs/home-layout.md). Loaded by pages/index.astro only; unused by the catalog home.
+   Logical properties: the title sits on the start side and "More" on the end side in RTL and LTR. */
+.ct-homesecs { display: flex; flex-direction: column; gap: 2rem; padding-block: 1.5rem 2.5rem; }
+.ct-homesec__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block-end: .75rem; }
+.ct-homesec__title { margin: 0; font-size: 1.25rem; font-weight: 800; line-height: 1.3; min-width: 0; }
+.ct-homesec__title a { color: inherit; text-decoration: none; }
+.ct-homesec__title a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ct-homesec--offers .ct-homesec__title::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-inline-end: .5rem; border-radius: 50%; background: var(--main-color, #F47C20); vertical-align: middle; }
+.ct-homesec__more { display: inline-flex; align-items: center; gap: .25rem; flex: none; min-height: 44px; padding-inline: .75rem; border-radius: 999px; font-weight: 700; font-size: .95rem; color: #0d7a73; text-decoration: none; }
+.ct-homesec__more:hover { background: rgba(13, 122, 115, .08); }
+.ct-homesec__more:focus-visible, .ct-homesec__title a:focus-visible, .ct-homesecs__allbtn:focus-visible { outline: 3px solid #0d7a73; outline-offset: 2px; }
+[dir="ltr"] .ct-homesec__more svg { transform: scaleX(-1); }
+.ct-homesec__count { font-weight: 400; opacity: .8; }
+.ct-homesec__strip { display: flex; gap: 1rem; margin: 0; padding: 0 0 .75rem; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 0; scrollbar-width: thin; }
+.ct-homesec__item { flex: 0 0 clamp(170px, 46%, 240px); scroll-snap-align: start; display: flex; }
+.ct-homesec__item > * { width: 100%; }
+@media (min-width: 768px) { .ct-homesec__item { flex-basis: 220px; } }
+@media (min-width: 1200px) { .ct-homesec__item { flex-basis: 240px; } }
+@media (prefers-reduced-motion: no-preference) { .ct-homesec__strip { scroll-behavior: smooth; } }
+.ct-homesecs__all { display: flex; justify-content: center; }
+.ct-homesecs__allbtn { display: inline-flex; align-items: center; min-height: 48px; padding-inline: 1.5rem; border-radius: 999px; border: 2px solid var(--main-color, #16A39B); color: inherit; font-weight: 700; text-decoration: none; }
+.ct-homesecs__allbtn:hover { background: var(--main-color, #16A39B); color: #fff; }
+
+/* Listing page: breadcrumb + categories dropdown */
+.ct-listbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding-block: 1.25rem .5rem; }
+.ct-listbar__crumbs { display: flex; align-items: center; gap: .4rem; font-size: .95rem; min-width: 0; }
+.ct-listbar__crumbs a { color: #0d7a73; font-weight: 600; text-decoration: none; }
+.ct-listbar__crumbs a:hover { text-decoration: underline; }
+.ct-listbar__crumbs [aria-current] { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-listbar__sep { flex: none; opacity: .6; }
+[dir="ltr"] .ct-listbar__sep { transform: scaleX(-1); }
+.ct-listbar__pick { display: flex; align-items: center; gap: .5rem; margin: 0; flex: 1 1 220px; max-width: 360px; }
+.ct-listbar__label { font-weight: 700; flex: none; }
+.ct-listbar__select { flex: 1; min-width: 0; min-height: 44px; padding-inline: .75rem 2rem; border: 1px solid #cbd5e1; border-radius: .75rem; background-color: #fff; font: inherit; color: #0f172a; }
+.ct-listbar__select:focus-visible { outline: 3px solid #0d7a73; outline-offset: 1px; }
+@media (max-width: 575.98px) { .ct-listbar__pick { max-width: none; } }

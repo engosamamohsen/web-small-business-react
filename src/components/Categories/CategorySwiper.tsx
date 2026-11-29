@@ -12,21 +12,33 @@ import React from 'react';
 import { LayoutGrid } from "lucide-react";
 import { CategoryType } from "@/lib/types";
 import { categoryPagePath, categoryParam, inPlaceClick, isSelectedCategory } from "@/lib/category/category-param";
+import { selectSubCategory, subCategoryHref, subcategoriesOf, type SubcategoryDisplay } from "@/lib/category/menu-layout";
+import { SubMenuPopover, SubToggle, useSubMenu, useSubMenuId } from "./SubMenu";
 
 
 export default function CategorySwiper({
   categories,
   initialCategory = null,
+  initialSubCategory = null,
+  subDisplay = "default",
 }: {
   categories: any;
   /** The page's ?category= value. The server can't read the browser URL, so it renders this. */
   initialCategory?: string | null;
+  /** The page's ?sub_category= value (same reason), for the dropdown / show-all sub-categories. */
+  initialSubCategory?: string | null;
+  /** Menu layout → sub-categories (docs/menu-layout.md). "default" draws exactly the original row. */
+  subDisplay?: SubcategoryDisplay;
 }) {
   const searchParams = useSearchParams();
   // Same value on the server and in the hydrating browser (as in Themed/CategoryNav), so a direct
   // link shows its category selected in the first HTML; afterwards the URL decides.
   const selectedParam =
     typeof window === "undefined" ? initialCategory : searchParams.get("category");
+  const selectedSubParam =
+    typeof window === "undefined" ? initialSubCategory : searchParams.get("sub_category");
+  const subMenu = useSubMenu();
+  const subMenuId = useSubMenuId();
 
   // Only enable loop if we have enough slides (more than max slidesPerView)
   const categoryCount = categories?.categoriesData?.length || 0;
@@ -70,7 +82,7 @@ export default function CategorySwiper({
   };
 
   return (
-    <div className={cn("relative", styles["fade-edges"])}>
+    <div ref={subMenu.wrapRef} className={cn("relative", styles["fade-edges"])}>
       <div className="container py-2">
         <Swiper
           modules={[Navigation, Autoplay]}
@@ -106,24 +118,70 @@ export default function CategorySwiper({
               />
             </SwiperSlide>
           )}
-          {categories?.categoriesData?.map((category: CategoryType) => {
+          {categories?.categoriesData?.flatMap((category: CategoryType) => {
             const isActive = isSelectedCategory(selectedParam, category);
 
-            return (
-              <SwiperSlide
-                key={category.id}
-                className="group py-3 max-md:py-2"
-              >
-                <CategoryBox
-                  category={category}
-                  isActive={isActive}
-                  onClick={() => onCategoryClick(category)}
-                />
-              </SwiperSlide>
-            );
+            if (subDisplay === "default") {
+              return [
+                <SwiperSlide
+                  key={category.id}
+                  className="group py-3 max-md:py-2"
+                >
+                  <CategoryBox
+                    category={category}
+                    isActive={isActive}
+                    onClick={() => onCategoryClick(category)}
+                  />
+                </SwiperSlide>,
+              ];
+            }
+
+            // Dropdown: a chevron opens the sub-categories under the category.
+            // Show all: the sub-categories follow their category as smaller items.
+            const subs = subDisplay === "expanded" ? subcategoriesOf(category) : [];
+            return [
+              <SwiperSlide key={category.id} className="group py-3 max-md:py-2">
+                <div className="relative" data-menu-item="">
+                  <CategoryBox
+                    category={category}
+                    isActive={isActive}
+                    onClick={() => onCategoryClick(category)}
+                  />
+                  {subDisplay === "dropdown" && (
+                    <SubToggle
+                      category={category}
+                      className="ct-subtoggle--swiper"
+                      expanded={subMenu.open?.parent.id === category.id}
+                      controls={subMenuId}
+                      onToggle={(button) => subMenu.toggle(category, button)}
+                    />
+                  )}
+                </div>
+              </SwiperSlide>,
+              ...subs.map((sub) => (
+                <SwiperSlide key={`${category.id}-${sub.id}`} className="group py-3 max-md:py-2">
+                  <CategoryBox
+                    category={sub}
+                    isSub
+                    href={subCategoryHref(category, sub)}
+                    isActive={isActive && isSelectedCategory(selectedSubParam, sub)}
+                    onClick={() => selectSubCategory(category, sub, 270)}
+                  />
+                </SwiperSlide>
+              )),
+            ];
           })}
         </Swiper>
       </div>
+      {subDisplay === "dropdown" && (
+        <SubMenuPopover
+          id={subMenuId}
+          open={subMenu.open}
+          selectedCategory={selectedParam}
+          selectedSub={selectedSubParam}
+          onPicked={() => subMenu.close()}
+        />
+      )}
     </div>
   );
 }
@@ -185,14 +243,19 @@ function CategoryBox({
   category,
   onClick,
   isActive,
+  isSub = false,
+  href,
 }: {
   category: CategoryType;
   onClick: () => void;
   isActive: boolean;
+  /** Menu layout "show all": a sub-category drawn after its category, smaller. */
+  isSub?: boolean;
+  href?: string;
 }) {
   return (
     <a
-      href={categoryPagePath(category)}
+      href={href ?? categoryPagePath(category)}
       onClick={inPlaceClick(onClick)}
       className="flex w-full flex-col items-center gap-2 outline-none"
       aria-current={isActive ? "true" : undefined}
@@ -203,7 +266,7 @@ function CategoryBox({
         className={cn(
           "relative grid place-items-center rounded-full bg-white transition-all duration-200",
           // size responsive
-          "h-[68px] w-[68px] max-md:h-[56px] max-md:w-[56px]",
+          isSub ? "h-[54px] w-[54px] max-md:h-[46px] max-md:w-[46px]" : "h-[68px] w-[68px] max-md:h-[56px] max-md:w-[56px]",
           // base ring + shadow
           "ring-1 ring-gray-200 shadow-sm",
           // hover

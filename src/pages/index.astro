@@ -45,6 +45,24 @@ import { pickReviewsLang } from "@/lib/reviews/strings";
 import { collectProductImages } from "@/components/products/detail-components/gallery-images";
 import { buildFoodBusinessJsonLd, categoryPageSeo, foodBusinessType } from "@/lib/local-seo";
 import { categoryPagePath } from "@/lib/category/category-param";
+import MenuDrawer from "@/components/Categories/MenuDrawer";
+// Styles of the menu layout modes (vertical panel, sub-category dropdown / show all); unused by the default row
+import "@/components/Categories/menu.css";
+import { menuSettingsFrom } from "@/lib/category/menu-layout";
+// Home page "sections" layout (docs/home-layout.md); its styles are unused by the catalog home
+import HomeSections from "@/components/Home/HomeSections";
+import ListingBar from "@/components/Home/ListingBar";
+import "@/components/Home/home-sections.css";
+import {
+    ALL_PRODUCTS_PATH,
+    OFFERS_PATH,
+    hasHomeSections,
+    homeLayoutFrom,
+    homeSectionsFrom,
+    isListingView,
+    listingTitle,
+    type HomeSectionsData,
+} from "@/lib/home-sections";
 
 // Get auth token from cookies
 const token = Astro.cookies.get("app_token")?.value;
@@ -190,15 +208,46 @@ const salonShowcase: string[] = salonTheme
 const theme = resolveTheme(Astro.locals.theme);
 const layout = theme.layout;
 const isClassic = theme.key === "classic";
+// Menu layout (dashboard → Website settings → Menu layout, docs/menu-layout.md): every theme, Classic included.
+// A store that never chose gets "horizontal" + "default", which draws exactly the original category row.
+const menu = menuSettingsFrom(settingsData);
+const verticalMenu = menu.layout === "vertical";
+// Home page layout (dashboard → Website settings → Home page layout, docs/home-layout.md): every theme but Salon
+// (it draws its own home), Classic included (owner H1). A store that never chose gets "catalog": the page below is
+// exactly the original one. With "sections", the bare home page shows a row per category (and the Offers row), and
+// any category / offer / search / filter / page in the URL shows the listing page with a categories dropdown.
+const sectionsMode = homeLayoutFrom(settingsData) === "sections" && !salonTheme && !salonHome && showShop;
+const listingView = sectionsMode && isListingView(searchParams);
+let homeData: HomeSectionsData = { offers: null, sections: [] };
+if (sectionsMode && !listingView) {
+    try {
+        homeData = homeSectionsFrom(await fetchHook({ url: "v1/home-sections", init: {}, baseUrl: apiBase }));
+    } catch {
+        // no rows: the catalog home below is drawn instead, so the page is never empty
+    }
+}
+const showHomeSections = sectionsMode && !listingView && hasHomeSections(homeData);
+// The category row only belongs to the catalog home; the sections layout uses its rows and the dropdown
+const showCategoryRow = !sectionsMode || (!listingView && !showHomeSections);
+const listingPath = categoryParam
+    ? categoryPagePath(categoriesData.find((c: any) => c?.id?.toString() === categoryId) ?? { id: categoryId })
+    : searchParams.get("offer") === "1"
+      ? OFFERS_PATH
+      : searchParams.get("view") === "all"
+        ? ALL_PRODUCTS_PATH
+        : "";
 // A restaurant theme on an online shop says "منتجاتنا", not "المنيو".
 const foodStore = isFoodStore(settingsData?.shop_type);
 const wording = productsWording(settingsData?.shop_type, layout.productsTitle, layout.introCta);
 // A salon home draws its own intro (SalonHome), so there the themed hero only shows banners.
-const showThemedHero = !isClassic && !salonTheme && (showBanner ? layout.hero !== "overlay" : layout.intro && !salonHome);
+// The sections layout's listing page ("المزيد", the dropdown, the offers) opens straight on its products: no banner
+// or themed hero there (owner 2026-11-29). The bare home page and the catalog layout keep them as before.
+const showHero = !listingView;
+const showThemedHero = showHero && !isClassic && !salonTheme && (showBanner ? layout.hero !== "overlay" : layout.intro && !salonHome);
 
 // The first banner is the page's largest image: let the browser start it with the HTML.
 // Same srcset/sizes as the hero <img> (100vw, up to 1600 px), so it is fetched once.
-const firstBanner: string | undefined = showBanner ? bannerData[0]?.image : undefined;
+const firstBanner: string | undefined = showBanner && showHero ? bannerData[0]?.image : undefined;
 const bannerSrcSet = storeSrcSet(firstBanner, 1600);
 // The Salon theme shows it in an arch about 460 px wide (SalonThemeHome), not across the page.
 const salonHeroSrcSet = salonTheme ? storeSrcSet(firstBanner, 520) : undefined;
@@ -314,6 +363,7 @@ const homeJsonLd = [
         initialIsLoggedIn={isLogin}
         settingsData={settingsData || undefined}
         hideShop={!showShop}
+        menuButton={showShop && showCategories && verticalMenu}
         client:load
     />
     <ToastContainer position="top-right" rtl={true} client:idle />
@@ -332,13 +382,23 @@ const homeJsonLd = [
                     hasProducts={storeSells}
                     showcase={salonShowcase}
                 >
-                    {showShop && showCategories && layout.categories !== "swiper" && (
+                    {showShop && showCategories && verticalMenu && (
+                        <MenuDrawer
+                            categories={categoriesData}
+                            subDisplay={menu.subcategories}
+                            initialCategory={categoryParam ?? null}
+                            initialSubCategory={subCategoryParam ?? null}
+                            client:load
+                        />
+                    )}
+                    {showShop && showCategories && !verticalMenu && layout.categories !== "swiper" && (
                         <CategoryNav
                             categories={categoriesData}
                             variant={layout.categories}
                             title={layout.categoriesTitle}
                             initialCategory={categoryParam ?? null}
                             initialSubCategory={subCategoryParam ?? null}
+                            subDisplay={menu.subcategories}
                             client:visible
                         />
                     )}
@@ -367,7 +427,7 @@ const homeJsonLd = [
             )
         }
         {!salonTheme && <Fragment>
-        {showBanner && !showThemedHero && <Hero bannerData={bannerData} client:load />}
+        {showBanner && showHero && !showThemedHero && <Hero bannerData={bannerData} client:load />}
         {
             showThemedHero && (
                 <ThemedHero
@@ -393,24 +453,39 @@ const homeJsonLd = [
         }
 
         {
-            showShop && showCategories && !isClassic && layout.categories !== "swiper" && (
+            showShop && showCategories && verticalMenu && (
+                <MenuDrawer
+                    categories={categoriesData}
+                    subDisplay={menu.subcategories}
+                    initialCategory={categoryParam ?? null}
+                    initialSubCategory={subCategoryParam ?? null}
+                    inPlace={!sectionsMode}
+                    client:load
+                />
+            )
+        }
+
+        {
+            showShop && showCategories && showCategoryRow && !verticalMenu && !isClassic && layout.categories !== "swiper" && (
                 <CategoryNav
                     categories={categoriesData}
                     variant={layout.categories}
                     title={layout.categoriesTitle}
                     initialCategory={categoryParam ?? null}
                     initialSubCategory={subCategoryParam ?? null}
+                    subDisplay={menu.subcategories}
                     client:visible
                 />
             )
         }
 
         {
-            showShop && showCategories && (isClassic || layout.categories === "swiper") && (
+            showShop && showCategories && showCategoryRow && !verticalMenu && (isClassic || layout.categories === "swiper") && (
                 <Categories
                     categoriesData={categoriesData}
                     isSuccess={true}
                     targetFilterCategory={targetFilterCategory}
+                    subDisplay={menu.subcategories}
                     initialCategory={categoryParam ?? null}
                     initialSubCategory={subCategoryParam ?? null}
                     client:visible
@@ -418,10 +493,31 @@ const homeJsonLd = [
             )
         }
 
+        {listingView && (
+            <ListingBar
+                categories={categoriesData}
+                current={listingPath}
+                offers={Boolean(settingsData?.home_offers)}
+                title={listingTitle(searchParams, categoriesData, searchParams.get("q") ? `"${searchParams.get("q")}"` : wording.title)}
+                client:load
+            />
+        )}
+
+        {showHomeSections && (
+            <section id="products">
+                <HomeSections
+                    data={homeData}
+                    classic={isClassic}
+                    defaultImage={settingsData?.product_default_image}
+                    client:visible
+                />
+            </section>
+        )}
+
         {showProducts && foodStore && <MealHelperPrompt />}
 
         {/* Search, price and sort (full e-commerce stores only; other stores look exactly as before) */}
-        {showShop && storeConfig.isPremium && (
+        {showShop && !showHomeSections && storeConfig.isPremium && (
             <ProductFilters
                 filters={filtersFromParams(searchParams)}
                 priceRange={productsPriceRange}
@@ -431,7 +527,7 @@ const homeJsonLd = [
         )}
 
         {
-            showShop && !isClassic && (
+            showShop && !showHomeSections && !isClassic && (
                 <section id="products">
                     <ThemedProducts
                         products={showProducts
@@ -439,14 +535,14 @@ const homeJsonLd = [
                             : { data: [] }}
                         defaultImage={settingsData?.product_default_image}
                         layout={layout.products}
-                        title={wording.title}
+                        title={listingView ? listingTitle(searchParams, categoriesData, wording.title) : wording.title}
                         client:visible
                     />
                 </section>
             )
         }
 
-        {showShop && isClassic && <section class="py-10" id="products">
+        {showShop && !showHomeSections && isClassic && <section class="py-10" id="products">
             <ProductsSection
                 products={showProducts
                     ? {

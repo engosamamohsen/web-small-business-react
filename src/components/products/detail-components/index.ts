@@ -6,3 +6,4 @@ export { CartActions } from "./CartActions";
 export { ProductSpecifications } from "./ProductSpecifications";
 export { PolicySection } from "./PolicySection";
 export { ShareButton } from "./ShareButton";
+export { StorePolicies } from "./StorePolicies";

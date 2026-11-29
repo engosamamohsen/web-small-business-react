@@ -5,6 +5,7 @@ import SubCategories from "./SubCategories";
 import React, { useMemo } from "react";
 import { useSearchParams } from "@/lib/navigation";
 import { CategoryType } from "@/lib/types";
+import type { SubcategoryDisplay } from "@/lib/category/menu-layout";
 
 interface CategoriesProps {
   categoriesData: CategoryType[];
@@ -14,6 +15,8 @@ interface CategoriesProps {
   /** The page's ?category= and ?sub_category= values. The server can't read the browser URL, so it renders these. */
   initialCategory?: string | null;
   initialSubCategory?: string | null;
+  /** Menu layout → sub-categories (docs/menu-layout.md). "default" draws exactly the original section. */
+  subDisplay?: SubcategoryDisplay;
 }
 
 export default function Categories({
@@ -21,6 +24,7 @@ export default function Categories({
   isSuccess,
   initialCategory = null,
   initialSubCategory = null,
+  subDisplay = "default",
 }: CategoriesProps) {
   const searchParams = useSearchParams();
   // Same value on the server and in the hydrating browser (as in Themed/CategoryNav), so a direct
@@ -55,11 +59,17 @@ export default function Categories({
           </h2>
         </div>
 
-        <CategorySwiper categories={{ categoriesData, isSuccess }} initialCategory={initialCategory} />
+        <CategorySwiper
+          categories={{ categoriesData, isSuccess }}
+          initialCategory={initialCategory}
+          initialSubCategory={initialSubCategory}
+          subDisplay={subDisplay}
+        />
       </section>
 
       {/* Subcategories — shown only when the selected category has subcategories */}
-      {subcategories.length > 0 && (
+      {/* (Dropdown / show all list the sub-categories in the row above instead) */}
+      {subDisplay === "default" && subcategories.length > 0 && (
         <section className="container flex items-center justify-between py-8 max-md:flex-col max-md:items-center max-md:gap-4">
           <div className="flex max-w-full items-center gap-3 max-md:w-full max-md:justify-center">
             <bdi className="text-sm font-bold text-gray-700 max-md:text-xs">
