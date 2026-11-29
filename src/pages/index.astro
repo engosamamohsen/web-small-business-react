@@ -212,12 +212,17 @@ const isClassic = theme.key === "classic";
 // A store that never chose gets "horizontal" + "default", which draws exactly the original category row.
 const menu = menuSettingsFrom(settingsData);
 const verticalMenu = menu.layout === "vertical";
-// Home page layout (dashboard → Website settings → Home page layout, docs/home-layout.md): every theme but Salon
-// (it draws its own home), Classic included (owner H1). A store that never chose gets "catalog": the page below is
-// exactly the original one. With "sections", the bare home page shows a row per category (and the Offers row), and
-// any category / offer / search / filter / page in the URL shows the listing page with a categories dropdown.
-const sectionsMode = homeLayoutFrom(settingsData) === "sections" && !salonTheme && !salonHome && showShop;
+// Home page layout (dashboard → Website settings → Home page layout, docs/home-layout.md): every theme, Classic
+// included (owner H1) and Salon too (owner 2026-11-29: the rows take the products' place inside its own home page).
+// A store that never chose gets "catalog": the page below is exactly the original one. With "sections", the bare home
+// page shows a row per category (and the Offers row), and any category / offer / search / filter / page in the URL
+// shows the listing page with a categories dropdown. A booking home keeps its services first; the rows replace only
+// its products.
+const sectionsMode = homeLayoutFrom(settingsData) === "sections" && showShop;
 const listingView = sectionsMode && isListingView(searchParams);
+// The Salon theme's own home page (hero, gallery, branches, contact) is the bare home page; its listing page opens
+// straight on the products, like every other theme's (no banner, owner 2026-11-29).
+const salonPage = salonTheme && !listingView;
 let homeData: HomeSectionsData = { offers: null, sections: [] };
 if (sectionsMode && !listingView) {
     try {
@@ -370,7 +375,7 @@ const homeJsonLd = [
 
     <main class="min-h-screen">
         {
-            salonTheme && (
+            salonPage && (
                 <SalonThemeHome
                     settings={settingsData}
                     storeName={storeName}
@@ -388,10 +393,11 @@ const homeJsonLd = [
                             subDisplay={menu.subcategories}
                             initialCategory={categoryParam ?? null}
                             initialSubCategory={subCategoryParam ?? null}
+                            inPlace={!sectionsMode}
                             client:load
                         />
                     )}
-                    {showShop && showCategories && !verticalMenu && layout.categories !== "swiper" && (
+                    {showShop && showCategories && showCategoryRow && !verticalMenu && layout.categories !== "swiper" && (
                         <CategoryNav
                             categories={categoriesData}
                             variant={layout.categories}
@@ -402,7 +408,7 @@ const homeJsonLd = [
                             client:visible
                         />
                     )}
-                    {showShop && storeConfig.isPremium && (
+                    {showShop && !showHomeSections && storeConfig.isPremium && (
                         <ProductFilters
                             filters={filtersFromParams(searchParams)}
                             priceRange={productsPriceRange}
@@ -410,7 +416,17 @@ const homeJsonLd = [
                             client:load
                         />
                     )}
-                    {showShop && (
+                    {showHomeSections && (
+                        <section id="products">
+                            <HomeSections
+                                data={homeData}
+                                classic={false}
+                                defaultImage={settingsData?.product_default_image}
+                                client:visible
+                            />
+                        </section>
+                    )}
+                    {showShop && !showHomeSections && (
                         <section id="products">
                             <ThemedProducts
                                 products={showProducts
@@ -426,7 +442,7 @@ const homeJsonLd = [
                 </SalonThemeHome>
             )
         }
-        {!salonTheme && <Fragment>
+        {!salonPage && <Fragment>
         {showBanner && showHero && !showThemedHero && <Hero bannerData={bannerData} client:load />}
         {
             showThemedHero && (
@@ -442,7 +458,7 @@ const homeJsonLd = [
         }
 
         {
-            salonHome && (
+            salonHome && !listingView && (
                 <SalonHome
                     storeName={storeName}
                     about={settingsData?.about_us}

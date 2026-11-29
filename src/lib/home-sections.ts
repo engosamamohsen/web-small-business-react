@@ -1,6 +1,6 @@
 // Home page layout (dashboard → Website settings → Home page layout; Laravel App\Support\Storefront\HomeLayout,
-// docs/home-layout.md, owner decisions 2026-11-29). Every theme except Salon (it draws its own home), Classic
-// included (H1), only when the owner picks "sections"; anything missing or unknown means the catalog home as before.
+// docs/home-layout.md, owner decisions 2026-11-29). Every theme, Classic included (H1) and Salon (its rows sit in
+// its own home page), only when the owner picks "sections"; anything missing or unknown means the catalog home as before.
 //
 //  • catalog (default): the category row and the paginated products, unchanged.
 //  • sections: GET v1/home-sections → an Offers row (H2: sections only) and one row per chosen category, up to 10
