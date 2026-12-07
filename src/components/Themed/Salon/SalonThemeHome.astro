@@ -362,10 +362,11 @@ const facts = [
                 {whatsapp && <a class="sl-btn sl-btn--outline" href={whatsapp} target="_blank" rel="noopener">واتساب</a>}
                 {phones.map((p) => <a class="sl-btn sl-btn--outline" href={`tel:${p}`} dir="ltr">{p}</a>)}
             </div>
-            {(social.instagram || social.facebook) && (
+            {(social.instagram || social.facebook || social.tiktok) && (
                 <ul class="sl-contact__social" role="list">
                     {social.instagram && <li><a href={social.instagram} target="_blank" rel="noopener">Instagram</a></li>}
                     {social.facebook && <li><a href={social.facebook} target="_blank" rel="noopener">Facebook</a></li>}
+                    {social.tiktok && <li><a href={social.tiktok} target="_blank" rel="noopener">TikTok</a></li>}
                 </ul>
             )}
         </div>

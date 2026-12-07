@@ -34,6 +34,7 @@ export default function Footer({ settingsData, appVersion, lang }: FooterProps) 
 
   const hasFacebook = Boolean(settings?.facebook_link);
   const hasInstagram = Boolean(settings?.instagram_link);
+  const hasTiktok = Boolean(settings?.tiktok_link);
 
   return (
     <footer
@@ -100,7 +101,7 @@ export default function Footer({ settingsData, appVersion, lang }: FooterProps) 
           </div>
 
           {/* Socials */}
-          {(hasFacebook || hasInstagram) && (
+          {(hasFacebook || hasInstagram || hasTiktok) && (
             <div className="flex items-center gap-3">
               <span className="text-xs text-gray-400 max-md:hidden">
                 تابعنا على
@@ -126,6 +127,20 @@ export default function Footer({ settingsData, appVersion, lang }: FooterProps) 
                     className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-gray-200 transition-all duration-200 hover:border-[var(--main-color)] hover:bg-[var(--main-color)]/15 hover:text-[var(--main-color)]"
                   >
                     <Instagram size={18} />
+                  </a>
+                )}
+                {hasTiktok && (
+                  <a
+                    href={settings.tiktok_link}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Visit our TikTok page"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-gray-200 transition-all duration-200 hover:border-[var(--main-color)] hover:bg-[var(--main-color)]/15 hover:text-[var(--main-color)]"
+                  >
+                    {/* lucide has no TikTok icon; same one as the dashboard settings page */}
+                    <svg viewBox="0 0 448 512" width="16" height="16" fill="currentColor" aria-hidden="true">
+                      <path d="M448 209.9a210.1 210.1 0 0 1-122.8-39.3v178.8A162.6 162.6 0 1 1 185 188.3v89.9a74.6 74.6 0 1 0 52.2 71.2V0h88a121.2 121.2 0 0 0 1.9 22.2 122.2 122.2 0 0 0 53.9 80.2 121.4 121.4 0 0 0 67 20.1z" />
+                    </svg>
                   </a>
                 )}
               </div>

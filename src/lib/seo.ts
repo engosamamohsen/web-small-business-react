@@ -37,7 +37,7 @@ export function buildStoreOrganization(
     options: { returnPolicy?: Record<string, unknown> | null } = {},
 ): Record<string, unknown> {
     const about = settings?.about_us?.replace(/\s+/g, " ").trim();
-    const sameAs = httpUrls(settings?.facebook_link, settings?.instagram_link);
+    const sameAs = httpUrls(settings?.facebook_link, settings?.instagram_link, settings?.tiktok_link);
     // Same resolution as every wa.me link on the site: whatsapp_phone, else the
     // general phone, and null for a missing/placeholder number — publishing a
     // fake contact point in structured data would be as wrong as linking to it.
