@@ -17,6 +17,7 @@ export interface SettingsData {
     main_font_color?: string;
     facebook_link?: string;
     instagram_link?: string;
+    tiktok_link?: string | null;
     tax?: number;
     service?: number;
     vat?: string;

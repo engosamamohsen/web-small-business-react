@@ -65,6 +65,9 @@ export default function CheckoutPage() {
   // next opening it names; the cart stays as it is.
   const storeHours = useStoreHours();
   const [serverClosed, setServerClosed] = useState<{ message: string; until: number | null } | null>(null);
+  // The refusal was for that branch: another address or branch may take the order.
+  const pickedBranch = watch("branch_id");
+  useEffect(() => setServerClosed(null), [areaId, pickedBranch]);
   const closedMessage =
     (serverClosed && (serverClosed.until === null || Date.now() < serverClosed.until) ? serverClosed.message : "") ||
     (storeHours.closed ? storeHours.text : "") ||

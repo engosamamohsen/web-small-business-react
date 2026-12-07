@@ -86,10 +86,11 @@ describe("parseBranches", () => {
 
 describe("socialLinks", () => {
   it("keeps only http(s) links", () => {
-    expect(socialLinks({ instagram_link: "https://instagram.com/salon", facebook_link: "fb.com/salon" })).toEqual({
+    expect(socialLinks({ instagram_link: "https://instagram.com/salon", facebook_link: "fb.com/salon", tiktok_link: "https://www.tiktok.com/@salon" })).toEqual({
       instagram: "https://instagram.com/salon",
       facebook: null,
+      tiktok: "https://www.tiktok.com/@salon",
     });
-    expect(socialLinks(null)).toEqual({ instagram: null, facebook: null });
+    expect(socialLinks(null)).toEqual({ instagram: null, facebook: null, tiktok: null });
   });
 });

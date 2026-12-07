@@ -99,10 +99,11 @@ export function parseBranches(body: unknown): StoreBranch[] {
   return branches;
 }
 
-/** Instagram / Facebook links from the settings, only real http(s) addresses. */
-export function socialLinks(settings: { instagram_link?: string | null; facebook_link?: string | null } | null | undefined) {
+/** Instagram / Facebook / TikTok links from the settings, only real http(s) addresses. */
+export function socialLinks(settings: { instagram_link?: string | null; facebook_link?: string | null; tiktok_link?: string | null } | null | undefined) {
   return {
     instagram: httpUrl(settings?.instagram_link),
     facebook: httpUrl(settings?.facebook_link),
+    tiktok: httpUrl(settings?.tiktok_link),
   };
 }
