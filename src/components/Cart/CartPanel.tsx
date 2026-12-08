@@ -10,6 +10,7 @@ import { CartItemType } from "@/types/types";
 import { useSettings } from "@/providers";
 import { fetchSettings } from "@/hooks/fetchSettings";
 import { computeOrderTotals } from "@/lib/cart/order-totals";
+import { trackStore } from "@/lib/visitors/stats";
 
 interface CartPanelProps {
     isOpen: boolean;
@@ -288,6 +289,7 @@ export default function CartPanel({ isOpen, onClose }: CartPanelProps) {
     // Refetch from v1/basket every time the panel opens
     useEffect(() => {
         if (isOpen) {
+            trackStore("view_cart");
             retry();
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps

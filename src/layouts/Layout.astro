@@ -7,6 +7,7 @@ import StoreHoursBanner from "../components/common/StoreHoursBanner";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { resolveTheme, fontsHref, THEME_PREVIEW_PARAM } from "@/themes/registry";
 import { isFoodStore } from "@/lib/shop-type";
+import { pageVisitorStats, storeMeasured } from "@/lib/visitors/stats";
 
 // CSS Imports
 import "../styles/fonts.css";
@@ -75,6 +76,7 @@ const storeHours = Astro.locals.hours?.enabled ? Astro.locals.hours : { enabled:
 const showHoursBanner = storeHours.enabled && !Astro.isPrerendered && path !== "/store-unavailable";
 
 // Store mode for the browser (src/lib/store-config.ts), printed before any island hydrates.
+const visitors = Astro.isPrerendered ? null : pageVisitorStats(Astro.locals, path);
 const storeBoot = JSON.stringify({
     plan: Astro.locals.plan === "premium" ? "premium" : "basic",
     socialLogin: Astro.locals.socialLogin ?? [],
@@ -85,6 +87,10 @@ const storeBoot = JSON.stringify({
     booking: { enabled: Boolean(Astro.locals.booking?.enabled) },
     // "اسأل عن السعر" on price-on-request product cards (src/lib/price-request.ts)
     contact: { whatsapp: Astro.locals.contact?.whatsapp ?? null, phone: Astro.locals.contact?.phone ?? null },
+    // Visitor numbers (src/lib/visitors/stats.ts): only when on for this store and page.
+    ...(visitors ? { visitors } : {}),
+    // Whether orders may carry their source (src/lib/visitors/source.ts): the same switch, on every page.
+    orderSource: Astro.isPrerendered ? undefined : storeMeasured(Astro.locals),
 }).replace(/</g, "\\u003c");
 
 // Classic theme: the store's colours on <html> from the first paint (ColorHandler sets the same
@@ -195,6 +201,13 @@ const showMealHelper =
         <script>
             import { installReveal } from "@/components/motion/scroll-reveal";
             installReveal();
+        </script>
+        <script>
+            // When the store is switched on: where the visitor came from (sent with their order), then the visitor numbers
+            import { rememberSource } from "@/lib/visitors/source";
+            import { startVisitorStats } from "@/lib/visitors/stats";
+            rememberSource();
+            startVisitorStats();
         </script>
     </body>
 </html>

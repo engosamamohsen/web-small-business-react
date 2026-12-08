@@ -1,3 +1,4 @@
+import { trackStore } from "@/lib/visitors/stats";
 import { useState } from "react";
 import { useRouter } from "@/lib/navigation";
 import { useAsyncRetry } from "react-use";
@@ -72,6 +73,7 @@ export const useCartHook = () => {
 
     if (storeConfig.usesLocalCart) {
       addLocalCartItem(product);
+      trackStore("add_to_cart", product?.id);
       setCartCount(localCartCount());
       toast.success(`تمت إضافة ${product.name} إلى سلة التسوق`, {
         position: "top-right",
@@ -85,6 +87,7 @@ export const useCartHook = () => {
       setLoading(true);
 
       const response = await $api.post("v1/basket/add", transformData(product));
+      trackStore("add_to_cart", product?.id);
 
       // Update cart count
       incrementCartCount();
