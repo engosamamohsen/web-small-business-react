@@ -69,13 +69,20 @@ const whatsappLink = buildWhatsAppLink(resolveWhatsappNumber(settingsData));
 // Missing product: 404 at this address. API down or slow (after one more try): 503 "try again",
 // so a real product is never reported as gone.
 const lookup = await lookupProduct(id, apiBase);
-if (lookup.kind === "missing") {
+if (lookup.kind === "missing" || lookup.kind === "hidden") {
+    // Unknown, or hidden by the store (it may come back): 404 at this address (SG1 / D1)
     return Astro.rewrite("/404");
+}
+if (lookup.kind === "gone") {
+    // Deleted by the store for good: 410 Gone, so search engines stop asking (SG1 / D1)
+    return Astro.rewrite("/gone");
 }
 if (lookup.kind === "unavailable") {
     return Astro.rewrite("/unavailable");
 }
 const productData: ProductType = lookup.product;
+// Its main category is switched off for the website (SG1 / F4): the page stays 200 but is not indexed
+const unlisted = lookup.unlisted === true;
 
 // Canonical URL handling: any other address of this product (an older format,
 // an old name) 301-redirects to the canonical /product/{id}/{name}.
@@ -169,6 +176,7 @@ export const prerender = false;
     image={productImage}
     favicon={settingsData?.logo}
     canonical={canonicalUrl}
+    noindex={unlisted}
 >
     <SettingsProvider
         initialSettings={settingsData}

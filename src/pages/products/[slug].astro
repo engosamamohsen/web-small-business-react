@@ -30,8 +30,13 @@ if (!id) {
 // by the middleware). Missing: 404 here; API down after one more try: 503 "try again"
 // (src/lib/product-lookup.ts), never a redirect to /404.
 const lookup = await lookupProduct(id, Astro.locals.apiBase);
-if (lookup.kind === "missing") {
+if (lookup.kind === "missing" || lookup.kind === "hidden") {
+    // Unknown, or hidden by the store (it may come back): 404 at this address (SG1 / D1)
     return Astro.rewrite("/404");
+}
+if (lookup.kind === "gone") {
+    // Deleted by the store for good: 410 Gone, so search engines stop asking (SG1 / D1)
+    return Astro.rewrite("/gone");
 }
 if (lookup.kind === "unavailable") {
     return Astro.rewrite("/unavailable");

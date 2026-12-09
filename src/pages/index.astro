@@ -44,6 +44,7 @@ import { pickReviewsLang } from "@/lib/reviews/strings";
 import { collectProductImages } from "@/components/products/detail-components/gallery-images";
 import { buildFoodBusinessJsonLd, categoryPageSeo, foodBusinessType } from "@/lib/local-seo";
 import { categoryPagePath, subCategoryPagePath } from "@/lib/category/category-param";
+import { isUnlistedCategoryRequest } from "@/lib/category/category-indexing";
 import MenuDrawer from "@/components/Categories/MenuDrawer";
 // Styles of the menu layout modes (vertical panel, sub-category dropdown / show all); unused by the default row
 import "@/components/Categories/menu.css";
@@ -147,6 +148,9 @@ const categoriesData: any[] = allCategories
     .filter((category: any) => (category?.products_active?.length ?? 0) > 0)
     .map(({ products_active, ...category }: any) => category);
 const showCategories = categoriesData.length > 0;
+// SG1 / F4: a ?category= the API answered without (switched off for the website, unknown or deleted) stays 200 but
+// is noindex with no canonical; an API failure keeps today's tags (src/lib/category/category-indexing.ts)
+const unlistedCategory = isUnlistedCategoryRequest(categoryParam, categoriesResponse);
 
 // Handle subcategories — match on the numeric ID extracted from the URL param
 const targetFilterCategory = (() => {
@@ -388,7 +392,8 @@ const homeJsonLd = [
     title={pageTitle}
     description={pageDescription}
     keywords={pageKeywords}
-    canonical={pagedCanonical ?? categorySeo?.canonical}
+    canonical={unlistedCategory ? undefined : pagedCanonical ?? categorySeo?.canonical}
+    noindex={unlistedCategory}
     image={settingsData?.logo}
     favicon={settingsData?.logo}
     jsonLd={homeJsonLd}
