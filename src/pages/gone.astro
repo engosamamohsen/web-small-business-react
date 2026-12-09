@@ -1,0 +1,64 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { GONE_DESCRIPTION, GONE_TEXT, GONE_TITLE } from "@/lib/gone-page";
+
+// SG1 / D1 (owner 2026-11-28): a product the store deleted for good answers 410 Gone (not 404), so search engines
+// drop it faster and stop asking. Same look as the 404 page; rendered per request so each store gets its own layout.
+// Arabic first, English below (review F9): product pages have no language switch, so both are shown.
+export const prerender = false;
+
+Astro.response.status = 410;
+const ar = GONE_TEXT.ar;
+const en = GONE_TEXT.en;
+---
+
+<Layout title={GONE_TITLE} description={GONE_DESCRIPTION} noindex>
+    <section class="flex min-h-screen items-center justify-center bg-gray-50">
+        <div class="gone-box text-center p-8">
+            <h1 class="gone-code text-8xl font-bold text-[var(--main-color)] mb-4">
+                410
+            </h1>
+            <p class="text-2xl text-gray-700 mb-2" lang={ar.lang} dir={ar.dir}>
+                {ar.heading}
+            </p>
+            <p class="text-lg text-gray-500 mb-8" lang={en.lang} dir={en.dir}>
+                {en.heading}
+            </p>
+            <a
+                href="/"
+                data-astro-prefetch="load"
+                class="gone-home inline-block rounded-lg bg-[var(--main-color)] px-8 py-3 text-white font-semibold hover:opacity-90 transition-opacity"
+            >
+                <span lang={ar.lang} dir={ar.dir}>{ar.home}</span>
+                <span aria-hidden="true"> · </span>
+                <span lang={en.lang} dir={en.dir}>{en.home}</span>
+            </a>
+        </div>
+    </section>
+</Layout>
+
+<style>
+    /* Tailwind does not scan .astro files (tailwind.config.js), so text-8xl, p-8 and px-8 above are never built:
+       this page's own sizes are set here. */
+    .gone-box {
+        padding: 2rem;
+    }
+    .gone-code {
+        font-size: 6rem;
+        line-height: 1;
+        /* The same darkened store colour as the button: at least 3:1 on the light page for any store colour */
+        color: color-mix(in srgb, var(--main-color, #0d7a73) 55%, #000);
+    }
+    /* White text on any store colour: the colour mixed with 45% black is at most as light as grey #8c8c8c, so white
+       text keeps at least 3.3:1 (a white store colour; the default orange gets 7.3:1), and 19px bold is large text (WCAG AA 3:1). The store's own colour stays the hue. */
+    .gone-home {
+        padding-inline: 2rem;
+        background-color: color-mix(in srgb, var(--main-color, #0d7a73) 55%, #000);
+        font-size: 1.1875rem;
+        font-weight: 700;
+    }
+    /* On a phone the button wraps between the two languages, never inside a phrase */
+    .gone-home span {
+        white-space: nowrap;
+    }
+</style>

@@ -42,7 +42,9 @@ export function buildProductSchema(input: ProductSchemaInput): Record<string, un
         name: product.name,
         description: product.description?.replace(/<[^>]*>/g, ""),
         image: input.images.length ? input.images : undefined,
-        brand: { "@type": "Brand", name: input.brandName || "Store" },
+        // Only a real brand (Rich Results Test 2026-12-01: emandbuild.com sent its store name as the brand of a Roca
+        // basin). The caller passes the store name only for food stores, whose dishes really are the store's own.
+        ...(input.brandName?.trim() ? { brand: { "@type": "Brand", name: input.brandName.trim() } } : {}),
         offers: {
             "@type": "Offer",
             url: input.canonicalUrl,

@@ -1,0 +1,33 @@
+{
+  "_comment": "SG1: shared fixtures for the storefront's slugify / product and category paths / encodeURI. Copied byte for byte into web-small-business-astro/src/lib/seo-urls.fixtures.json; both test suites assert the same outputs, so the PHP port (app/Support/Seo/SeoUrls.php) never drifts from the storefront.",
+  "slugify": [
+    ["فتة شاورما فراخ", "فتة-شاورما-فراخ"],
+    ["Chicken Shawarma", "chicken-shawarma"],
+    ["  Big   Burger!!  ", "big-burger"],
+    ["زوايا الحوائط PS RT32", "زوايا-الحوائط-ps-rt32"],
+    ["كيلو - كرنب", "كيلو-كرنب"],
+    ["قهوة (تركي) 250g", "قهوة-تركي-250g"],
+    ["Café Crème", "café-crème"],
+    ["تيشيرت قطن", "تيشيرت-قطن"],
+    ["عرض ٢ × ١", "عرض-٢-١"],
+    ["---", ""],
+    ["", ""]
+  ],
+  "productPath": [
+    [{"id": 9, "name": "فتة شاورما فراخ"}, "/product/9/فتة-شاورما-فراخ"],
+    [{"id": 9, "name": "Chicken Shawarma"}, "/product/9/chicken-shawarma"],
+    [{"id": 8, "name": null}, "/product/8"],
+    [{"id": 7, "name": "!!!"}, "/product/7"]
+  ],
+  "categoryPath": [
+    [{"id": 1, "name": "استنسل 20×30"}, "/?category=1-استنسل-2030"],
+    [{"id": 2, "name": null}, "/?category=2"]
+  ],
+  "encodeUri": [
+    ["/product/9/فتة-شاورما-فراخ", "/product/9/%D9%81%D8%AA%D8%A9-%D8%B4%D8%A7%D9%88%D8%B1%D9%85%D8%A7-%D9%81%D8%B1%D8%A7%D8%AE"],
+    ["/?category=1-استنسل-2030", "/?category=1-%D8%A7%D8%B3%D8%AA%D9%86%D8%B3%D9%84-2030"],
+    ["/product/9/a b", "/product/9/a%20b"],
+    ["/x?y=1&z=2#h", "/x?y=1&z=2#h"],
+    ["/100%", "/100%25"]
+  ]
+}

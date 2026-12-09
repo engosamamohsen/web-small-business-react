@@ -37,6 +37,8 @@ export async function fetchHook<T = any>({
   status: number;
   ok: boolean;
   error?: string;
+  /** The parsed body of a failed request (data stays null as before); e.g. product-details' `gone` flag. */
+  errorBody?: unknown;
 }> {
   const subdomain = await getSubdomain();
 
@@ -105,7 +107,7 @@ export async function fetchHook<T = any>({
         res.statusText ||
         "Request failed";
 
-      return { data: null, status, ok, error: String(message) };
+      return { data: null, status, ok, error: String(message), errorBody: body };
     }
 
     // 204 No Content => data: null but ok: true

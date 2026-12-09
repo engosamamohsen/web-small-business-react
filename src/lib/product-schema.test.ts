@@ -62,6 +62,15 @@ describe("Product structured data only with a real price (owner decision 2026-11
         expect(buildProductSchema(base({ name: "Tiles", price: 0 }, { shippingDetails }))).toBeNull();
     });
 
+    it("sends a brand only when one is given (Rich Results Test 2026-12-01: no store name as a reseller's brand)", () => {
+        expect(buildProductSchema(base({ name: "Shawarma", price: 50 }, { brandName: "ROKA’S KITCHEN" }))!.brand).toEqual({ "@type": "Brand", name: "ROKA’S KITCHEN" });
+        for (const brandName of [null, undefined, "", "   "]) {
+            expect(buildProductSchema(base({ name: "Roca basin", price: 50 }, { brandName }))).not.toHaveProperty("brand");
+        }
+        const page = readFileSync(new URL("../pages/product/[...slug].astro", import.meta.url), "utf8");
+        expect(page).toContain("brandName: foodBusinessType(settingsData?.shop_type) ? settingsData?.name : null");
+    });
+
     it("leaves the image out when the product has no real photo", () => {
         expect(buildProductSchema(base({ name: "Tiles", price: 10 }, { images: [] }))).not.toHaveProperty("image.0");
         expect(buildProductSchema(base({ name: "Tiles", price: 10 }, { images: [] }))!.image).toBeUndefined();
