@@ -42,6 +42,7 @@ export function buildStoreOrganization(
     // general phone, and null for a missing/placeholder number — publishing a
     // fake contact point in structured data would be as wrong as linking to it.
     const whatsapp = resolveWhatsappNumber(settings);
+    const realLogo = settings?.logo && !/no_image|placeholder/i.test(settings.logo) ? settings.logo : null;
 
     return {
         "@context": "https://schema.org",
@@ -49,14 +50,18 @@ export function buildStoreOrganization(
         "@id": storeOrganizationId(origin),
         name: settings?.name || "المتجر",
         url: origin,
-        ...(settings?.logo ? { logo: settings.logo } : {}),
+        // Google reads a store with an address as a local business and asks for an image: the store's own logo.
+        // A store without a logo gets Laravel's image/no_image.png: never publish that as its logo or image.
+        ...(realLogo ? { logo: realLogo, image: realLogo } : {}),
         ...(about ? { description: about } : {}),
         ...(settings?.contact_email ? { email: settings.contact_email } : {}),
-        ...(settings?.full_address
+        ...(settings?.full_address?.trim()
             ? {
                   address: {
                       "@type": "PostalAddress",
-                      streetAddress: settings.full_address,
+                      streetAddress: settings.full_address.replace(/\s+/g, " ").trim(),
+                      // Every store sells in Egypt (EGP prices, EG return policy); the panel has no city field yet.
+                      addressCountry: "EG",
                   },
               }
             : {}),

@@ -15,6 +15,7 @@ import { productPageJsonLd } from "@/lib/product-schema";
 import { buildProductPath, parseProductPath } from "@/lib/product-url";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { buildStoreOrganization, storeOrganizationId } from "@/lib/seo";
+import { foodBusinessType } from "@/lib/local-seo";
 import { codTexts, productReturnPolicy, productShippingDetails, returnTexts, shippingTerms, shippingTexts } from "@/lib/store-policies";
 import packageJson from "../../../package.json";
 import type { ProductType } from "@/lib/types";
@@ -157,7 +158,9 @@ const schema = JSON.stringify(
             product: productData,
             canonicalUrl,
             images: productImages,
-            brandName: settingsData?.name,
+            // A restaurant's / café's / bakery's dishes are its own brand; an online store resells other brands
+            // (emandbuild.com: Roca, Grohe…) and has no product brand field yet, so it sends no brand.
+            brandName: foodBusinessType(settingsData?.shop_type) ? settingsData?.name : null,
             sellerId: storeOrganizationId(siteOrigin),
             shippingDetails,
         },
