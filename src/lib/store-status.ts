@@ -38,10 +38,11 @@ export function decideStoreAccess(input: {
 }
 
 /** HTTP status for the store-unavailable page: 404 for a store that doesn't exist, 503 (temporarily unavailable,
- *  R1) for a suspended / expired store, 200 when the page is opened directly on an open store. */
+ *  R1) for a suspended / expired store, and 404 when the page is opened directly on an open store (SEO step 2,
+ *  2026-12-13: it is not a real page there, so search engines must drop it; it was 200 + noindex before). */
 export function storeUnavailableStatus(missing: boolean, suspended: boolean = false): number {
     if (missing) return 404;
-    return suspended ? 503 : 200;
+    return suspended ? 503 : 404;
 }
 
 // ── Per-host caches ──────────────────────────────────────────────────────────

@@ -43,9 +43,10 @@ describe("decideStoreAccess", () => {
         expect(decideStoreAccess({ ok: true })).toBe("open");
     });
 
-    it("the unavailable page answers 404 only for a missing store", () => {
+    it("the unavailable page answers 404 for a missing store and when opened directly on an open store", () => {
         expect(storeUnavailableStatus(true)).toBe(404);
-        expect(storeUnavailableStatus(false)).toBe(200);
+        // SEO step 2 (2026-12-13): was 200 + noindex on an open store
+        expect(storeUnavailableStatus(false)).toBe(404);
     });
 });
 

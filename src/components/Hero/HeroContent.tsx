@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "@/components/common/Link";
-import { buildProductPath } from "@/lib/product-url";
+import { productLinkFrom } from "@/lib/product-url";
 import styles from "./style.module.css";
 
 function HeroContent({ data }: { data: any }) {
   // Banner API contract: {type, product_id, category_id, link, title, desc, image}
   const linkLocation = (() => {
     if (data?.type === "product") {
-      if (data?.product_id != null)
-        return buildProductPath({ id: data.product_id });
-      if (data?.slug) return `/products/${data.slug}`; // legacy banner shape
+      // product_id, or the id inside a legacy banner's slug; never the old /products/{slug} address
+      const href = productLinkFrom({ id: data?.product_id, slug: data?.slug });
+      if (href) return href;
     }
     // Category banners filter the home products grid to that category
     if (data?.type === "category" && data?.category_id != null)
