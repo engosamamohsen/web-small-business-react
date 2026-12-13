@@ -27,6 +27,8 @@ export const LEGACY_SHIPPING_TERMS: PolicyTextSection[] = [
  * "Read the full …" at the end of a panel (owner 2026-12-13): a plain link to the store's full policy page
  * (/return-policy or /terms), so shoppers and search engines reach it from every product page. The panel body is
  * always in the HTML (it only folds with CSS), so the link is crawlable while the panel is closed.
+ * Dark text with an underline, not the theme's main colour: orange (Classic) and red (Street) on white were below
+ * the 4.5:1 contrast minimum (all-themes QC, F2, 2026-12-13).
  */
 function FullPolicyLink({ page, lang }: { page: PolicyPageKey; lang: PolicyLang }) {
     return (
@@ -34,7 +36,7 @@ function FullPolicyLink({ page, lang }: { page: PolicyPageKey; lang: PolicyLang 
             <a
                 href={policyHref(page, lang)}
                 data-full-policy={page}
-                className="font-semibold text-[var(--main-color)] underline-offset-4 hover:underline"
+                className="font-semibold text-slate-800 underline decoration-slate-400 underline-offset-4 hover:decoration-slate-800"
             >
                 {policyStrings(lang).fullLink[page]}
             </a>

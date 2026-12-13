@@ -156,6 +156,17 @@ describe("links to the full policy pages (owner 2026-12-13)", () => {
         expect(html).toContain("Read the full Terms &amp; Conditions");
     });
 
+    it("the links are dark and underlined, never the theme colour (contrast, QC F2)", () => {
+        const html = render({ ...contacts, fullPolicyLinks: true });
+        const links = [...html.matchAll(/<a [^>]*data-full-policy="[^"]+"[^>]*>/g)].map((m) => m[0]);
+        expect(links).toHaveLength(3);
+        for (const a of links) {
+            expect(a).toContain("text-slate-800");
+            expect(a).toMatch(/class="[^"]*\bunderline\b/);
+            expect(a).not.toContain("--main-color");
+        }
+    });
+
     it("the product page turns the links on", () => {
         const page = readFileSync(new URL("../DetailPage.tsx", import.meta.url), "utf8");
         expect(page).toMatch(/<StorePolicies[\s\S]*?fullPolicyLinks[\s\S]*?\/>/);
