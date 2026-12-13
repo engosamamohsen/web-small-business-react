@@ -38,6 +38,9 @@
 .ct-listbar__crumbs a { color: #0d7a73; font-weight: 600; text-decoration: none; }
 .ct-listbar__crumbs a:hover { text-decoration: underline; }
 .ct-listbar__crumbs [aria-current] { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The current crumb is the page's <h1> (SEO round 3): keep the crumb's look on every theme (themes.css gives
+   h1 the display font; this selector is more specific than that rule) */
+.ct-listbar .ct-listbar__crumbs h1.ct-listbar__title { margin: 0; font-family: inherit; font-size: inherit; line-height: inherit; }
 .ct-listbar__sep { flex: none; opacity: .6; }
 [dir="ltr"] .ct-listbar__sep { transform: scaleX(-1); }
 /* min-width 0: a long category name in the dropdown must not stretch the page on phones */

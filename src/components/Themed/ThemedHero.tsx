@@ -47,13 +47,17 @@ export default function ThemedHero({
   about,
   cta,
   motion,
+  headingLevel = "h1",
 }: {
   slides: HeroSlide[];
   storeName?: string;
   about?: string;
   cta: string;
   motion?: ThemeMotion;
+  /** "h2" on a category page, whose own <h1> is the category's name (SEO round 3, D1). */
+  headingLevel?: "h1" | "h2";
 }) {
+  const Title = headingLevel;
   const [index, setIndex] = useState(0);
   // The first slide is server HTML and gets the CSS entrance (themed.css); slides the
   // visitor switches to enter with the theme's motion preset.
@@ -87,8 +91,9 @@ export default function ThemedHero({
             animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
             transition={preset?.transition}
           >
-            {/* The page's one h1: the store's name, or the banner on screen (Classic does the same) */}
-            {slide.title && <h1 className="ct-hero__title">{slide.title}</h1>}
+            {/* The page's one h1: the store's name, or the banner on screen (Classic does the same); an h2 on a
+                category page, where the category's name is the h1 */}
+            {slide.title && <Title className="ct-hero__title">{slide.title}</Title>}
             {slide.desc && <p className="ct-hero__desc">{slide.desc}</p>}
             <Link href={href} className="ct-btn">
               {cta}

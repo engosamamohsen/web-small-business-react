@@ -2,6 +2,7 @@
 
 import { useProductsFilter } from "@/hooks/useProductsFilter";
 import { useSearchParams } from "@/lib/navigation";
+import { categoryHeadingFor, type CategoryHeading } from "@/lib/category/category-heading";
 import ThemedPager from "./ThemedPager";
 import { ProductType } from "@/lib/types";
 import { buildProductPath } from "@/lib/product-url";
@@ -215,6 +216,7 @@ export default function ThemedProducts({
   layout,
   title,
   query = "",
+  categoryHeading = null,
 }: {
   // Same shape the classic ProductsSection gets from the page (products API items).
   products?: { data?: any[]; pagination?: any };
@@ -223,6 +225,8 @@ export default function ThemedProducts({
   title: string;
   /** The page's query string from the server render (the browser reads its own address once running). */
   query?: string;
+  /** On a category page (catalog layout): its name is the page's <h1> while the address shows it (SEO round 3, D1). */
+  categoryHeading?: CategoryHeading | null;
 }) {
   const {
     products: list,
@@ -235,6 +239,8 @@ export default function ThemedProducts({
   // (a category picked in place changes it without a reload).
   const liveParams = useSearchParams();
   const params = typeof window === "undefined" ? new URLSearchParams(query) : liveParams;
+  const categoryName = categoryHeadingFor(categoryHeading, params);
+  const Heading = categoryName ? "h1" : "h2";
 
   let body;
   if (isLoading) {
@@ -290,9 +296,9 @@ export default function ThemedProducts({
 
   return (
     <div className="ct-products ct-wrap">
-      <h2 className="ct-products__title" {...revealProps()}>
-        {title}
-      </h2>
+      <Heading className="ct-products__title" {...revealProps()}>
+        {categoryName ?? title}
+      </Heading>
       {body}
       {!isLoading && items.length > 0 && <ThemedPager params={params} last={Number(pagination?.last_page) || 1} />}
     </div>

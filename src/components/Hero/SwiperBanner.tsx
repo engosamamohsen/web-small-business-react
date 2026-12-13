@@ -17,9 +17,10 @@ type SwiperBannerProps = {
     bannerData?: any[];
     [key: string]: any;
   };
+  headingLevel?: "h1" | "h2";
 };
 
-export default function SwiperBanner({ response }: SwiperBannerProps) {
+export default function SwiperBanner({ response, headingLevel = "h1" }: SwiperBannerProps) {
   const slides = response?.bannerData || [];
   const hasMultipleSlides = slides.length > 1;
 
@@ -73,7 +74,7 @@ export default function SwiperBanner({ response }: SwiperBannerProps) {
                 <div className={styles.gradientOverlay} />
               </div>
 
-              <HeroContent data={slide} />
+              <HeroContent data={slide} headingLevel={headingLevel} />
             </div>
           </SwiperSlide>
         ))}

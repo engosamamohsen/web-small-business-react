@@ -16,12 +16,15 @@ import { buildProductPath, parseProductPath } from "@/lib/product-url";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { buildStoreOrganization, storeOrganizationId } from "@/lib/seo";
 import { foodBusinessType } from "@/lib/local-seo";
+import { productMetaDescription, productMetaTitle } from "@/lib/meta-text";
+import { isFoodStore } from "@/lib/shop-type";
 import { codTexts, productReturnPolicy, productShippingDetails, returnTexts, shippingTerms, shippingTexts } from "@/lib/store-policies";
 import packageJson from "../../../package.json";
 import type { ProductType } from "@/lib/types";
 import MenuDrawer from "@/components/Categories/MenuDrawer";
 import { fetchHook } from "@/hooks/fetch-hook";
 import { menuCategoriesFrom, menuSettingsFrom } from "@/lib/category/menu-layout";
+import { CATEGORIES_URL } from "@/lib/category/category-products";
 // Styles of the vertical menu panel (only used when the store picked "Vertical")
 import "@/components/Categories/menu.css";
 
@@ -54,7 +57,7 @@ const settingsData = settingsResponse?.data ?? null;
 // page; here its links open the home page on that category. Categories are only fetched when the store uses it.
 const productMenu = menuSettingsFrom(settingsData);
 const menuCategories = productMenu.layout === "vertical"
-    ? menuCategoriesFrom(await fetchHook({ url: "v1/categories", init: {}, token, baseUrl: apiBase }).catch(() => null))
+    ? menuCategoriesFrom(await fetchHook({ url: CATEGORIES_URL, init: {}, token, baseUrl: apiBase }).catch(() => null))
     : [];
 const showMenu = menuCategories.length > 0;
 const isLogin = settingsResponse?.ok
@@ -111,11 +114,17 @@ if (currentPath !== canonicalPath) {
 const siteOrigin = getSiteOrigin(Astro.request, Astro.url);
 const canonicalUrl = `${siteOrigin}${encodedCanonicalPath}`;
 
-// SEO metadata
-const pageTitle = productData?.name || "تفاصيل المنتج";
-const pageDescription =
-    productData?.description?.replace(/<[^>]*>/g, " ") ||
-    "عرض تفاصيل ومواصفات المنتج";
+// SEO metadata (src/lib/meta-text.ts, SEO round 3): the title names the store when it fits in 60 characters and a
+// long name is shortened; the description loses emoji / bullets and a text that only repeats the name gets a
+// short sentence. The <h1>, the address and the Product JSON-LD keep the product's own name and text.
+const pageTitle = productMetaTitle(productData?.name, settingsData?.name);
+const pageDescription = productMetaDescription({
+    description: productData?.description,
+    name: productData?.name,
+    storeName: settingsData?.name,
+    categoryName: productData?.category?.name,
+    food: isFoodStore(settingsData?.shop_type),
+});
 const pageKeywords = [
     productData?.name,
     productData?.category?.name,

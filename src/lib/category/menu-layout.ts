@@ -9,6 +9,7 @@
 
 import type { CategoryType } from "@/lib/types";
 import { categoryPagePath, categoryParam, isSelectedCategory } from "@/lib/category/category-param";
+import { categoryHasProducts, withoutProductFields } from "@/lib/category/category-products";
 import { scrollToProducts } from "@/components/Categories/CategorySwiper";
 
 export type MenuLayout = "horizontal" | "vertical";
@@ -38,8 +39,8 @@ export function menuSettingsFrom(settings: { menu_layout?: unknown; subcategory_
 export function menuCategoriesFrom(response: { ok?: boolean; data?: any } | null | undefined): CategoryType[] {
     const rows = response?.ok && Array.isArray(response?.data?.data?.data) ? response.data.data.data : [];
     return rows
-        .filter((category: any) => (category?.products_active?.length ?? 0) > 0)
-        .map(({ products_active, ...category }: any) => category as CategoryType);
+        .filter((category: any) => categoryHasProducts(category))
+        .map((category: any) => withoutProductFields(category) as CategoryType);
 }
 
 /** The active sub-categories of a category (the API may send null or leave the key out). */

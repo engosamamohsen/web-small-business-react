@@ -44,6 +44,8 @@ import { pickReviewsLang } from "@/lib/reviews/strings";
 import { collectProductImages } from "@/components/products/detail-components/gallery-images";
 import { buildFoodBusinessJsonLd, categoryPageSeo, foodBusinessType } from "@/lib/local-seo";
 import { categoryPagePath, subCategoryPagePath } from "@/lib/category/category-param";
+import { categoryHeadingFrom } from "@/lib/category/category-heading";
+import { CATEGORIES_URL, categoryHasProducts, withoutProductFields } from "@/lib/category/category-products";
 import { isUnlistedCategoryRequest } from "@/lib/category/category-indexing";
 import MenuDrawer from "@/components/Categories/MenuDrawer";
 // Styles of the menu layout modes (vertical panel, sub-category dropdown / show all); unused by the default row
@@ -92,16 +94,22 @@ const salonCandidate = servicesFirstHome(Astro.locals.shopType, Astro.locals.boo
 // Every theme shows the store's photo gallery: Salon in its own page, the others after the products.
 const salonTheme = resolveTheme(Astro.locals.theme).layout.hero === "salon";
 const wantsCatalog = salonCandidate || (salonTheme && Astro.locals.booking?.enabled === true);
+// SEO round 3, phase 4: the sections home's rows load WITH the rest, not after it. The middleware has just loaded
+// the settings (server cache), so reading the home layout here costs no extra call. The value is checked again
+// below with the settings the page uses; if they ever disagree the rows are simply loaded there as before.
+const earlySettings = await fetchSettings(token, false, apiBase).catch(() => null);
+const prefetchHomeSections = homeLayoutFrom(earlySettings?.ok ? earlySettings.data : null) === "sections" && !isListingView(searchParams);
 
 // ============================================
 // PARALLEL API CALLS - settings + banner + categories + products in one round trip
 // Using allSettled to prevent one failure from breaking the entire page
 // ============================================
-const [settingsResult, bannerResult, categoriesResult, productsResult, catalogResult, galleryResult, branchesResult, reviewsResult] =
+const [settingsResult, bannerResult, categoriesResult, productsResult, catalogResult, galleryResult, branchesResult, reviewsResult, homeSectionsResult] =
     await Promise.allSettled([
         fetchSettings(token, false, apiBase),
         fetchHook({ url: "v1/banner", init: {}, token, baseUrl: apiBase }),
-        fetchHook({ url: "v1/categories", init: {}, token, baseUrl: apiBase }),
+        // ?lite=1: has_products instead of every product of every category (src/lib/category/category-products.ts)
+        fetchHook({ url: CATEGORIES_URL, init: {}, token, baseUrl: apiBase }),
         fetchHook({ url: productsUrl, init: {}, baseUrl: apiBase }),
         wantsCatalog ? getCatalog(apiBase) : Promise.resolve(null),
         fetchHook({ url: "v1/gallery", init: {}, baseUrl: apiBase }),
@@ -112,6 +120,7 @@ const [settingsResult, bannerResult, categoriesResult, productsResult, catalogRe
         // The reviews the owner chose for the home page (every theme); none, a failure or slower than
         // HOME_TIMEOUT_MS (3 s): no section, and the rest of the page is never held up by it
         getReviews(apiBase, 1, 12, HOME_TIMEOUT_MS),
+        prefetchHomeSections ? fetchHook({ url: "v1/home-sections", init: {}, baseUrl: apiBase }) : Promise.resolve(null),
     ]);
 
 // Extract settings data (handle rejected promises)
@@ -145,8 +154,8 @@ const allCategories: any[] =
         ? categoriesResponse.data.data.data
         : [];
 const categoriesData: any[] = allCategories
-    .filter((category: any) => (category?.products_active?.length ?? 0) > 0)
-    .map(({ products_active, ...category }: any) => category);
+    .filter((category: any) => categoryHasProducts(category))
+    .map((category: any) => withoutProductFields(category));
 const showCategories = categoriesData.length > 0;
 // SG1 / F4: a ?category= the API answered without (switched off for the website, unknown or deleted) stays 200 but
 // is noindex with no canonical; an API failure keeps today's tags (src/lib/category/category-indexing.ts)
@@ -229,7 +238,11 @@ const salonPage = salonTheme && !listingView;
 let homeData: HomeSectionsData = { offers: null, sections: [] };
 if (sectionsMode && !listingView) {
     try {
-        homeData = homeSectionsFrom(await fetchHook({ url: "v1/home-sections", init: {}, baseUrl: apiBase }));
+        homeData = homeSectionsFrom(
+            homeSectionsResult.status === "fulfilled" && homeSectionsResult.value
+                ? homeSectionsResult.value
+                : await fetchHook({ url: "v1/home-sections", init: {}, baseUrl: apiBase }),
+        );
     } catch {
         // no rows: the catalog home below is drawn instead, so the page is never empty
     }
@@ -277,17 +290,23 @@ const showThemedHero = showHero && !isClassic && !salonTheme && (showBanner ? la
 // Same srcset/sizes as the hero <img> (100vw, up to 1600 px), so it is fetched once.
 const firstBanner: string | undefined = showBanner && showHero ? bannerData[0]?.image : undefined;
 const bannerSrcSet = storeSrcSet(firstBanner, 1600);
-// The Salon theme shows it in an arch about 460 px wide (SalonThemeHome), not across the page.
-const salonHeroSrcSet = salonTheme ? storeSrcSet(firstBanner, 520) : undefined;
-const preloadImage = firstBanner
-    ? salonTheme
-        ? salonHeroSrcSet
-            ? { href: resizedUrl(firstBanner, 520), srcset: salonHeroSrcSet, sizes: "(min-width: 900px) 460px, 78vw" }
-            : { href: firstBanner }
-        : bannerSrcSet
+// The Salon theme's own home page shows its hero photo in an arch about 460 px wide (SalonThemeHome), not across
+// the page: the first banner, else the first gallery photo, else a product photo (the same order SalonThemeHome
+// uses). SEO round 3, phase 4: the gallery / product photo is the page's largest image too (emand, no banners), so
+// it starts with the HTML like a banner does.
+const salonHeroPhoto: string | undefined = salonPage
+    ? (bannerData.find((b: any) => b?.image)?.image ?? gallery[0]?.url ?? salonShowcase[0]) || undefined
+    : undefined;
+const salonHeroSrcSet = salonHeroPhoto ? storeSrcSet(salonHeroPhoto, 520) : undefined;
+const preloadImage = salonHeroPhoto
+    ? salonHeroSrcSet
+        ? { href: resizedUrl(salonHeroPhoto, 520), srcset: salonHeroSrcSet, sizes: "(min-width: 900px) 460px, 78vw" }
+        : { href: salonHeroPhoto }
+    : firstBanner && !salonTheme
+      ? bannerSrcSet
           ? { href: resizedUrl(firstBanner, 640), srcset: bannerSrcSet, sizes: "100vw" }
           : { href: firstBanner }
-    : undefined;
+      : undefined;
 
 // SEO metadata — all sourced from the tenant's settings API (per request).
 // A salon home names its services in the title and description.
@@ -330,6 +349,11 @@ const categorySeo = seoCategory
           food: foodStore,
       })
     : null;
+// SEO round 3 (owner decision D1, 2026-12-13): in the catalog layout a category page's <h1> is the category's name,
+// above its products (every theme, Classic included); the banner's title becomes an <h2> there. The sections
+// layout already has its own listing page with the category as <h1> (ListingBar).
+const categoryHeading = !sectionsMode && categorySeo ? categoryHeadingFrom(categoryParam, seoCategory) : null;
+const heroHeading = categoryHeading ? "h2" : "h1";
 // Pages 2, 3… of a list (the themed pager's ?page=N links): each page is its own address for search engines, so it
 // names itself as canonical (never page 1, whose canonical would hide the products further on) and its title says
 // which page it is. Only for the plain lists (all products, a category); a search, filter or sort keeps the list's
@@ -484,7 +508,7 @@ const homeJsonLd = [
             )
         }
         {!salonPage && <Fragment>
-        {showBanner && showHero && !showThemedHero && <Hero bannerData={bannerData} client:load />}
+        {showBanner && showHero && !showThemedHero && <Hero bannerData={bannerData} headingLevel={heroHeading} client:load />}
         {
             showThemedHero && (
                 <ThemedHero
@@ -493,6 +517,7 @@ const homeJsonLd = [
                     about={settingsData?.about_us}
                     cta={wording.cta}
                     motion={theme.motion}
+                    headingLevel={heroHeading}
                     client:load
                 />
             )
@@ -598,6 +623,7 @@ const homeJsonLd = [
                         query={Astro.url.search}
                         layout={layout.products}
                         title={listingView ? listingTitle(searchParams, categoriesData, wording.title) : wording.title}
+                        categoryHeading={categoryHeading}
                         client:visible
                     />
                 </section>
@@ -614,6 +640,8 @@ const homeJsonLd = [
                       }
                     : { isSuccess: false }}
                 defaultImage={settingsData?.product_default_image}
+                categoryHeading={categoryHeading}
+                query={Astro.url.search}
                 client:visible
             />
         </section>}
