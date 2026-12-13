@@ -5,7 +5,7 @@ import { useRouter } from "@/lib/navigation";
 import { Search } from "lucide-react";
 import Image from "@/components/common/Image";
 import { fetchHookClient } from "@/hooks/fetch-hook-client";
-import { buildProductPath } from "@/lib/product-url";
+import { productLinkFrom } from "@/lib/product-url";
 import { isPriceOnRequest, PRICE_ON_REQUEST } from "@/lib/price-display";
 
 type Category = {
@@ -111,20 +111,15 @@ export default function SearchBar() {
     }, []);
 
     const handleSelectProduct = (product: Product) => {
-        const id = product.id ?? product.product_id;
-        const slug = product.slug;
-        if (!id && !slug) return;
+        // The id, or the id inside an older slug: always /product/{id}/{name}, never the old /products/{slug}
+        const href = productLinkFrom({ id: product.id ?? product.product_id, slug: product.slug, name: product.name });
+        if (!href) return;
 
         setQuery("");
         setResults([]);
         setIsOpen(false);
 
-        // No id → legacy /products/{slug} route resolves it and 301s to canonical
-        router.push(
-            id
-                ? buildProductPath({ id, slug, name: product.name })
-                : `/products/${slug}`,
-        );
+        router.push(href);
     };
 
     const handleClear = () => {

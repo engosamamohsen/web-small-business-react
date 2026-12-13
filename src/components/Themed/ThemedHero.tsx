@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "@/components/common/Link";
-import { buildProductPath } from "@/lib/product-url";
+import { productLinkFrom } from "@/lib/product-url";
 import { MotionProvider, useFirstRender } from "@/components/motion/Reveal";
 import { motionPreset } from "@/components/motion/presets";
 import type { ThemeMotion } from "@/themes/registry";
@@ -25,9 +25,9 @@ export interface HeroSlide {
 // Same destinations as the classic banner (src/components/Hero/HeroContent.tsx).
 export function bannerHref(slide: HeroSlide): string {
   if (slide?.type === "product") {
-    if (slide.product_id != null)
-      return buildProductPath({ id: slide.product_id });
-    if (slide.slug) return `/products/${slide.slug}`;
+    // product_id, or the id inside a legacy banner's slug; never the old /products/{slug} address
+    const href = productLinkFrom({ id: slide.product_id, slug: slide.slug });
+    if (href) return href;
   }
   if (slide?.type === "category" && slide.category_id != null) {
     return `/?category=${slide.category_id}#products`;

@@ -99,11 +99,11 @@ describe("sitemap.xml (R1, Q1)", () => {
 });
 
 describe("suspended pages (R1)", () => {
-    it("503 for a suspended store, 404 for a missing one, 200 otherwise", () => {
+    it("503 for a suspended store, 404 for a missing one, 404 when opened directly on an open store", () => {
         expect(storeUnavailableStatus(false, true)).toBe(503);
         expect(storeUnavailableStatus(true, true)).toBe(404);
         expect(storeUnavailableStatus(true)).toBe(404);
-        expect(storeUnavailableStatus(false)).toBe(200);
+        expect(storeUnavailableStatus(false)).toBe(404);
     });
 
     it("no-store, and Retry-After only for a known recovery time", () => {

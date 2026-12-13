@@ -45,6 +45,25 @@ export function buildProductPath(product: {
 }
 
 /**
+ * Product link for places that may only have an older API slug (banners, search results): the id, or the id read
+ * from the slug ("ft-shaorma-frakh-8" → 8), always as /product/{id}[/{name}], never the legacy /products/{slug}
+ * (SEO step 1, 2026-12-13: internal links must not point at an old address). null when no id can be found: the
+ * caller then links somewhere else instead of to a page that would only answer 404.
+ *
+ * { id: 9, name: "فتة شاورما فراخ" } → "/product/9/فتة-شاورما-فراخ"
+ * { slug: "ft-shaorma-frakh-8" }     → "/product/8"
+ * { slug: "no-number" }              → null
+ */
+export function productLinkFrom(product: {
+    id?: number | string | null;
+    slug?: string | null;
+    name?: string | null;
+}): string | null {
+    const id = product.id != null && String(product.id).trim() !== "" ? product.id : parseProductParam(product.slug)?.id;
+    return id != null ? buildProductPath({ id, name: product.name }) : null;
+}
+
+/**
  * Extracts the product id from the path after "/product/" (the route's rest parameter).
  *
  * "9/فتة-شاورما-فراخ" (canonical) → { id: "9" }: the first segment, when it is a number.
