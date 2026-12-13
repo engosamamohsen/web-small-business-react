@@ -1,5 +1,6 @@
 "use client";
 
+import PolicyNotice from "@/components/Policies/PolicyNotice";
 import React from "react";
 import Image from "@/components/common/Image";
 import Link from "@/components/common/Link";
@@ -377,6 +378,8 @@ const BillingForm = ({
       >
         تأكيد الطلب
       </Button>
+      {/* Order line (T3): text and links only; the order request is unchanged */}
+      <PolicyNotice className="!mt-2" />
     </form>
   </div>
 );

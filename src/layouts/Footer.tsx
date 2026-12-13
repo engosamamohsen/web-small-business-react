@@ -7,6 +7,7 @@ import { cn } from "@/utils/utils";
 import { useSettingsData } from "@/providers/SettingsProvider";
 import { useEffect, useState } from "react";
 import { pickReviewsLang, reviewsHref, reviewsStrings, type ReviewsLang } from "@/lib/reviews/strings";
+import { POLICY_PAGES, policyHref, policyStrings } from "@/lib/policy-pages/strings";
 
 interface FooterProps {
   settingsData?: any; // Keep for backwards compatibility
@@ -24,6 +25,7 @@ export default function Footer({ settingsData, appVersion, lang }: FooterProps) 
     setReviewsLang(lang ?? pickReviewsLang(new URLSearchParams(window.location.search).get("lang")));
   }, [lang]);
   const reviewsText = reviewsStrings(reviewsLang);
+  const policyText = policyStrings(reviewsLang);
 
   // ✅ Prefer context over props (new logic)
   const contextSettings = useSettingsData();
@@ -155,15 +157,31 @@ export default function Footer({ settingsData, appVersion, lang }: FooterProps) 
               © {year} {siteName}. جميع الحقوق محفوظة.
             </p>
 
-            {/* "Share your feedback" form (openspec/changes/store-reviews; one text link in every theme, Classic included) */}
-            <a
-              href={reviewsHref(reviewsLang)}
+            {/* "Share your feedback" form (openspec/changes/store-reviews; one text link in every theme, Classic included)
+                and the store policy pages (phase 5 + 5b, owner T1: every theme, Classic included), text links only */}
+            <nav
+              aria-label={policyText.footerNav}
               lang={reviewsLang}
-              hrefLang={reviewsLang}
-              className="ct-footer__reviews hover:text-white underline-offset-4 hover:underline"
+              className="ct-footer__links flex flex-wrap items-center justify-center gap-x-4 gap-y-2"
             >
-              {reviewsText.footerLink}
-            </a>
+              <a
+                href={reviewsHref(reviewsLang)}
+                hrefLang={reviewsLang}
+                className="ct-footer__reviews hover:text-white underline-offset-4 hover:underline"
+              >
+                {reviewsText.footerLink}
+              </a>
+              {POLICY_PAGES.map(({ key }) => (
+                <a
+                  key={key}
+                  href={policyHref(key, reviewsLang)}
+                  hrefLang={reviewsLang}
+                  className="ct-footer__policy hover:text-white underline-offset-4 hover:underline"
+                >
+                  {policyText.names[key]}
+                </a>
+              ))}
+            </nav>
 
             {appVersion && (
               <div className="flex items-center gap-2">

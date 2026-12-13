@@ -1,0 +1,54 @@
+/*
+ * Store policy pages (/return-policy, /terms, /privacy), phase 5 + 5b. Loaded only by
+ * src/components/Policies/PolicyRoute.astro, so no other page changes. Every value reads the theme tokens of
+ * src/styles/themes.css with a neutral fallback (what Classic gets); the accent is the store's --main-color.
+ * Logical properties only (margin-inline, padding-inline), so RTL and LTR both work.
+ */
+
+.ct-pp {
+    --pp-surface: var(--t-surface, #ffffff);
+    --pp-ink: var(--t-ink, #1f2328);
+    --pp-muted: var(--t-muted, #5f6670);
+    --pp-line: var(--t-line, #e3e6ea);
+    --pp-accent: var(--main-color, #0d7a73);
+    --pp-soft: color-mix(in srgb, var(--pp-accent) 8%, var(--pp-surface));
+    --pp-radius-lg: var(--t-radius-lg, 16px);
+    color: var(--pp-ink);
+    font-family: var(--t-font, "Cairo"), sans-serif;
+}
+
+.ct-pp-wrap { max-width: 48rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.ct-pp-top { margin-bottom: 1.25rem; }
+.ct-pp-title { font: 800 1.6rem/1.3 var(--t-display, "Cairo"), sans-serif; margin: 0 0 0.35rem; overflow-wrap: anywhere; }
+.ct-pp-updated { color: var(--pp-muted); font-size: 0.9rem; margin: 0; }
+
+.ct-pp-summary {
+    list-style: none; margin: 0 0 1.5rem; padding: 0.9rem 1rem;
+    background: var(--pp-soft); border: 1px solid var(--pp-line); border-inline-start: 4px solid var(--pp-accent);
+    border-radius: var(--pp-radius-lg); font-weight: 700; line-height: 1.7;
+}
+.ct-pp-summary li + li { margin-top: 0.35rem; }
+
+.ct-pp-section { margin: 0 0 1.4rem; }
+.ct-pp-h2 { font: 700 1.15rem/1.4 var(--t-display, "Cairo"), sans-serif; margin: 0 0 0.5rem; overflow-wrap: anywhere; }
+.ct-pp-list { list-style: disc; margin: 0; padding-inline-start: 1.25rem; line-height: 1.8; overflow-wrap: anywhere; }
+.ct-pp-list li + li { margin-top: 0.3rem; }
+.ct-pp-plain { list-style: none; margin: 0; padding: 0; line-height: 1.9; overflow-wrap: anywhere; }
+
+.ct-pp-note { margin: 0 0 1.4rem; padding: 0.8rem 1rem; border: 1px solid var(--pp-line); border-radius: var(--pp-radius-lg); line-height: 1.7; }
+.ct-pp-note--fallback { background: var(--pp-soft); }
+.ct-pp-contact { padding: 1rem; border: 1px solid var(--pp-line); border-radius: var(--pp-radius-lg); background: var(--pp-surface); }
+
+.ct-pp-back { margin: 1.5rem 0 0; }
+.ct-pp-back a { color: var(--pp-accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.ct-pp-back a:focus-visible { outline: 3px solid color-mix(in srgb, var(--pp-accent) 45%, transparent); outline-offset: 2px; }
+
+/* Room under the last line for the floating "ساعدني أختار" button (food stores, phones and tablets), as on /reviews */
+@media (max-width: 1023px) {
+    main.ct-pp { padding-bottom: 112px; }
+}
+
+@media (min-width: 768px) {
+    .ct-pp-wrap { padding-top: 2.25rem; }
+    .ct-pp-title { font-size: 2rem; }
+}

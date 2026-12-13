@@ -109,7 +109,9 @@ describe("sitemap.xml from v1/sitemap", () => {
         expect(urls).toContain(`${SUB}/reviews`);
         expect(urls).toContain(`${SUB}/?category=1-%D8%A7%D9%84%D9%81%D8%B1%D8%A7%D8%AE`);
         expect(urls).toContain(`${SUB}/product/1/%D9%85%D9%86%D8%AA%D8%AC-1`);
-        expect(urls).toHaveLength(2 + 2 + 3);
+        // Store policy pages (phase 5 + 5b): always the three, whatever the API lists
+        for (const path of ["/return-policy", "/terms", "/privacy"]) expect(urls).toContain(`${SUB}${path}`);
+        expect(urls).toHaveLength(5 + 2 + 3); // home, reviews, 3 policy pages + 2 categories + 3 products
     });
 
     it("keeps a large catalogue whole (5,000 products)", async () => {
@@ -755,7 +757,7 @@ describe("F1 review: the XML is valid for a real parser", () => {
         expect(body.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
         const { urls, rootNs } = parse(body);
         expect(rootNs).toBe("http://www.sitemaps.org/schemas/sitemap/0.9");
-        expect(urls).toHaveLength(2 + cats.length + many.length);
+        expect(urls).toHaveLength(5 + cats.length + many.length); // home, reviews and the 3 policy pages
         // The parser's text is the real address: absolute, on this site, no raw spaces or markup
         for (const u of urls) {
             expect(u.startsWith(CUSTOM + "/")).toBe(true);

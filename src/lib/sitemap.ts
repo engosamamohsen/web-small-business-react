@@ -17,6 +17,7 @@ import { buildProductPath } from "@/lib/product-url";
 import { categoryPagePath } from "@/lib/category/category-param";
 import { SERVICES_PATH, servicePath } from "@/lib/booking/seo";
 import { INDEXING_MAX_AGE_SECONDS } from "@/lib/indexing";
+import { POLICY_PAGES } from "@/lib/policy-pages/strings";
 
 export interface FetchResult {
     ok: boolean;
@@ -196,6 +197,8 @@ export function renderSitemap(origin: string, data: SitemapData): string {
     add({ path: "/", changefreq: "daily", priority: "1.0" });
     // Customer reviews page (every store; openspec/changes/store-reviews).
     add({ path: "/reviews", changefreq: "weekly", priority: "0.5" });
+    // Store policy pages (phase 5 + 5b): every store has all three, never empty (Return Policy, Terms, Privacy)
+    for (const { path } of POLICY_PAGES) add({ path, changefreq: "monthly", priority: "0.3" });
 
     // Category pages — the homepage filtered by category, each with its own title and canonical
     // (src/lib/local-seo.ts). categoryPagePath() is the address that canonical names.

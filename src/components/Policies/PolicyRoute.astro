@@ -1,0 +1,81 @@
+---
+// /return-policy, /terms, /privacy (phase 5 + 5b, docs/seo-r3-and-return-policy-plan.md in the talent-dashboard
+// repo). One server-rendered page for the three; each page file loads its data (src/lib/policy-pages/route.ts).
+// It shows the store's text from v1/store-pages/{page} (owner text or the default for the store kind; without own English text the English page shows the owner's Arabic text, decided by
+// the store API), or a short true fallback when the API fails. Every theme (the theme tokens style it), both store
+// kinds, Arabic (default) and English (?lang=en). No JSON-LD at all: never Product or Offer data on these pages.
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/layouts/Header/Header";
+import Footer from "@/layouts/Footer";
+import ColorHandler from "@/layouts/ColorHandler";
+import FaviconHandler from "@/layouts/FaviconHandler";
+import { SettingsProvider } from "@/providers";
+import { policyStrings } from "@/lib/policy-pages/strings";
+import type { PolicyRouteProps } from "@/lib/policy-pages/route";
+import packageJson from "../../../package.json";
+import "@/styles/policy-pages.css";
+
+type Props = PolicyRouteProps;
+
+const { page, lang, data, settingsResponse, token, title, description, canonical } = Astro.props;
+const settingsData = settingsResponse?.data ?? null;
+const t = policyStrings(lang);
+---
+
+<Layout title={title} description={description} favicon={settingsData?.logo} canonical={canonical}>
+    <SettingsProvider initialSettings={settingsData} isLogin={Boolean(settingsResponse?.is_login)} cartCount={settingsResponse?.cart_count ?? 0} token={token} client:only="react">
+        <ColorHandler client:only="react" />
+        <FaviconHandler client:load />
+        <Header client:load />
+        <main class="ct-pp min-h-screen" id="main" lang={lang} dir={t.dir} data-policy-page={page} data-policy-fallback={data.fallback ? "1" : undefined}>
+            <article class="ct-pp-wrap">
+                <header class="ct-pp-top">
+                    <h1 class="ct-pp-title">{data.title}</h1>
+                    {data.updatedAt && (
+                        <p class="ct-pp-updated">{t.updated} <time datetime={data.updatedAt}>{data.updatedAt}</time></p>
+                    )}
+                </header>
+
+                {data.summary.length > 0 && (
+                    <ul class="ct-pp-summary">
+                        {data.summary.map((line) => <li dir="auto">{line}</li>)}
+                    </ul>
+                )}
+
+                {data.sections.map((section) => (
+                    <section class="ct-pp-section">
+                        {section.title && <h2 class="ct-pp-h2" dir="auto">{section.title}</h2>}
+                        {section.items.length > 0 && (
+                            <ul class="ct-pp-list">
+                                {section.items.map((item) => <li dir="auto">{item}</li>)}
+                            </ul>
+                        )}
+                    </section>
+                ))}
+
+                {data.note && <p class={data.fallback ? "ct-pp-note ct-pp-note--fallback" : "ct-pp-note"} dir="auto">{data.note}</p>}
+
+                {data.collects && (
+                    <section class="ct-pp-section">
+                        <h2 class="ct-pp-h2">{data.collects.title}</h2>
+                        <ul class="ct-pp-list">
+                            {data.collects.items.map((item) => <li dir="auto">{item}</li>)}
+                        </ul>
+                    </section>
+                )}
+
+                {data.contact.items.length > 0 && (
+                    <section class="ct-pp-section ct-pp-contact">
+                        <h2 class="ct-pp-h2">{data.contact.title}</h2>
+                        <ul class="ct-pp-plain">
+                            {data.contact.items.map((item) => <li dir="auto">{item}</li>)}
+                        </ul>
+                    </section>
+                )}
+
+                <p class="ct-pp-back"><a href={lang === "en" ? "/?lang=en" : "/"}>{t.backToStore}</a></p>
+            </article>
+        </main>
+        <Footer settingsData={settingsData} appVersion={packageJson.version} lang={lang} client:load />
+    </SettingsProvider>
+</Layout>

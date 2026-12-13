@@ -8,6 +8,7 @@
 // fetched again whenever a choice above them changes. Totals are display only; the server decides.
 // Styles: src/styles/booking.css. Strings: src/lib/booking/strings.ts.
 
+import PolicyNotice from "@/components/Policies/PolicyNotice";
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import { getApiUrl } from "@/lib/config";
 import { BookingApiError, createBooking, getSlots } from "@/lib/booking/api";
@@ -628,6 +629,8 @@ export default function BookingWizard({ catalog, initialServiceIds, initialBranc
         <button type="submit" className="ct-bk-btn ct-bk-btn--block" disabled={sending} aria-disabled={sending}>
           {sending ? t.sending : t.confirm}
         </button>
+        {/* Order line (T3): text and links only; the booking request is unchanged */}
+        <PolicyNotice variant="booking" className="mt-2" />
       </aside>
     </form>
   );

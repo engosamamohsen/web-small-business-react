@@ -1,0 +1,11 @@
+---
+// /return-policy: the store's Return Policy page (src/components/Policies/PolicyRoute.astro).
+import PolicyRoute from "@/components/Policies/PolicyRoute.astro";
+import { loadPolicyRoute } from "@/lib/policy-pages/route";
+
+export const prerender = false;
+
+const props = await loadPolicyRoute(Astro, "return_policy");
+---
+
+<PolicyRoute {...props} />

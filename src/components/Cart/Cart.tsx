@@ -1,5 +1,6 @@
 "use client";
 
+import PolicyNotice from "@/components/Policies/PolicyNotice";
 import Link from "@/components/common/Link";
 import Image from "@/components/common/Image";
 import { Minus, Plus, X } from "lucide-react";
@@ -303,6 +304,7 @@ const OrderSummary = ({
         // to a stranger — so show the button ONLY when a real number is
         // available; otherwise fail closed.
         whatsappAvailable ? (
+          <>
           <button
             type="button"
             onClick={onWhatsAppOrder}
@@ -321,18 +323,25 @@ const OrderSummary = ({
               </>
             )}
           </button>
+          {/* Order line (T3): text and links only; the WhatsApp order flow is unchanged */}
+          <PolicyNotice />
+          </>
         ) : (
           <p className="rounded-lg bg-slate-100 py-3 text-center text-sm font-medium text-slate-500">
             الطلب عبر واتساب غير متاح حالياً
           </p>
         )
       ) : (
-        <Link
-          href="/shop/checkout"
-          className="block w-full rounded-lg bg-orange-500 py-3 text-center font-semibold text-white transition-colors hover:bg-orange-600"
-        >
-          إتمام الشراء
-        </Link>
+        <>
+          <Link
+            href="/shop/checkout"
+            className="block w-full rounded-lg bg-orange-500 py-3 text-center font-semibold text-white transition-colors hover:bg-orange-600"
+          >
+            إتمام الشراء
+          </Link>
+          {/* Order line (T3) */}
+          <PolicyNotice />
+        </>
       )}
     </div>
   );
