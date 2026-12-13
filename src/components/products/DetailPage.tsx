@@ -206,6 +206,7 @@ export default function DetailPage({
                     phone={settings?.phone}
                     whatsappNumber={whatsappNumber}
                     whatsappContactLink={whatsappContactLink}
+                    fullPolicyLinks
                 />
             </div>
 

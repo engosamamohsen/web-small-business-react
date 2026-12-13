@@ -1,4 +1,5 @@
 import { PolicySection } from "./PolicySection";
+import { policyHref, policyStrings, type PolicyLang, type PolicyPageKey } from "@/lib/policy-pages/strings";
 import type { PolicyTexts, PolicyTextSection, ReturnTexts, ShippingTexts } from "@/lib/store-policies";
 
 // The product page's three store policies (owner 2026-11-29: every store shows all three, never empty):
@@ -21,6 +22,25 @@ export const LEGACY_SHIPPING_TERMS: PolicyTextSection[] = [
     { title: "في حالة تأخر الشحن", items: ["في بعض الحالات الاستثنائية (مثل العطل الرسمية أو الظروف الجوية) قد يحدث تأخير بسيط في الشحن، وسيتم إبلاغ العميل بذلك."] },
     { title: "استلام الطلب", items: ["يرجى التأكد من سلامة المنتج عند الاستلام، وفي حال وجود أي مشكلة يرجى التواصل معنا خلال 24 ساعة من استلام الطلب."] },
 ];
+
+/**
+ * "Read the full …" at the end of a panel (owner 2026-12-13): a plain link to the store's full policy page
+ * (/return-policy or /terms), so shoppers and search engines reach it from every product page. The panel body is
+ * always in the HTML (it only folds with CSS), so the link is crawlable while the panel is closed.
+ */
+function FullPolicyLink({ page, lang }: { page: PolicyPageKey; lang: PolicyLang }) {
+    return (
+        <p className="mt-4 border-t border-slate-100 pt-3 text-right">
+            <a
+                href={policyHref(page, lang)}
+                data-full-policy={page}
+                className="font-semibold text-[var(--main-color)] underline-offset-4 hover:underline"
+            >
+                {policyStrings(lang).fullLink[page]}
+            </a>
+        </p>
+    );
+}
 
 /** The heading of an untitled (owner-written) shipping terms section. */
 const UNTITLED_TERMS = "شروط إضافية";
@@ -65,6 +85,10 @@ export interface StorePoliciesProps {
     phone?: string | null;
     whatsappNumber?: string | null;
     whatsappContactLink?: string | null;
+    /** Links to the full policy pages at the end of the panels (the product page passes true; off = the old markup). */
+    fullPolicyLinks?: boolean;
+    /** Language of those links; the product page is Arabic. */
+    lang?: PolicyLang;
 }
 
 export function StorePolicies({
@@ -76,6 +100,8 @@ export function StorePolicies({
     phone,
     whatsappNumber,
     whatsappContactLink,
+    fullPolicyLinks = false,
+    lang = "ar",
 }: StorePoliciesProps) {
     const cod: PolicyTexts = codTexts && codTexts.sections.length > 0 ? codTexts : { sections: LEGACY_COD_SECTIONS, note: null };
     const terms = shippingTerms && shippingTerms.length > 0 ? shippingTerms : LEGACY_SHIPPING_TERMS;
@@ -120,11 +146,13 @@ export function StorePolicies({
                     </section>
                 </div>
                 )}
+                {fullPolicyLinks && <FullPolicyLink page="return_policy" lang={lang} />}
             </PolicySection>
 
             {/* COD Policy */}
             <PolicySection title="سياسة الدفع عند التسليم" icon="💵">
                 <SectionedPolicy texts={cod} />
+                {fullPolicyLinks && <FullPolicyLink page="terms" lang={lang} />}
             </PolicySection>
 
             {/* Shipping Policy */}
@@ -184,6 +212,7 @@ export function StorePolicies({
                         </ul>
                     </section>
                 </div>
+                {fullPolicyLinks && <FullPolicyLink page="terms" lang={lang} />}
             </PolicySection>
         </div>
     );

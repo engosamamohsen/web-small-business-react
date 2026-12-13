@@ -51,6 +51,12 @@ const ar = {
     opensNewTab: "(يفتح في صفحة جديدة)",
     updated: "آخر تحديث:",
     backToStore: "ارجع للمتجر",
+    /** The product page's policy panels link to the full pages (owner 2026-12-13). */
+    fullLink: {
+        return_policy: "اقرأ سياسة الاسترجاع كاملة",
+        terms: "اقرأ الشروط والأحكام كاملة",
+        privacy: "اقرأ سياسة الخصوصية كاملة",
+    },
     /** API down or slow: the page still says something true and shows how to reach the store. */
     fallbackNote: "مش قادرين نعرض نص السياسة كامل دلوقتي. حاول تاني بعد شوية، أو تواصل مع المتجر لأي سؤال.",
     fallbackLines: {
@@ -103,6 +109,11 @@ const en: Strings = {
     opensNewTab: "(opens in a new tab)",
     updated: "Last updated:",
     backToStore: "Back to the store",
+    fullLink: {
+        return_policy: "Read the full Return Policy",
+        terms: "Read the full Terms & Conditions",
+        privacy: "Read the full Privacy Policy",
+    },
     fallbackNote: "We can't show the full policy right now. Please try again shortly, or contact the store with any question.",
     fallbackLines: {
         return_policy: [

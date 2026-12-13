@@ -123,3 +123,42 @@ describe("page wiring", () => {
         expect(detail).toContain("shippingTerms={shippingTerms}");
     });
 });
+
+describe("links to the full policy pages (owner 2026-12-13)", () => {
+    it("off by default: the old markup stays exactly as pinned above", () => {
+        expect(render(contacts)).not.toContain("data-full-policy");
+    });
+
+    it("on: Return Policy panel links /return-policy, COD and shipping panels link /terms, once each", () => {
+        const html = render({ ...fromApi(DEFAULT_PAYLOAD), fullPolicyLinks: true });
+        const links = [...html.matchAll(/<a href="([^"]+)" data-full-policy="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2], m[3]]);
+        expect(links).toEqual([
+            ["/return-policy", "return_policy", "اقرأ سياسة الاسترجاع كاملة"],
+            ["/terms", "terms", "اقرأ الشروط والأحكام كاملة"],
+            ["/terms", "terms", "اقرأ الشروط والأحكام كاملة"],
+        ]);
+        // each link sits inside its own panel
+        expect(panelText(html, "سياسة العائدات")).toContain("اقرأ سياسة الاسترجاع كاملة");
+        expect(panelText(html, "سياسة الدفع عند التسليم")).toContain("اقرأ الشروط والأحكام كاملة");
+        expect(panelText(html, "سياسة الشحن")).toContain("اقرأ الشروط والأحكام كاملة");
+        // still in the HTML when every panel is closed (CSS fold only), so search engines see it
+        expect(html).toContain('aria-expanded="false"');
+    });
+
+    it("on, older API with no texts: the links still show", () => {
+        const html = render({ ...contacts, fullPolicyLinks: true });
+        expect(html.match(/data-full-policy=/g)).toHaveLength(3);
+    });
+
+    it("English links carry ?lang=en", () => {
+        const html = render({ ...contacts, fullPolicyLinks: true, lang: "en" });
+        expect(html).toContain('href="/return-policy?lang=en"');
+        expect(html).toContain("Read the full Terms &amp; Conditions");
+    });
+
+    it("the product page turns the links on", () => {
+        const page = readFileSync(new URL("../DetailPage.tsx", import.meta.url), "utf8");
+        expect(page).toMatch(/<StorePolicies[\s\S]*?fullPolicyLinks[\s\S]*?\/>/);
+    });
+});
+
