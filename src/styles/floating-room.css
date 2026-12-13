@@ -1,0 +1,23 @@
+/*
+ * Floating buttons and the footer (mobile footer task, 2026-12-13).
+ * At every width the floating WhatsApp button (bottom-left) and the "ساعدني أختار" button (bottom-right) sat on
+ * top of the footer's last row (policy links on phones; copyright and version at the corners on wide screens) when
+ * the page was scrolled to the end, and
+ * phone product pages got a 288px dark padding only after the footer loaded. Instead, every page keeps just enough
+ * room at its end, and only when such a button is on the page.
+ *   - floating button: 56px high, 24px from the bottom (32px from 640px up) = 88px, + 16px gap = 104px
+ *   - phone product page (< 768px): the fixed Add to cart / Buy now bar is up to 113px high; the
+ *     "ساعدني أختار" button is lifted above it (112px + 56px = 168px), + 16px gap = 184px
+ * Global (not scoped) so the :has() selectors can see the whole page. Hooks: data-floating-helper (MealHelperFab),
+ * data-floating-whatsapp (WhatsAppButton), .ct-buybar-space (src/pages/product/[...slug].astro).
+ */
+.ct-buybar-space { display: none; }
+
+body:has([data-floating-helper], [data-floating-whatsapp]) footer.ct-footer { padding-bottom: 104px; }
+
+@media (max-width: 767px) {
+    .ct-buybar-space { display: block; height: 120px; }
+    body:has([data-floating-helper]) .ct-buybar-space { height: 184px; }
+    /* the space under the footer already clears everything on product pages */
+    body:has(.ct-buybar-space) footer.ct-footer { padding-bottom: 0; }
+}

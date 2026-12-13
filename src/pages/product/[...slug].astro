@@ -254,9 +254,9 @@ export const prerender = false;
             appVersion={appVersion}
             client:visible
         />
-        <!-- Phones: room under the footer for the fixed "Add to cart / Buy now" bar (CartActions), so the footer's
-             contact details and its policy links are never hidden behind it (2026-12-13). Plain CSS below:
-             Tailwind does not scan .astro files. -->
+        <!-- Phones: room under the footer for the fixed "Add to cart / Buy now" bar (CartActions) and the lifted
+             "ساعدني أختار" button, so the footer's contact details and policy links are never hidden behind them.
+             Sized in src/styles/floating-room.css. -->
         <div class="ct-buybar-space" aria-hidden="true"></div>
 
         <!-- Toast Notifications -->
@@ -278,9 +278,3 @@ export const prerender = false;
     <!-- Product Structured Data (JSON-LD) -->
     <script is:inline type="application/ld+json" set:html={schema} />
 </Layout>
-
-<style>
-    /* The fixed bar is about 113px tall on phones (CartActions: py-4 + pb-6 + buttons); 768px = Tailwind md */
-    .ct-buybar-space { height: 120px; }
-    @media (min-width: 768px) { .ct-buybar-space { display: none; } }
-</style>

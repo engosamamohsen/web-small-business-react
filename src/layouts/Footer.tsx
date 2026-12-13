@@ -2,7 +2,6 @@
 
 import Image from "@/components/common/Image";
 import { Facebook, Instagram, Mail, MapPin, Phone } from "lucide-react";
-import { usePathname } from "@/lib/navigation";
 import { cn } from "@/utils/utils";
 import { useSettingsData } from "@/providers/SettingsProvider";
 import { useEffect, useState } from "react";
@@ -17,7 +16,6 @@ interface FooterProps {
 }
 
 export default function Footer({ settingsData, appVersion, lang }: FooterProps) {
-  const pathname = usePathname();
 
   // Store reviews link: Arabic first; English when the page is in English (?lang=en)
   const [reviewsLang, setReviewsLang] = useState<ReviewsLang>(lang ?? "ar");
@@ -39,11 +37,12 @@ export default function Footer({ settingsData, appVersion, lang }: FooterProps) 
   const hasTiktok = Boolean(settings?.tiktok_link);
 
   return (
+    // Room at the end for the floating buttons and the product page's buy bar: src/styles/floating-room.css
+    // (it replaced a 288px padding on phone product pages that only arrived after the footer loaded).
     <footer
       className={cn(
         "ct-footer mt-10 border-t border-white/10 bg-black/95 text-white",
         "backdrop-blur",
-        pathname.startsWith("/product") ? "max-md:pb-72" : "",
       )}
     >
       <div className="container mx-auto px-4 py-8 md:py-10">
