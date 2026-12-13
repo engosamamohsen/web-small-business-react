@@ -60,4 +60,10 @@ describe("listing bar", () => {
         const html = renderToStaticMarkup(<ListingBar categories={cats} current="/?view=all" offers={false} title="كل المنتجات" />);
         expect(html).not.toContain("/?offer=1");
     });
+
+    it("makes the page's title its one <h1> (SEO round 3: the hero is hidden on listing pages)", () => {
+        const html = renderToStaticMarkup(<ListingBar categories={cats} current="/?category=5-مخبوزات" offers title="مخبوزات" />);
+        expect(html.match(/<h1\b/g)).toHaveLength(1);
+        expect(html).toContain('<h1 aria-current="page" class="ct-listbar__title">مخبوزات</h1>');
+    });
 });

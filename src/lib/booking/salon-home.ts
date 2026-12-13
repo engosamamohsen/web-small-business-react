@@ -6,6 +6,7 @@
 import type { SettingsData } from "@/hooks/fetchSettings";
 import { buildServiceProvider, encodedServicePath } from "./seo";
 import { t } from "./strings";
+import { categoryHasProducts } from "@/lib/category/category-products";
 import { effectivePrice } from "./totals";
 import type { BookingService } from "./types";
 
@@ -30,11 +31,11 @@ export function servicesFirstHome(shopType: string | null | undefined, bookingEn
  * active products (v1/categories, never filtered) or a product on the first page of v1/product.
  */
 export function storeHasProducts(
-  categories: Array<{ products_active?: unknown[] | null } | null | undefined>,
+  categories: Array<{ products_active?: unknown[] | null; has_products?: boolean } | null | undefined>,
   products: unknown[] | null | undefined,
 ): boolean {
   if (Array.isArray(products) && products.length > 0) return true;
-  return categories.some((c) => Array.isArray(c?.products_active) && c.products_active.length > 0);
+  return categories.some((c) => categoryHasProducts(c));
 }
 
 const TITLE_MAX = 70;

@@ -4,7 +4,9 @@ import Link from "@/components/common/Link";
 import { productLinkFrom } from "@/lib/product-url";
 import styles from "./style.module.css";
 
-function HeroContent({ data }: { data: any }) {
+// headingLevel: "h2" on a category page, whose own <h1> is the category's name (SEO round 3, D1); same look.
+function HeroContent({ data, headingLevel = "h1" }: { data: any; headingLevel?: "h1" | "h2" }) {
+  const Title = headingLevel;
   // Banner API contract: {type, product_id, category_id, link, title, desc, image}
   const linkLocation = (() => {
     if (data?.type === "product") {
@@ -25,12 +27,12 @@ function HeroContent({ data }: { data: any }) {
         aria-label={`Navigate to ${data.title}`}
         className={`${styles.textContainer} absolute inset-0 z-[999] flex flex-col items-center justify-center gap-4 px-4 text-center`}
       >
-        <h1
+        <Title
           // style={{ color: globalData.mainBackground }}
           className={`${styles.title} w-fit text-white`}
         >
           {data.title}
-        </h1>
+        </Title>
         <p className={`${styles.desc} text-white opacity-[0.8]`}>{data.desc}</p>
       </Link>
     </>

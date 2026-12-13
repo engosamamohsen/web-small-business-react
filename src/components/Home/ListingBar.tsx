@@ -62,7 +62,9 @@ export default function ListingBar({
                         <ChevronLeft size={14} aria-hidden="true" className="ct-listbar__sep" />
                     </>
                 )}
-                <span aria-current="page">{title}</span>
+                {/* The listing page's main heading (SEO round 3): the hero and its <h1> are not shown here, so the
+                    category / offers / search title is the page's <h1>, styled exactly like the crumb it was. */}
+                <h1 aria-current="page" className="ct-listbar__title">{title}</h1>
             </nav>
             <label className="ct-listbar__pick">
                 <span className="ct-listbar__label">{HOME_STRINGS.pickCategory}</span>
