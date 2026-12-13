@@ -7,6 +7,7 @@ import { useSettingsData } from "@/providers/SettingsProvider";
 import { useEffect, useState } from "react";
 import { pickReviewsLang, reviewsHref, reviewsStrings, type ReviewsLang } from "@/lib/reviews/strings";
 import { POLICY_PAGES, policyHref, policyStrings } from "@/lib/policy-pages/strings";
+import PoweredBy from "@/components/common/PoweredBy";
 
 interface FooterProps {
   settingsData?: any; // Keep for backwards compatibility
@@ -191,6 +192,7 @@ export default function Footer({ settingsData, appVersion, lang }: FooterProps) 
               </div>
             )}
           </div>
+          <PoweredBy lang={reviewsLang} />
         </div>
       </div>
     </footer>
