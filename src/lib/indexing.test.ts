@@ -116,6 +116,7 @@ describe("suspended pages (R1)", () => {
     it("robots.txt and sitemap.xml are the only paths that keep their own answer", () => {
         expect(isSeoFile("/robots.txt")).toBe(true);
         expect(isSeoFile("/sitemap.xml")).toBe(true);
+        expect(isSeoFile("/google-merchant.xml")).toBe(true);
         expect(isSeoFile("/")).toBe(false);
         expect(isSeoFile("/product/1/x")).toBe(false);
         expect(isSeoFile("/robots.txt/x")).toBe(false);
