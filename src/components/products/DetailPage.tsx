@@ -21,6 +21,9 @@ import {
     ShareButton,
 } from "./detail-components";
 
+import ProductReviews from "./ProductReviews";
+import { productRating, type ProductReviewsPage } from "@/lib/product-reviews/api";
+
 // Cart panel (lazy — not needed until user clicks "Add to Cart")
 const CartPanel = lazy(() => import("@/components/Cart/CartPanel"));
 
@@ -31,6 +34,7 @@ export default function DetailPage({
     returnTexts,
     codTexts,
     shippingTerms,
+    reviews = null,
 }: {
     product: ProductType;
     settings?: SettingsData | null;
@@ -42,6 +46,8 @@ export default function DetailPage({
     codTexts?: PolicyTexts | null;
     /** The store's extra shipping terms (sections 5…); null keeps the old sections 5–7. */
     shippingTerms?: PolicyTextSection[] | null;
+    /** First page of the product's shown ratings from the server (docs/product-reviews.md); null loads them here. */
+    reviews?: ProductReviewsPage | null;
 }) {
     const [isCartOpen, setIsCartOpen] = useState(false);
     // Prefer explicitly-passed prop (works across Astro island boundaries)
@@ -195,6 +201,9 @@ export default function DetailPage({
                         />
                     </div>
                 )}
+
+                {/* ── Ratings and comments (every theme, Classic included: owner's decision 2026-12-14) ── */}
+                <ProductReviews productId={product.id} initial={reviews} rating={productRating(product.rating)} />
 
                 {/* ── Policy sections (returns, cash on delivery, shipping): detail-components/StorePolicies.tsx ── */}
                 <StorePolicies

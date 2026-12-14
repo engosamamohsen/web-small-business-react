@@ -10,6 +10,8 @@ import { buildProductPath } from "@/lib/product-url";
 import { autoSelectedExtra } from "@/lib/product/variations";
 import { isPriceOnRequest, PRICE_ON_REQUEST } from "@/lib/price-display";
 import { collectProductImages } from "@/components/products/detail-components/gallery-images";
+import RatingStars from "@/components/Reviews/RatingStars";
+import { productRating } from "@/lib/product-reviews/api";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -264,6 +266,9 @@ export function Product({ product, defaultImage }: ProductProps) {
               {categoryName}
             </p>
           )}
+
+          {/* Shown ratings only; nothing at all without one (Classic stays as it was: docs/product-reviews.md) */}
+          <RatingStars rating={productRating(product.rating)} />
         </div>
 
         <div className="flex w-full items-center justify-between">

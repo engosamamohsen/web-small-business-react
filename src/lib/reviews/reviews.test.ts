@@ -75,7 +75,9 @@ describe("checking a review before sending", () => {
 describe("server answers", () => {
     it("maps errors", () => {
         expect(parseReviewError(0, null, fallback).kind).toBe("network");
-        expect(parseReviewError(429, { message: "Too many" }, fallback)).toMatchObject({ kind: "too_many", message: "Too many" });
+        expect(parseReviewError(429, { error_code: "too_many", message: "Too many" }, fallback)).toMatchObject({ kind: "too_many", message: "Too many" });
+        // Laravel's per-minute throttle (English, no error_code): the page's own words instead
+        expect(parseReviewError(429, { message: "Too Many Attempts." }, fallback)).toMatchObject({ kind: "too_many", message: fallback.tooMany });
         const invalid = parseReviewError(422, { message: "Pick stars", errors: { rating: ["Pick stars"] } }, fallback);
         expect(invalid.kind).toBe("invalid");
         expect(invalid.fields.rating).toBe("Pick stars");

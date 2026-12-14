@@ -68,6 +68,8 @@ export interface ProductType {
   count?: number;
   /** false = made from a recipe and an item ran out: shown, but can't be ordered. */
   in_stock?: boolean;
+  /** Shown ratings only (docs/product-reviews.md); count 0 = none. Read it with productRating(). */
+  rating?: { average: number; count: number } | null;
   technical_information?: Array<{
     id: number;
     product_id: string;
