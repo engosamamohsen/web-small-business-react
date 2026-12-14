@@ -25,7 +25,9 @@ export const INDEXING_MAX_AGE_SECONDS = 30;
 
 export const SUSPENDED_STATUS = 503;
 
-export const SEO_FILES = ["/robots.txt", "/sitemap.xml"] as const;
+// google-merchant.xml (M1): a suspended store answers with an EMPTY feed, so Merchant Center removes its products
+// (an HTML 503 page would be a fetch error, and Google would keep selling from a closed store).
+export const SEO_FILES = ["/robots.txt", "/sitemap.xml", "/google-merchant.xml"] as const;
 
 export const QA_ROBOTS = "noindex, nofollow";
 
@@ -37,7 +39,7 @@ export function decideIndexing(input: { access: StoreAccess; neverIndex?: boolea
     return "normal";
 }
 
-/** robots.txt and sitemap.xml keep their own answers for a suspended store (never the 503 page). */
+/** robots.txt, sitemap.xml and google-merchant.xml keep their own answers for a suspended store (never the 503 page). */
 export function isSeoFile(path: string): boolean {
     return (SEO_FILES as readonly string[]).includes(path);
 }
