@@ -20,6 +20,8 @@ superseded parts marked inline.
 | [whatsapp-number-resolution.md](whatsapp-number-resolution.md) | **Which number every wa.me link uses** — `whatsapp_phone`, else `phone`, else **nothing** (fail closed: never a default/placeholder/truncated number). One helper, `resolveWhatsappNumber()`. Explains why a store with a 10-digit `phone` shows no WhatsApp button. |
 | [product-list-image-fixes.md](product-list-image-fixes.md) | Product-list image rendering: default image is fallback-only, main image fills its box and shows without a JS opacity flip. |
 | [storefront-themes.md](storefront-themes.md) | **Website themes** picked in the dashboard (Classic, Studio, Souq, Bistro, Street): registry, tokens, home-page variants, owner preview (`?theme_preview=`), adding store types, local multi-store dev. |
+| [privacy-shield.md](privacy-shield.md) | **What tracking tags may see**: the address cleaner that runs before any tag, pages without tags, ad click numbers, and what it cannot stop. Read before adding a page parameter or a tag. |
+| [marketing-events.md](marketing-events.md) | Standard shop events for tags and Tag Manager, and how merchants move old tracking code |
 | [multi-tenant-architecture.md](multi-tenant-architecture.md) | Per-tenant dynamic API URL resolution (`getApiUrl()` from `window.location.origin`). The base URL is **never** hardcoded. |
 | [expired-subscription-lockout.md](expired-subscription-lockout.md) | Storefront lockout when a tenant's subscription + grace period are exhausted. |
 | [fix-tenant-api-nginx-host-header.md](fix-tenant-api-nginx-host-header.md) | Nginx Host-header fix for per-tenant API routing. |

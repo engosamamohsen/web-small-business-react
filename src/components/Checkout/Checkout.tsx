@@ -30,6 +30,7 @@ import { closedRefusal } from "@/lib/guest-order";
 import { useSettings } from "@/providers";
 import { fetchSettings } from "@/hooks/fetchSettings";
 import { computeOrderTotals } from "@/lib/cart/order-totals";
+import { confirmPurchase, openOrderReceived, trackCheckout } from "@/lib/marketing/events";
 
 export default function CheckoutPage() {
   const { loading: cartLoading, data: cartResponse } = useCartServices();
@@ -94,6 +95,13 @@ export default function CheckoutPage() {
     };
   }, [contextSettings?.vat]);
 
+  // The customer started the checkout, once the items are here (src/lib/marketing/events.ts)
+  const hasItems = Boolean(items?.length);
+  useEffect(() => {
+    if (hasItems) trackCheckout(items);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasItems]);
+
   const { createOrder } = useCheckout();
   const onSubmit = async (inputs: any) => {
     if (closedMessage) return;
@@ -113,12 +121,19 @@ export default function CheckoutPage() {
       return;
     }
     if (res?.status === 200) {
-      // Pay online: go to the payment page; the order waits for the payment meanwhile.
+      // Pay online: go to the payment page; the order waits for the payment meanwhile (not a purchase yet).
       if (res?.data?.redirect && res?.data?.payment_url) {
         window.location.href = res.data.payment_url;
         return;
       }
       const orderId = res?.data?.order?.id ?? res?.data?.data?.id;
+      const saved = res?.data?.order ?? res?.data?.data;
+      const shown = computeOrderTotals({ subtotal: cartResponse?.total_price || 0, vatRate: vatSetting as any, shipping: shippingFees });
+      // Cash only: an online order whose payment page did not open is saved, but still waits for its payment
+      if (Number(inputs.paymentMethod || 1) === 1 && confirmPurchase(orderId, saved?.total ?? shown.total)) {
+        void openOrderReceived();
+        return;
+      }
       if (orderId) {
         router.push(`/order/${orderId}`);
       } else {

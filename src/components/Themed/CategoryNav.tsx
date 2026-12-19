@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { currentSearch } from "@/lib/privacy/current-search";
 import { ChevronLeft, LayoutGrid } from "lucide-react";
 import { useSearchParams } from "@/lib/navigation";
 import { CategoryType } from "@/lib/types";
@@ -23,7 +24,7 @@ const cascade = (index: number) => revealProps(Math.min(index, 8));
 // the products island listens for pushState and reloads the list. The shared categoryParam()
 // gives "<id>" for a category without a slug (it used to write "<id>-null").
 export function selectCategory(category: CategoryType | null) {
-  const sp = new URLSearchParams(window.location.search);
+  const sp = new URLSearchParams(currentSearch());
   const next = category ? categoryParam(category) : null;
   sp.delete("sub_category");
   sp.set("page", "1");

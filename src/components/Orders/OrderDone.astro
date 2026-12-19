@@ -1,0 +1,99 @@
+---
+// Body of /order-received and /order-ready, the public pages after an order in a store with tracking tags.
+// Tags run here, so it shows nothing about the customer or the order: no name, phone, address, products or order number.
+// Waiting events are sent once by events.client.js.
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/layouts/Header/Header";
+import Footer from "@/layouts/Footer";
+import ColorHandler from "@/layouts/ColorHandler";
+import FaviconHandler from "@/layouts/FaviconHandler";
+import { SettingsProvider } from "@/providers";
+import { fetchSettings } from "@/hooks/fetchSettings";
+import { pickReviewsLang } from "@/lib/reviews/strings";
+import { storeConfig } from "@/lib/store-config";
+import packageJson from "../../../package.json";
+import "@/styles/reviews.css";
+
+interface Props {
+    state: "received" | "ready";
+}
+
+const ready = Astro.props.state === "ready";
+const token = Astro.cookies.get("app_token")?.value;
+const settingsResponse = await fetchSettings(token, false, Astro.locals.apiBase);
+const settingsData = settingsResponse?.data ?? null;
+const lang = pickReviewsLang(Astro.url.searchParams.get("lang"));
+const t =
+    lang === "en"
+        ? {
+              title: ready ? "Your order is ready" : "We received your order",
+              lead: ready ? "Press Send in WhatsApp to complete your order." : "Thank you. The store will contact you to confirm it.",
+              shop: "Continue shopping",
+              orders: "My orders",
+          }
+        : {
+              title: ready ? "طلبك جاهز" : "تم استلام طلبك",
+              lead: ready ? "اضغط إرسال في واتساب لإكمال طلبك." : "شكراً لك. سيتواصل معك المتجر لتأكيد الطلب.",
+              shop: "متابعة التسوق",
+              orders: "طلباتي",
+          };
+const title = settingsData?.name ? `${t.title} - ${settingsData.name}` : t.title;
+---
+
+<Layout title={title} description={t.lead} favicon={settingsData?.logo} noindex>
+    <SettingsProvider initialSettings={settingsData} isLogin={Boolean(settingsResponse?.is_login)} cartCount={settingsResponse?.cart_count ?? 0} token={token} client:only="react">
+        <ColorHandler client:only="react" />
+        <FaviconHandler client:load />
+        <Header client:load />
+        <main class="ct-rv min-h-screen" id="main" lang={lang} dir={lang === "en" ? "ltr" : "rtl"}>
+            <div class="ct-rv-wrap ct-rv-wrap--form">
+                <div class="ct-received">
+                    <i class:list={["pi", ready ? "pi-whatsapp" : "pi-check-circle", "ct-received__icon"]} aria-hidden="true"></i>
+                    <h1 class="ct-rv-title">{t.title}</h1>
+                    <p class="ct-rv-lead">{t.lead}</p>
+                    <div class="ct-received__links">
+                        <a class="ct-received__main" href="/">{t.shop}</a>
+                        {storeConfig.canAuthenticate && token && <a href="/user/orders">{t.orders}</a>}
+                    </div>
+                </div>
+            </div>
+        </main>
+        <Footer settingsData={settingsData} appVersion={packageJson.version} lang={lang} client:load />
+    </SettingsProvider>
+</Layout>
+
+<style>
+    .ct-received {
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+        padding: 56px 16px;
+        text-align: center;
+    }
+    .ct-received__icon {
+        font-size: 56px;
+        color: #0d7a73;
+    }
+    .ct-received__links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 12px;
+    }
+    .ct-received__links a {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        border: 1px solid #0d7a73;
+        border-radius: 10px;
+        padding: 0 22px;
+        font-weight: 700;
+        color: #0d7a73;
+        background: #fff;
+    }
+    .ct-received__links a.ct-received__main {
+        background: #0d7a73;
+        color: #fff;
+    }
+</style>

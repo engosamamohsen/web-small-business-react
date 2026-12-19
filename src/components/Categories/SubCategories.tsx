@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { currentSearch } from "@/lib/privacy/current-search";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import "swiper/css/free-mode";
@@ -32,7 +33,7 @@ const SubCategories = ({
     typeof window === "undefined" ? initialSubCategory : searchParams.get("sub_category");
 
   const onSubCategoryClick = (category: CategoryType) => {
-    const sp = new URLSearchParams(window.location.search);
+    const sp = new URLSearchParams(currentSearch());
 
     const current = sp.get("sub_category");
     // Safe when the sub-category has no slug (API slug: null): "<id>" instead of a crash

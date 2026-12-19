@@ -1,4 +1,5 @@
 ---
+import { printedQuery } from "@/lib/privacy/shield";
 import Layout from "../layouts/Layout.astro";
 import Hero from "@/components/Hero/Hero";
 import Categories from "@/components/Categories/Categories";
@@ -71,6 +72,7 @@ const token = Astro.cookies.get("app_token")?.value;
 
 // Get search params for filtering
 const searchParams = Astro.url.searchParams;
+const pageQuery = printedQuery(Astro);
 const categoryParam = searchParams.get("category") || undefined;
 const subCategoryParam = searchParams.get("sub_category") || undefined;
 const currentPage = Number(searchParams.get("page")) || 1;
@@ -497,7 +499,7 @@ const homeJsonLd = [
                                     ? { data: productsData, pagination: productsPagination }
                                     : { data: [] }}
                                 defaultImage={settingsData?.product_default_image}
-                                query={Astro.url.search}
+                                query={pageQuery}
                                 layout={layout.products}
                                 title={wording.title}
                                 client:visible
@@ -620,7 +622,7 @@ const homeJsonLd = [
                             ? { data: productsData, pagination: productsPagination }
                             : { data: [] }}
                         defaultImage={settingsData?.product_default_image}
-                        query={Astro.url.search}
+                        query={pageQuery}
                         layout={layout.products}
                         title={listingView ? listingTitle(searchParams, categoriesData, wording.title) : wording.title}
                         categoryHeading={categoryHeading}
@@ -641,7 +643,7 @@ const homeJsonLd = [
                     : { isSuccess: false }}
                 defaultImage={settingsData?.product_default_image}
                 categoryHeading={categoryHeading}
-                query={Astro.url.search}
+                query={pageQuery}
                 client:visible
             />
         </section>}

@@ -62,7 +62,7 @@ export function localCartCount(): number {
 }
 
 /** Resolve the final per-unit price from an addToCart payload. */
-function resolveUnitPrice(product: any): number {
+export function resolveUnitPrice(product: any): number {
     // local_unit_price is set by CartActions and is ALREADY discounted and
     // includes variation extras; otherwise discounted base + extras.
     if (product?.local_unit_price != null)

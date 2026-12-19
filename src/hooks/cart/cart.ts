@@ -14,7 +14,9 @@ import {
   updateLocalCartQty,
   removeLocalCartItem,
   localCartCount,
+  resolveUnitPrice,
 } from "@/lib/cart/local-cart";
+import { trackShop } from "@/lib/marketing/events";
 import { toApiVariations } from "@/lib/product/variations";
 
 /**
@@ -50,6 +52,12 @@ export const useCartServices = () => {
   };
 };
 
+// Standard shop events, after the cart really changed (src/lib/marketing/events.ts)
+const trackAdd = (product: any) =>
+  trackShop("add_to_cart", [{ id: product?.id, name: product?.name, price: resolveUnitPrice(product), qty: product?.count }]);
+const trackRemove = (item: any) =>
+  trackShop("remove_from_cart", [{ id: item?.product_id, name: item?.product_name, price: item?.unit_price, qty: item?.qty }]);
+
 /**
  * Hook for cart actions (add, update, remove).
  * Same interface for both plans; BASIC mutates the local cart.
@@ -72,6 +80,7 @@ export const useCartHook = () => {
 
     if (storeConfig.usesLocalCart) {
       addLocalCartItem(product);
+      trackAdd(product);
       setCartCount(localCartCount());
       toast.success(`تمت إضافة ${product.name} إلى سلة التسوق`, {
         position: "top-right",
@@ -85,6 +94,7 @@ export const useCartHook = () => {
       setLoading(true);
 
       const response = await $api.post("v1/basket/add", transformData(product));
+      trackAdd(product);
 
       // Update cart count
       incrementCartCount();
@@ -148,6 +158,7 @@ export const useCartHook = () => {
 
     if (storeConfig.usesLocalCart) {
       removeLocalCartItem(Number(cartItem?.cart_item_id ?? cartItem));
+      trackRemove(cartItem);
       setCartCount(localCartCount());
       toast.success(`تم حذف ${cartItem?.product_name ?? "المنتج"} من السلة`, {
         position: "top-right",
@@ -163,6 +174,7 @@ export const useCartHook = () => {
       const { data } = await $api.delete(
         `v1/basket/delete/${product.cart_item_id.cart_item_id}`
       );
+      trackRemove(cartItem);
 
       router.refresh();
 

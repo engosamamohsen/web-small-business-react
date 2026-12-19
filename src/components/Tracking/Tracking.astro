@@ -15,19 +15,23 @@ import {
 } from "@/lib/tracking/providers";
 import TrackingDebugPanel from "./TrackingDebugPanel";
 
+import { isPrivatePage, withoutRecorders } from "@/lib/privacy/shield";
+import { pageEventsHtml } from "@/lib/marketing/page-events";
+
 interface Props {
     part: "head" | "bodyStart" | "bodyEnd";
 }
 
 const { part } = Astro.props;
 // Prerendered pages (404/500) are built once for every tenant: no per-store tracking there.
-const items = Astro.isPrerendered
+// Private pages (cart, checkout, orders, account, sign-in, booking) carry no tag of any company.
+const items = Astro.isPrerendered || isPrivatePage(Astro)
     ? []
-    : knownItems(Astro.locals.tracking, import.meta.env.PUBLIC_GA_ID || undefined);
+    : withoutRecorders(knownItems(Astro.locals.tracking, import.meta.env.PUBLIC_GA_ID || undefined), Astro.url);
 const debug = part === "bodyEnd" && Astro.locals.trackingDebug === true;
 
 const html =
-    part === "head" ? headHtml(items) : part === "bodyStart" ? bodyStartHtml(items) : bodyEndHtml(items);
+    part === "head" ? headHtml(items) : part === "bodyStart" ? bodyStartHtml(items) : bodyEndHtml(items) + pageEventsHtml(items, Astro.locals.apiBase);
 ---
 
 {!Astro.isPrerendered && html && <Fragment set:html={html} />}

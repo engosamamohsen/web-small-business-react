@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { currentSearch, openAddress } from "@/lib/privacy/current-search";
 import { SlidersHorizontal, X } from "lucide-react";
 import { PRODUCT_SORTS, hasActiveFilters, type ProductFilters as Filters } from "@/lib/products-query";
 
@@ -23,7 +24,7 @@ export default function ProductFilters({
     const active = hasActiveFilters(initial);
 
     const go = (next: { q: string; min: string; max: string; sort: string }) => {
-        const params = new URLSearchParams(window.location.search);
+        const params = new URLSearchParams(currentSearch());
         const set = (key: string, value: string) => (value.trim() ? params.set(key, value.trim()) : params.delete(key));
         set("q", next.q);
         set("min_price", next.min);
@@ -31,7 +32,7 @@ export default function ProductFilters({
         set("sort", next.sort);
         params.delete("page");
         const qs = params.toString();
-        window.location.href = `${window.location.pathname}${qs ? `?${qs}` : ""}#products`;
+        openAddress(`${window.location.pathname}${qs ? `?${qs}` : ""}#products`);
     };
 
     const apply = (e: React.FormEvent) => {

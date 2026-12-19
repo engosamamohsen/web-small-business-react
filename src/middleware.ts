@@ -14,6 +14,8 @@ import type { CarrierProfile } from "@/lib/shipping/types";
 import type { APIContext, MiddlewareNext } from "astro";
 import { forgetSitemap, sitemapStoreKey, sitemapTrust } from "@/lib/sitemap";
 import { getSiteOrigin } from "@/lib/site-origin";
+import { hasMarketingTags } from "@/lib/marketing/page-events";
+import { SEARCH_COOKIE, replaySearch, searchToRemember } from "@/lib/privacy/search-cookie";
 import { decideIndexing, isSeoFile, withIndexingHeaders } from "@/lib/indexing";
 
 // Store mode for this request (basic / premium), read by storeConfig on the server.
@@ -313,11 +315,28 @@ export const onRequest = defineMiddleware(async (context, next) => {
         }
     }
 
+    // Search words never show in the address of a page with tags (docs/privacy-shield.md). They wait in a cookie that page
+    // scripts cannot read, so Reload and Back draw the same search at once instead of loading the page twice.
+    let page: Request | undefined;
+    if (isGet && !isLockoutPage && hasMarketingTags(context.locals.tracking)) {
+        const words = replaySearch(context.url, context.cookies.get(SEARCH_COOKIE)?.value);
+        const remember = searchToRemember(context.url);
+        if (words) {
+            context.locals.replayedSearch = words;
+            const url = new URL(context.url);
+            url.searchParams.delete("find");
+            url.searchParams.set("q", words);
+            page = new Request(url, { method: context.request.method, headers: context.request.headers });
+        } else if (remember) {
+            context.cookies.set(SEARCH_COOKIE, remember, { path: "/", httpOnly: true, sameSite: "lax", secure: protocol === "https" });
+        }
+    }
+
     // Render the page inside this store's mode, so storeConfig answers for this store only.
     // A QA store's pages also get X-Robots-Tag: noindex, nofollow and no-store (src/lib/indexing.ts).
     return withIndexingHeaders(
         planContext.run(context.locals.plan, () =>
-            bookingContext.run(Boolean(context.locals.booking?.enabled), () => next()),
+            bookingContext.run(Boolean(context.locals.booking?.enabled), () => (page ? next(page) : next())),
         ),
         context.locals.indexing,
         context.url.pathname,

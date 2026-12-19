@@ -8,6 +8,7 @@
 //    "dropdown" = a chevron opens them under their parent | "expanded" = always listed with their parent.
 
 import type { CategoryType } from "@/lib/types";
+import { currentSearch } from "@/lib/privacy/current-search";
 import { categoryPagePath, categoryParam, isSelectedCategory } from "@/lib/category/category-param";
 import { categoryHasProducts, withoutProductFields } from "@/lib/category/category-products";
 import { scrollToProducts } from "@/components/Categories/CategorySwiper";
@@ -60,7 +61,7 @@ export function subCategoryHref(parent: CategoryType, sub: CategoryType): string
  * chips it never toggles: picking the category already shown keeps it, as a printed menu would.
  */
 export function showCategory(category: CategoryType | null, scrollTop = 140): void {
-    const sp = new URLSearchParams(window.location.search);
+    const sp = new URLSearchParams(currentSearch());
     const next = category ? categoryParam(category) : "";
     sp.delete("sub_category");
     sp.set("page", "1");
@@ -75,7 +76,7 @@ export function showCategory(category: CategoryType | null, scrollTop = 140): vo
  * the same mechanics as the sub-category row (SubCategories.tsx). Picking the selected one again clears it.
  */
 export function selectSubCategory(parent: CategoryType, sub: CategoryType, scrollTop = 140): void {
-    const sp = new URLSearchParams(window.location.search);
+    const sp = new URLSearchParams(currentSearch());
     const parentParam = categoryParam(parent);
     const subParam = categoryParam(sub);
     sp.set("page", "1");

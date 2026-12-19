@@ -12,6 +12,9 @@ import { fetchSettings } from "@/hooks/fetchSettings";
 import { buildWhatsAppLink, resolveWhatsappNumber } from "@/lib/whatsapp-order";
 import { lookupProduct } from "@/lib/product-lookup";
 import { productPageJsonLd } from "@/lib/product-schema";
+import { schemaOfferPrice } from "@/lib/price-display";
+import { pageTags } from "@/lib/privacy/shield";
+import { viewItemHtml } from "@/lib/marketing/page-events";
 import { FIRST_PAGE, getProductReviews, PAGE_TIMEOUT_MS, productRating, type ProductReviewsPage } from "@/lib/product-reviews/api";
 import { buildProductPath, parseProductPath } from "@/lib/product-url";
 import { getSiteOrigin } from "@/lib/site-origin";
@@ -191,6 +194,9 @@ const schema = JSON.stringify(
     ),
 );
 
+// "View item" for the store's tags (src/lib/marketing/page-events.ts); nothing is printed in a store without tags
+const viewItem = pageTags(Astro).length ? viewItemHtml({ id: productData?.id, name: productData?.name, price: schemaOfferPrice(productData) }) : "";
+
 // Rendered on demand — product ids/slugs are unknown at build time
 export const prerender = false;
 ---
@@ -301,4 +307,5 @@ export const prerender = false;
 
     <!-- Product Structured Data (JSON-LD) -->
     <script is:inline type="application/ld+json" set:html={schema} />
+    {viewItem && <Fragment set:html={viewItem} />}
 </Layout>

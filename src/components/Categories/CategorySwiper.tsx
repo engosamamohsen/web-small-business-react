@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "@/components/common/Image";
+import { currentSearch } from "@/lib/privacy/current-search";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Autoplay } from "swiper/modules";
 import styles from "./style.module.css";
@@ -45,7 +46,7 @@ export default function CategorySwiper({
   const enableLoop = categoryCount > 14;
 
   const onCategoryClick = (category: CategoryType) => {
-    const sp = new URLSearchParams(window.location.search);
+    const sp = new URLSearchParams(currentSearch());
     const current = sp.get("category");
     // Safe when the category has no slug (API slug: null): "<id>" instead of a crash
     const nextId = categoryParam(category);
@@ -73,7 +74,7 @@ export default function CategorySwiper({
 
   // "All" — clears the category filter (same mechanics as unselecting)
   const onAllClick = () => {
-    const sp = new URLSearchParams(window.location.search);
+    const sp = new URLSearchParams(currentSearch());
     sp.delete("category");
     sp.delete("sub_category");
     sp.set("page", "1");

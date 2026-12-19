@@ -2,6 +2,7 @@
 // Use these in React components instead of Next.js hooks
 
 import { useState, useEffect } from "react";
+import { currentSearch } from "@/lib/privacy/current-search";
 
 export function useRouter() {
     return {
@@ -46,14 +47,14 @@ export function useSearchParams() {
         if (typeof window === 'undefined') {
             return new URLSearchParams();
         }
-        return new URLSearchParams(window.location.search);
+        return new URLSearchParams(currentSearch());
     });
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
 
         const handlePopState = () => {
-            setSearchParams(new URLSearchParams(window.location.search));
+            setSearchParams(new URLSearchParams(currentSearch()));
         };
 
         // Listen to popstate events (back/forward buttons)
@@ -63,7 +64,7 @@ export function useSearchParams() {
         const originalPushState = window.history.pushState;
         window.history.pushState = function (...args) {
             originalPushState.apply(window.history, args);
-            setSearchParams(new URLSearchParams(window.location.search));
+            setSearchParams(new URLSearchParams(currentSearch()));
         };
 
         return () => {

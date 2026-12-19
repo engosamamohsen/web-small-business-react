@@ -24,6 +24,7 @@ import {
   type CurrentSubscriptionPlan,
 } from "@/lib/subscription";
 import { clearLocalCart } from "@/lib/cart/local-cart";
+import { awaitConfirmation, checkoutEnded, openOrderReceived, ORDER_READY_PATH, ORDER_SAVED_PATH, trackCheckout, trackWhatsAppStart } from "@/lib/marketing/events";
 import { getCartDiscountSummary, originalUnitPrice } from "@/lib/cart/cart-totals";
 import { computeOrderTotals, totalsFromServerOrder, type OrderTotals } from "@/lib/cart/order-totals";
 import {
@@ -210,6 +211,8 @@ const CartItem = ({
 
 // The customer's name and phone, remembered in this browser for the next order.
 const CONTACT_KEY = "ct_order_contact";
+/** After a WhatsApp order: the store gets it only when the customer sends the message. */
+const PRESS_SEND = "طلبك جاهز. اضغط إرسال في واتساب لإكمال طلبك.";
 
 // ===== Order Summary Component =====
 const OrderSummary = ({
@@ -657,9 +660,10 @@ export default function Cart({
   //     wa.me FULL-text message (primary), and is ALSO recorded server-side via
   //     basket/guest-buy (best-effort; empty customer fields — the details reach
   //     the shop through the WhatsApp text).
+  const leaving = useRef(false);
   const handleWhatsAppOrder = async () => {
     const items = cartResponse?.cart_items ?? [];
-    if (!items.length) return;
+    if (!items.length || leaving.current) return;
 
     // Order quota gone (free trial) — the button is already replaced by a
     // notice, this guards the plan arriving late from the client settings
@@ -721,10 +725,25 @@ export default function Cart({
       ? { name: customerName, address: customerAddress }
       : { name: customerName, phone: customerPhone };
     const orderTotal = totals.total;
+    trackCheckout(items);
+    trackWhatsAppStart(items);
+    let counted: Promise<unknown> | undefined;
 
-    const finishOrder = (message: string) => {
+    // A WhatsApp order is never counted as a purchase here: only after the store accepted it (`key`, from the server's
+    // answer, lets the shop ask). `path`: the page after it in a store with tags. "Order ready" while the customer still
+    // has to press Send in WhatsApp; "order saved" when the store already has the complete order (Plus).
+    // `sameWindow`: WhatsApp opened in this very window (some in-app browsers do that). Going on to another page would
+    // stop WhatsApp from opening, so the events wait for the customer's next page instead.
+    const finishOrder = (message: string, key: unknown, path: string, sameWindow = false) => {
       clearLocalCart();
       setCartCount(0);
+      checkoutEnded();
+      if (awaitConfirmation(key) && !sameWindow) {
+        // The button stays busy until the next page is here: a second press would send the order again
+        leaving.current = true;
+        void openOrderReceived(counted, path);
+        return;
+      }
       retry();
       toast.success(message, { rtl: true });
     };
@@ -745,6 +764,7 @@ export default function Cart({
           // Record the order server-side first. Only a "can't be made now" refusal
           // stops the WhatsApp order; any other API failure still lets the text
           // order through (it carries the details to the shop), as before.
+          let key: unknown;
           try {
             const placed = await submitGuestOrder({
               items: buildGuestOrderItems(items),
@@ -758,6 +778,7 @@ export default function Cart({
               channel: "whatsapp",
             });
             // Word the WhatsApp text from the total the store actually saved.
+            key = placed?.purchase_key;
             const stored = totalsFromServerOrder(placed?.order);
             if (stored) {
               textUrl = buildWhatsAppOrderUrl(items, stored.total, settings, customer, taxLine(stored)) ?? textUrl;
@@ -776,14 +797,14 @@ export default function Cart({
               return;
             }
           }
-          trackWhatsAppOrder().catch(() => {});
+          counted = trackWhatsAppOrder().catch(() => {});
           try {
             win.opener = null;
           } catch {
             // cross-origin — ignore
           }
           win.location.href = textUrl!;
-          finishOrder("تم تجهيز طلبك عبر واتساب");
+          finishOrder(PRESS_SEND, key, ORDER_READY_PATH, win === window);
         } else {
           // Nothing opened / recorded → keep the cart so the user can retry.
           toast.error("تعذر فتح واتساب — يرجى السماح بالنوافذ المنبثقة", {
@@ -813,7 +834,7 @@ export default function Cart({
         phone: customerPhone.trim(),
         notes: orderNotes.trim(),
       }).then(
-        (data: any) => ({ ok: true as const, stored: totalsFromServerOrder(data?.order) }),
+        (data: any) => ({ ok: true as const, key: data?.purchase_key, stored: totalsFromServerOrder(data?.order) }),
         (error: any) => ({ ok: false as const, error }),
       );
 
@@ -851,17 +872,17 @@ export default function Cart({
       }
 
       // Fire-and-forget order counter.
-      trackWhatsAppOrder().catch(() => {});
+      counted = trackWhatsAppOrder().catch(() => {});
 
       if (result === "shared") {
-        finishOrder("تم إرسال صورة طلبك عبر واتساب");
+        finishOrder("تم إرسال صورة طلبك عبر واتساب", order.key, ORDER_SAVED_PATH);
         return;
       }
 
       if (result === "cancelled") {
         // Customer dismissed the share sheet, but the Plus order is already
         // placed server-side → clear and confirm.
-        finishOrder("تم استلام طلبك");
+        finishOrder("تم استلام طلبك", order.key, ORDER_SAVED_PATH);
         return;
       }
 
@@ -885,14 +906,15 @@ export default function Cart({
           // cross-origin — ignore
         }
       }
-      finishOrder("تم استلام طلبك");
+      // WhatsApp opened with the order text: the customer still presses Send there
+      finishOrder(win ? PRESS_SEND : "تم استلام طلبك", order.key, win ? ORDER_READY_PATH : ORDER_SAVED_PATH, win === window);
     } catch (error: any) {
       if (refuseClosed(error)) return;
       const message =
         error?.response?.data?.message || "تعذر تأكيد الطلب، حاول مرة أخرى";
       toast.error(message, { rtl: true });
     } finally {
-      setProcessing(false);
+      if (!leaving.current) setProcessing(false);
     }
   };
 

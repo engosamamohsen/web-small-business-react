@@ -3,7 +3,9 @@
 // Partytown runs gtag in a web worker, which is unreliable for GA4 Realtime /
 // DebugView, so we load it on the main thread exactly as Google specifies.
 // The id stays env-driven (PUBLIC_GA_ID) — empty disables the tag entirely.
-const GA_MEASUREMENT_ID = import.meta.env.PUBLIC_GA_ID || '';
+// Never on private pages (cart, checkout, orders, account, sign-in, booking).
+import { isPrivatePage } from '@/lib/privacy/shield';
+const GA_MEASUREMENT_ID = isPrivatePage(Astro) ? '' : import.meta.env.PUBLIC_GA_ID || '';
 ---
 
 {GA_MEASUREMENT_ID && (

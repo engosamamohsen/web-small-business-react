@@ -10,6 +10,8 @@ declare namespace App {
         // whether ?ct_debug=1 asked for the test panel. Rendered by Tracking.astro.
         tracking?: import("@/lib/tracking/providers").TrackingItem[];
         trackingDebug?: boolean;
+        // Search words the middleware took from its own cookie for "/?find=1" (src/lib/privacy/search-cookie.ts)
+        replayedSearch?: string;
         // Website theme to draw (src/themes/registry.ts), and whether it is the
         // owner's preview from the dashboard rather than the saved theme.
         theme: import("@/themes/registry").ThemeKey;

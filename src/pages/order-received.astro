@@ -1,0 +1,8 @@
+---
+// "Order received": the public page after a confirmed website order in a store with tracking tags (docs/marketing-events.md).
+import OrderDone from "@/components/Orders/OrderDone.astro";
+
+export const prerender = false;
+---
+
+<OrderDone state="received" />

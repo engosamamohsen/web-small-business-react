@@ -7,6 +7,8 @@ import StoreHoursBanner from "../components/common/StoreHoursBanner";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { resolveTheme, fontsHref, THEME_PREVIEW_PARAM } from "@/themes/registry";
 import { isFoodStore } from "@/lib/shop-type";
+import { adChannels, needsShield, pageTags, shieldScript } from "@/lib/privacy/shield";
+import { hasMarketingTags } from "@/lib/marketing/page-events";
 
 // CSS Imports
 import "../styles/fonts.css";
@@ -88,6 +90,8 @@ const storeBoot = JSON.stringify({
     booking: { enabled: Boolean(Astro.locals.booking?.enabled) },
     // "اسأل عن السعر" on price-on-request product cards (src/lib/price-request.ts)
     contact: { whatsapp: Astro.locals.contact?.whatsapp ?? null, phone: Astro.locals.contact?.phone ?? null },
+    // The store has tracking tags: the shop sends its standard events (src/lib/marketing/events.ts)
+    ...(!Astro.isPrerendered && hasMarketingTags(Astro.locals.tracking) ? { marketing: true } : {}),
 }).replace(/</g, "\\u003c");
 
 // Classic theme: the store's colours on <html> from the first paint (ColorHandler sets the same
@@ -104,6 +108,9 @@ const colorVars =
               .join(";") || undefined
         : undefined;
 
+// Privacy shield (docs/privacy-shield.md): only on pages that really carry a tag, so other stores change in nothing.
+const shield = needsShield(Astro) ? shieldScript(adChannels(pageTags(Astro)), Astro.locals.replayedSearch) : null;
+
 const showMealHelper =
     !Astro.isPrerendered && path !== "/helper" && path !== "/store-unavailable" &&
     isFoodStore(Astro.locals.shopType);
@@ -113,6 +120,8 @@ const showMealHelper =
 <html lang="ar" dir="rtl" data-theme={theme.key} data-motion={theme.motion} style={colorVars}>
     <head>
         <meta charset="UTF-8" />
+        {/* Must stay the first script: it cleans the address before any tag can read it */}
+        {shield && <script is:inline set:html={shield}></script>}
         <script is:inline set:html={`(function(b){window.__CT_PLAN__=b.plan;window.__CT_STORE__=b;})(${storeBoot});`}></script>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <!-- Scroll reveals (src/components/motion/scroll-reveal.ts): switched on before first paint so marked

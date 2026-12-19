@@ -1,4 +1,5 @@
 import type { SocialLoginOption } from "@/hooks/fetchSettings";
+import { rememberSearch, signInReturn } from "@/lib/privacy/current-search";
 
 // "Continue with Google / Facebook" (full e-commerce plans). Each button opens the platform's
 // sign-in through CashierThru's central login, which returns to /auth/social on this store.
@@ -42,7 +43,7 @@ export default function SocialLoginButtons({
   const back =
     returnTo ??
     (typeof window !== "undefined" && !window.location.pathname.startsWith("/auth/")
-      ? window.location.pathname + window.location.search
+      ? signInReturn()
       : "/");
 
   return (
@@ -51,6 +52,7 @@ export default function SocialLoginButtons({
         <a
           key={option.provider}
           href={`${option.url}&return=${encodeURIComponent(back)}`}
+          onClick={returnTo ? undefined : () => rememberSearch()}
           className={
             option.provider === "facebook"
               ? "flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#1877F2] font-semibold text-white transition-opacity hover:opacity-90"

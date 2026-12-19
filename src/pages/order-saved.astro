@@ -1,0 +1,9 @@
+---
+// After a WhatsApp order whose details the store already has (Plus), in a store with tracking tags. Same text as
+// /order-received, but its own address: the order is a sale only after the store accepts it (docs/marketing-events.md).
+import OrderDone from "@/components/Orders/OrderDone.astro";
+
+export const prerender = false;
+---
+
+<OrderDone state="received" />

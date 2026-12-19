@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import { $api } from "@/client";
+import { restoreSearch } from "@/lib/privacy/current-search";
 
 // /auth/social?code=…&return=… — the customer is back from Google / Facebook.
 // Swap the one-time code for this store's API token, save it like a normal login, and go on.
@@ -15,7 +16,7 @@ export default function SocialLoginCallback() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
-    const back = safeReturn(params.get("return"));
+    const back = safeReturn(restoreSearch(safeReturn(params.get("return"))));
 
     if (!code) {
       setError("رابط تسجيل الدخول غير صالح. حاول مرة أخرى.");
