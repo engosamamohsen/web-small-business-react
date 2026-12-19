@@ -110,9 +110,35 @@ Where nobody refused, every company gets the same events as before.
 
 - Agreement on a later page: the events of earlier pages are not sent afterwards, a purchase included.
 - A consent tool that does not use Google's command, or one that loads late without a `denied` default: the first page view can be gone before it speaks.
-- The container's and pasted code's **own** tags. Their requests to Meta, TikTok or Clarity are stopped only when the store also has a saved ID of that company, and their
-  own Google IDs follow Google's consent mode only. The merchant sets consent for them in Tag Manager.
+- The **merchant's own** tags: next section.
 - Cookies that Meta and TikTok set before the refusal (`_fbp`, `_ttp`). They stay in the browser, but nothing is sent to these companies.
+- Google Analytics collects events for some seconds before it sends them. An event from before the refusal can still leave just after it, and the `_ga` cookies stay.
+  This is Google's own behaviour, the same for saved and merchant IDs.
+
+### Who is responsible: CashierThru or the merchant
+
+| | Managed by CashierThru | The merchant's own |
+|---|---|---|
+| What it is | IDs saved in the dashboard (Google Analytics, Meta, TikTok, Clarity) | Tags inside their Tag Manager, and pasted code |
+| Who applies a refusal | CashierThru, as in the table above | The merchant. CashierThru tells them the state; it is no tag management and no legal check |
+| Google's consent command | Applied | Google's tags follow it by themselves. Meta, TikTok, Clarity and others need a setting in the container (below) |
+| Global Privacy Control, **any** Google Analytics ID | Off | **Off as well**: Google's opt-out switch (`ga-disable-<ID>`) is set for each `G-` ID that loads |
+| Global Privacy Control, Google Ads and other Google tags | | Told "denied" for all four Google permissions; a later `granted` on the data layer does not undo it |
+| Global Privacy Control, all other tags | Do not start | Run as the merchant set them up |
+
+One overlap: while a company with a **saved** ID is refused, requests to that company are stopped for the whole page, the merchant's own pixel included.
+
+**What a container can read** (stores with Tag Manager or pasted code):
+
+- Google's consent state, `ad_storage` and `analytics_storage`: use the tag's Consent Settings, "Require additional consent for tag to fire".
+- The data layer variable `ct_consent`: `ads` and `analytics` are `denied` or `not_denied`, `gpc` is true or false. It is there before the container starts.
+  **`not_denied` only means that nobody refused, not that the visitor agreed.** The event `ct_consent_update` follows each change.
+
+For a Meta, TikTok or Clarity tag of their own, the merchant adds a Data Layer Variable `ct_consent.ads` (or `ct_consent.analytics` for Clarity) and an exception trigger
+"equals `denied`" on the tag's events. Pasted code can look at the same state in `dataLayer`.
+
+**Limits:** a Google Analytics ID hidden in a Google tag with another kind of ID (`GT-`, `AW-`), loaded from the merchant's own server or sent by custom code gets only the
+"denied" signal. A consent tool that tells Google "granted" without the data layer can undo that signal, not the opt-out switch.
 
 ## Tag Manager setup
 
@@ -194,7 +220,7 @@ When pasted code names a purchase event for a company like this, the shop does n
 | `src/lib/marketing/events.ts` | Used by the shop: `trackShop`, `trackCheckout`, `trackWhatsAppStart`, `confirmPurchase` (website orders), `awaitConfirmation` (WhatsApp orders) |
 | `src/lib/marketing/events.client.js` | Last script of pages with tags: cleans each event again and sends it once |
 | `src/lib/marketing/one-sender.ts`, `one-sender.client.js` | Google's separate channel, and one sender per saved ID in stores with Tag Manager |
-| `src/lib/marketing/consent.ts`, `consent.client.js` | A refusal stops Meta, TikTok and Clarity; Global Privacy Control stops Google Analytics too |
+| `src/lib/marketing/consent.ts`, `consent.client.js` | A refusal stops Meta, TikTok and Clarity; Global Privacy Control stops Google Analytics too; tells the state to the merchant's own tags |
 | `src/lib/marketing/page-events.ts` | Server: which companies get the events directly, and what the merchant's own code already sends |
 | `src/pages/order-received.astro`, `order-ready.astro`, `order-saved.astro` | The pages after an order (body: `components/Orders/OrderDone.astro`) |
 | Laravel: `App\Support\Storefront\PurchaseConfirmation` | Makes the key and answers whether the order is a sale |
