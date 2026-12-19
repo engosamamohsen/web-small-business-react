@@ -11,12 +11,18 @@ const GA_MEASUREMENT_ID = isPrivatePage(Astro) ? '' : import.meta.env.PUBLIC_GA_
 {GA_MEASUREMENT_ID && (
   <>
     {/* Google tag (gtag.js) */}
-    <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}></script>
     <script is:inline define:vars={{ GA_MEASUREMENT_ID }}>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', GA_MEASUREMENT_ID);
+      // Not loaded when the browser asks not to share (Global Privacy Control)
+      if (!navigator.globalPrivacyControl) {
+        const s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_MEASUREMENT_ID;
+        document.head.append(s);
+        gtag('js', new Date());
+        gtag('config', GA_MEASUREMENT_ID);
+      }
     </script>
   </>
 )}

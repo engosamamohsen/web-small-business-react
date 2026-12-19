@@ -20,6 +20,7 @@ function tab(items: TrackingItem[]) {
             addEventListener: (t: string, f: any) => (listeners[t] ??= []).push(f),
             fbq: (...a: any[]) => calls.push(["meta", ...a]), clarity: (...a: any[]) => calls.push(["clarity", ...a]),
             ttq: { instance: (id: string) => ({ track: (...a: any[]) => calls.push(["tiktok", id, ...a]) }) },
+            ctLayer: { push: (x: any) => calls.push(["ga", ...x]) },
             dataLayer: { push: (x: any) => calls.push(x.event || x.ecommerce === null ? ["layer", x] : ["ga", ...x]) },
         };
         const document = { addEventListener: () => {}, dispatchEvent: (e: any) => calls.push(["page", e.detail]) };
@@ -166,11 +167,11 @@ describe("M2: purchase", () => {
 });
 
 describe("no event twice", () => {
-    it("with Tag Manager only its data layer is filled", () => {
-        const t = tab([GA, META, TIKTOK, GTM]);
+    it("with Tag Manager the saved IDs still get each event once, and the data layer gets it too", () => {
+        const t = tab([GA, META, TIKTOK, CLARITY, GTM]);
         t.open({ printed: viewItemHtml({ id: 83, name: "x", price: 50 }) });
-        expect(t.count()).toEqual({ "layer:view_item": 1 });
-        expect(t.calls.filter((c) => c[0] === "layer").map((c) => c[1])).toEqual([{ ecommerce: null }, { event: "view_item", event_id: expect.any(String), ecommerce: { currency: "EGP", value: 50, items: [{ item_id: "83", item_name: "x", price: 50, quantity: 1 }] } }]);
+        expect(t.count()).toEqual({ "layer:view_item": 1, "ga:view_item": 1, "meta:ViewContent": 1, "tiktok:ViewContent": 1, "clarity:view_item": 1 });
+        expect(t.calls.filter((c) => c[0] === "layer").map((c) => c[1])).toEqual([{ ecommerce: null }, { event: "view_item", ct_schema: "1", ct_source: "cashierthru", event_id: expect.any(String), ecommerce: { currency: "EGP", value: 50, items: [{ item_id: "83", item_name: "x", price: 50, quantity: 1 }] } }]);
     });
     it("an event the merchant's own code sends to a company is not sent there again", () => {
         const own = (c: string) => eventSettings([GA, META, TIKTOK, code(c)]).own;

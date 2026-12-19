@@ -3,6 +3,11 @@
 // Full-line comments are removed before it is printed. __CFG__ = eventSettings() in page-events.ts
 (function (w, d, cfg) {
   var QUEUE = "ct_events", SENT = "ct_sent", MAX_AGE = 1800000, own = cfg.own;
+  // Direct lines to the companies, past one-sender.client.js (stores with Tag Manager)
+  var line = w.ctOwn || {}; try { delete w.ctOwn; } catch (e) { w.ctOwn = undefined; }
+  // Waits for a company that may not get anything (yet): consent.client.js
+  var gate = w.ctGate, gpc = w.navigator && w.navigator.globalPrivacyControl; try { delete w.ctGate; } catch (e) { w.ctGate = undefined; }
+  function to(company, send) { if (gate) gate(company, send); else safely(send); }
   var META = { view_item: "ViewContent", add_to_cart: "AddToCart", remove_from_cart: "RemoveFromCart", begin_checkout: "InitiateCheckout", whatsapp_order_initiated: "WhatsApp Order Initiated", purchase: "Purchase" };
   // TikTok has no standard "removed from cart" event
   var TIKTOK = { view_item: "ViewContent", add_to_cart: "AddToCart", begin_checkout: "InitiateCheckout", whatsapp_order_initiated: "WhatsAppOrderInitiated", purchase: "CompletePayment" };
@@ -40,29 +45,29 @@
     if (cfg.layer && !has(own.layer, name)) safely(function () {
       w.dataLayer = w.dataLayer || [];
       w.dataLayer.push({ ecommerce: null });
-      w.dataLayer.push({ event: name, event_id: e.id, ecommerce: ga });
+      w.dataLayer.push({ event: name, ct_schema: "1", ct_source: "cashierthru", event_id: e.id, ecommerce: JSON.parse(JSON.stringify(ga)) });
     });
     // For the merchant's own pasted code: a copy, so a listener cannot change what the others get
     safely(function () { d.dispatchEvent(new CustomEvent("ct:event", { detail: JSON.parse(JSON.stringify({ name: name, event_id: e.id, ecommerce: ga })) })); });
 
-    if (cfg.ga.length && !has(own.ga, name)) safely(function () {
-      (function () { w.dataLayer.push(arguments); })("event", name, Object.assign({ send_to: cfg.ga }, ga));
+    if (cfg.ga.length && !gpc && !has(own.ga, name)) safely(function () {
+      (function () { w[cfg.channel].push(arguments); })("event", name, Object.assign({ send_to: cfg.ga }, ga));
     });
-    if (!has(own.meta, name)) cfg.meta.forEach(function (id) { safely(function () {
+    if (!has(own.meta, name)) cfg.meta.forEach(function (id) { to("meta", function () {
       var x = { currency: "EGP", value: e.value };
       if (e.items.length) {
         x.content_type = "product";
         x.content_ids = e.items.map(function (i) { return i.item_id; });
         x.contents = e.items.map(function (i) { return { id: i.item_id, quantity: i.quantity, item_price: i.price }; });
       }
-      w.fbq(name === "remove_from_cart" || name === "whatsapp_order_initiated" ? "trackSingleCustom" : "trackSingle", id, META[name], x, { eventID: e.id });
+      (line.meta || w.fbq)(name === "remove_from_cart" || name === "whatsapp_order_initiated" ? "trackSingleCustom" : "trackSingle", id, META[name], x, { eventID: e.id });
     }); });
-    if (TIKTOK[name] && !has(own.tiktok, name)) cfg.tiktok.forEach(function (id) { safely(function () {
+    if (TIKTOK[name] && !has(own.tiktok, name)) cfg.tiktok.forEach(function (id) { to("tiktok", function () {
       var x = { currency: "EGP", value: e.value };
       if (e.items.length) x.contents = e.items.map(function (i) { return { content_id: i.item_id, content_type: "product", content_name: i.item_name, quantity: i.quantity, price: i.price }; });
-      w.ttq.instance(id).track(TIKTOK[name], x, { event_id: e.id });
+      (line.tiktok ? line.tiktok(id) : w.ttq.instance(id)).track(TIKTOK[name], x, { event_id: e.id });
     }); });
-    if (cfg.clarity) safely(function () { w.clarity("event", name); });
+    if (cfg.clarity) to("clarity", function () { (line.clarity || w.clarity)("event", name); });
   }
 
   function waiting() {

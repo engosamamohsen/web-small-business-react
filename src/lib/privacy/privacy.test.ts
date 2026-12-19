@@ -332,9 +332,13 @@ describe("M1: Google Analytics tag", () => {
     it("is Google's plain code: one page view, the click number comes from the shield's command before it", () => {
         const js = [...bodyEndHtml([{ ref: "a", type: "google_analytics", id: "G-ABC1234" }]).matchAll(/<script>(.*?)<\/script>/g)].map((m) => m[1]).join(";");
         const window: any = {};
-        const layer = new Function("window", `var dataLayer=window.dataLayer=[];${js};return dataLayer;`)(window).map((x: any) => [...x]);
+        const run = new Function("window", "document", "navigator", `var dataLayer=window.dataLayer=[];${js};return dataLayer;`), loaded: string[] = [];
+        const document = { createElement: () => ({}), head: { append: (x: any) => loaded.push(x.src) } };
+        const layer = run(window, document, {}).map((x: any) => [...x]);
         expect(layer.slice(1)).toEqual([["config", "G-ABC1234"]]);
         expect(js).not.toMatch(/send_page_view|page_view|ctGaUrl/);
+        // Global Privacy Control: the script is not loaded and nothing is configured
+        expect([run({}, document, { globalPrivacyControl: true }), loaded]).toEqual([[], ["https://www.googletagmanager.com/gtag/js?id=G-ABC1234"]]);
     });
 });
 

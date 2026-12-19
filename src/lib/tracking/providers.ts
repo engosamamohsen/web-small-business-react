@@ -6,6 +6,8 @@
  * `pattern` first, because they end up inside inline JS.
  */
 
+import { googleChannel } from "@/lib/marketing/one-sender";
+
 /** One tracking service the merchant added in the dashboard (Tracking & pixels). */
 export type TrackingItem = {
   ref: string;
@@ -30,9 +32,14 @@ type Provider = {
   pattern: RegExp;
   head?: (id: string) => string;
   bodyStart?: (id: string) => string;
-  bodyEnd?: (id: string) => string;
+  /** Starts go through ctGate() (consent.client.js). `channel`: the data layer Google Analytics uses (googleChannel in one-sender.ts) */
+  bodyEnd?: (id: string, channel: string) => string;
   probe: (id: string) => Probe;
 };
+
+/** Google handles its own consent command; with Global Privacy Control its script is not even loaded. */
+export const gtagScript = (query: string) =>
+  `if(navigator.globalPrivacyControl)return;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${query}';document.head.append(s);`;
 
 export const PROVIDERS: Record<string, Provider> = {
   meta_pixel: {
@@ -41,16 +48,19 @@ export const PROVIDERS: Record<string, Provider> = {
     bodyStart: (id) =>
       `<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=${id}&ev=PageView&noscript=1" /></noscript>`,
     bodyEnd: (id) =>
-      `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${id}');fbq('track','PageView');</script>`,
+      // With Tag Manager one-sender.client.js has prepared fbq and hands over its direct line
+      `<script>(function(w,d,o){var q,l,s;if(o&&o.meta){q=o.meta;l=!o.fb;o.fb=1}else{if(!w.fbq){l=1;q=w.fbq=function(){q.callMethod?q.callMethod.apply(q,arguments):q.queue.push(arguments)};if(!w._fbq)w._fbq=q;q.push=q;q.loaded=!0;q.version='2.0';q.queue=[]}q=w.fbq}q('init','${id}');ctGate('meta',function(){if(l){s=d.createElement('script');s.async=true;s.src='https://connect.facebook.net/en_US/fbevents.js';d.head.append(s)}q('trackSingle','${id}','PageView')},1)})(window,document,window.ctOwn);</script>`,
     probe: () => ({ load: ["connect.facebook.net"], send: ["facebook.com/tr"] }),
   },
 
   google_analytics: {
     label: "Google Analytics",
     pattern: /^G-[A-Z0-9]{4,20}$/,
-    bodyEnd: (id) =>
-      `<script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script>` +
-      `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${id}');</script>`,
+    bodyEnd: (id, channel) =>
+      channel !== "dataLayer"
+        ? // With Tag Manager: a data layer of its own, and no global gtag(), which belongs to the merchant's code there
+          `<script>(function(l){function g(){l.push(arguments)}${gtagScript(`${id}&l=${channel}`)}g('js',new Date());g('config','${id}')})(window.${channel}=window.${channel}||[]);</script>`
+        : `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}(function(){${gtagScript(id)}gtag('js',new Date());gtag('config','${id}')})();</script>`,
     probe: (id) => ({ load: [`gtag/js?id=${id}`], send: ["/g/collect"] }),
   },
 
@@ -68,7 +78,7 @@ export const PROVIDERS: Record<string, Provider> = {
     label: "Microsoft Clarity",
     pattern: /^[a-z0-9]{6,20}$/,
     bodyEnd: (id) =>
-      `<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${id}");</script>`,
+      `<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};ctGate(a,function(){t=l.createElement(r);t.async=false;t.src="https://www.clarity.ms/tag/"+i;l.head.append(t)},1)})(window,document,"clarity","script","${id}");</script>`,
     probe: (id) => ({ load: [`clarity.ms/tag/${id}`], send: ["clarity.ms/collect"] }),
   },
 
@@ -84,7 +94,7 @@ export const PROVIDERS: Record<string, Provider> = {
     label: "بكسل TikTok",
     pattern: /^[A-Z0-9]{15,30}$/,
     bodyEnd: (id) =>
-      `<script>!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script");n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};ttq.load('${id}');ttq.page();}(window,document,'ttq');</script>`,
+      `<script>if(window.ctOwn&&ctOwn.load){(function(o){ctGate('tiktok',function(){o.load('${id}');ttq.page()},1)})(ctOwn)}else{!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script");n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};ctGate('tiktok',function(){ttq.load('${id}');ttq.page()},1);}(window,document,'ttq');}</script>`,
     probe: () => ({ load: ["analytics.tiktok.com/i18n/pixel"], send: ["analytics.tiktok.com/api"] }),
   },
 };
@@ -133,9 +143,10 @@ export function bodyStartHtml(items: TrackingItem[]): string {
 
 /** End of <body>: loaders, the merchant's footer code and the manifest. */
 export function bodyEndHtml(items: TrackingItem[]): string {
+  const channel = googleChannel(items);
   const parts = items.map((i) => {
     if (i.type === "custom") return i.placement === "head" ? "" : marker(i.ref) + i.code;
-    return PROVIDERS[i.type].bodyEnd?.(validId(i.type, i.id)!) ?? "";
+    return PROVIDERS[i.type].bodyEnd?.(validId(i.type, i.id)!, channel) ?? "";
   });
   // Read by the dashboard's "Check my store" to confirm what is live.
   const manifest = JSON.stringify(items.map((i) => ({ ref: i.ref, type: i.type }))).replace(/</g, "\\u003c");

@@ -59,13 +59,64 @@ A website order sends its purchase as soon as the server saved it, so cancelling
 
 | The store has | What happens |
 |---|---|
-| IDs added in the dashboard (Google Analytics, Meta, TikTok, Clarity), no Tag Manager | Sent straight to each company. Nothing to set up |
-| Tag Manager (with or without IDs) | Only the data layer is filled. The merchant decides in Tag Manager what each company gets, so nothing is counted twice |
+| IDs added in the dashboard (Google Analytics, Meta, TikTok, Clarity) | Sent straight to each ID, **with or without Tag Manager**. Nothing to set up |
+| Tag Manager | The data layer is filled **as well**, for the merchant's own tags: conversions, remarketing, other IDs. An empty, broken or missing container changes nothing for the saved IDs |
 | Pasted code that already sends an event itself | That event is not sent to that company again |
 | Pasted pixel without its ID in the dashboard | Use the snippet below, or move the ID to the dashboard |
 | Google Ads | Import the Google Analytics `purchase` as a conversion, or use Tag Manager or the snippet (a conversion needs the merchant's own label) |
 
+## One sender per ID
+
+**A saved ID gets its page view and the shop events above only from the shop.** A container (or pasted code) that repeats one of them to the same ID is
+stopped. `one-sender.client.js` does this, the first script of the tags, only in stores with Tag Manager. In stores without it the tags work as before.
+
+| Company | How a repeat is stopped | What the container can still do |
+|---|---|---|
+| Google Analytics | Our tag runs on its own channel, `window.ctLayer`. The container cannot load the saved ID again | Every other Google ID, Google Ads, remarketing |
+| Meta | `fbq` sends our event names only to the container's own pixels | Its own pixels, and **other** events to the saved pixel |
+| TikTok | The same with `ttq` | The same |
+| Clarity | One project per page: the saved one. Our event names are ignored from others | Its own event names, in the saved project |
+
+- **A container tag for the saved Google Analytics ID sends nothing to that ID**, not even the merchant's own events. A merchant who wants their own Google
+  Analytics events from Tag Manager uses their own ID there, and does not save that same ID in the dashboard.
+- The same event number goes to the data layer and to every company, but nothing here relies on it: the repeat is never sent. Google only documents
+  removing repeated **purchases** with the same `transaction_id`.
+- It prevents mistakes; it is not a security wall. It cannot see a tag that skips the companies' standard scripts: a Custom Image tag, a
+  server-side container, a template that writes its own requests, or a company script loaded from another address.
+- Pasted code that loads the saved Google ID itself, or calls `gtag()` without defining it, keeps the shared `dataLayer`. There, a Google tag with the
+  same ID in the container can count twice. Pasted code that starts Meta, TikTok or Clarity itself is handled like a container.
+
+## When a visitor refused
+
+`consent.client.js`, the first script of the tags, respects a refusal that the page **already carries**. It asks the visitor nothing and has no setting.
+Where nobody refused, every company gets the same events as before.
+
+| Refusal | Google Analytics (saved ID) | Meta, TikTok (saved ID) | Clarity (saved ID) |
+|---|---|---|---|
+| Google's consent command, `ad_storage: "denied"` | Google's own consent mode: limited events, no cookie | Do not start, get nothing | Not concerned |
+| Google's consent command, `analytics_storage: "denied"` | The same | Not concerned | Does not start, or stops; its cookies are removed |
+| Global Privacy Control in the browser | Not loaded | Do not start, get nothing | Does not start |
+
+- **Read from:** `dataLayer`, and Google's own consent record, which tools inside Tag Manager write to directly.
+- **Before the tags start:** Meta, TikTok and Clarity start after the page is read to its end and Tag Manager has run or failed, because either may hold the refusal.
+  If Tag Manager neither loads nor fails, they keep waiting; Google Analytics does not wait.
+- **After the tags started:** the requests that a running tag still makes to that company are stopped from the moment of the refusal. What was sent before it stays sent.
+- **Agreement later on the same page:** each company starts once, its page view first, then the shop events that waited, in order and once. Global Privacy Control
+  cannot be taken back on the page.
+- **The next page:** a refusal given with `update` is remembered in this tab (`ct_refused`, only the names of the refused permissions) until the visitor agrees, because a tool may speak late there.
+- **A rule for some countries (`region`)** counts as a refusal until Google has worked out the visitor's country.
+
+**It does not cover**
+
+- Agreement on a later page: the events of earlier pages are not sent afterwards, a purchase included.
+- A consent tool that does not use Google's command, or one that loads late without a `denied` default: the first page view can be gone before it speaks.
+- The container's and pasted code's **own** tags. Their requests to Meta, TikTok or Clarity are stopped only when the store also has a saved ID of that company, and their
+  own Google IDs follow Google's consent mode only. The merchant sets consent for them in Tag Manager.
+- Cookies that Meta and TikTok set before the refusal (`_fbp`, `_ttp`). They stay in the browser, but nothing is sent to these companies.
+
 ## Tag Manager setup
+
+**Do not add the IDs that are saved in the dashboard.** They already get everything.
 
 **Triggers**
 
@@ -89,12 +140,13 @@ every reload. Use the `purchase` event.
 | Products | `ecommerce.items` (`item_id`, `item_name`, `price`, `quantity`) |
 | Order number for reports (random) | `ecommerce.transaction_id` |
 | Event number, for Meta `eventID` and TikTok `event_id` | `event_id` |
+| Version of these fields (`1`) and who sent it (`cashierthru`) | `ct_schema`, `ct_source` |
 
 **Tags**
 
-- Google Analytics event tag: event name `{{Event}}`, tick "Send Ecommerce data" from the data layer.
+- Google Analytics event tag, for the merchant's own ID: event name `{{Event}}`, tick "Send Ecommerce data" from the data layer.
 - Google Ads conversion tag: value `ecommerce.value`, currency `ecommerce.currency`, transaction ID `ecommerce.transaction_id`, plus the Conversion Linker tag.
-- Meta and TikTok tags: the event of the table above, with `event_id`.
+- Meta and TikTok tags, for the merchant's own pixels: the event of the table above, with `event_id`.
 
 ## Moving old tracking code
 
@@ -141,6 +193,8 @@ When pasted code names a purchase event for a company like this, the shop does n
 |---|---|
 | `src/lib/marketing/events.ts` | Used by the shop: `trackShop`, `trackCheckout`, `trackWhatsAppStart`, `confirmPurchase` (website orders), `awaitConfirmation` (WhatsApp orders) |
 | `src/lib/marketing/events.client.js` | Last script of pages with tags: cleans each event again and sends it once |
+| `src/lib/marketing/one-sender.ts`, `one-sender.client.js` | Google's separate channel, and one sender per saved ID in stores with Tag Manager |
+| `src/lib/marketing/consent.ts`, `consent.client.js` | A refusal stops Meta, TikTok and Clarity; Global Privacy Control stops Google Analytics too |
 | `src/lib/marketing/page-events.ts` | Server: which companies get the events directly, and what the merchant's own code already sends |
 | `src/pages/order-received.astro`, `order-ready.astro`, `order-saved.astro` | The pages after an order (body: `components/Orders/OrderDone.astro`) |
 | Laravel: `App\Support\Storefront\PurchaseConfirmation` | Makes the key and answers whether the order is a sale |

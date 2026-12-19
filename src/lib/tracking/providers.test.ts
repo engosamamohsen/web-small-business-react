@@ -51,7 +51,7 @@ describe("page parts", () => {
 
   it("puts loaders, footer code and the manifest at the end of <body>", () => {
     const end = bodyEndHtml(items);
-    expect(end).toContain(`fbq('init','${meta.id}')`);
+    expect(end).toContain(`q('init','${meta.id}')`);
     expect(end).toContain(`gtag/js?id=${ga.id}`);
     expect(end).toContain(footCode.code);
     expect(end).not.toContain(headCode.code);

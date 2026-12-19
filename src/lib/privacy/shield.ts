@@ -1,5 +1,5 @@
 // Server side of the privacy shield: prints shield.client.js with this page's settings. See docs/privacy-shield.md.
-import { usesTagManager } from "@/lib/marketing/page-events";
+import { googleChannel, usesTagManager } from "@/lib/marketing/one-sender";
 import { searchCode } from "./search-cookie";
 import source from "./shield.client.js?raw";
 import { isPrivatePath, PRIVATE_PATH_SOURCE } from "./private-pages";
@@ -50,7 +50,7 @@ export function withoutRecorders(items: TrackingItem[], url: URL): TrackingItem[
 }
 
 /** Which companies' tags this store has: only they may receive their own ad click numbers. */
-export type AdChannels = { google: boolean; meta: boolean; tiktok: boolean };
+export type AdChannels = { google: boolean; meta: boolean; tiktok: boolean; ownChannel?: boolean };
 
 export function adChannels(items: TrackingItem[]): AdChannels {
     const has = (type: string, code: RegExp) =>
@@ -62,6 +62,7 @@ export function adChannels(items: TrackingItem[]): AdChannels {
         google: gtm || has("google_analytics", /\bgtag\s*\(|googletagmanager\.com/),
         meta: gtm || has("meta_pixel", /\bfbq\s*\(|connect\.facebook\.net/),
         tiktok: gtm || has("tiktok_pixel", /\bttq\b|analytics\.tiktok\.com/),
+        ...(googleChannel(items) === "ctLayer" && { ownChannel: true }),
     };
 }
 
@@ -69,6 +70,6 @@ const SHIELD = source.replace(/^\s*\/\/.*$/gm, "").replace(/\n\s+/g, "\n").repla
 
 /** The inline script's text. Must be the first script of the page. `replayed`: search words taken from the cookie. */
 export function shieldScript(ads: AdChannels, replayed = ""): string {
-    const config = JSON.stringify({ p: PRIVATE_PATH_SOURCE, ads, s: searchCode(replayed) }).replace(/</g, "\\u003c");
+    const config = JSON.stringify({ p: PRIVATE_PATH_SOURCE, ads: { google: ads.google, meta: ads.meta, tiktok: ads.tiktok }, s: searchCode(replayed), own: ads.ownChannel || undefined }).replace(/</g, "\\u003c");
     return SHIELD.replace("__CFG__", () => config);
 }

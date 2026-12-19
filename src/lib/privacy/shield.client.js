@@ -2,7 +2,7 @@
 // Tags read the address bar, document.referrer and clicked links by themselves, so cleaning our own events is not
 // enough: these three are cleaned for every tag at once. Full-line comments are removed before it is printed.
 // __CFG__ = { p: private paths (regex source), ads: which companies' tags this page has, s: code of the search words the
-// server took from its own cookie (search-cookie.ts), "" when none }
+// server took from its own cookie (search-cookie.ts), "" when none, own: Google Analytics has its own channel (one-sender.ts) }
 (function (w, d, cfg) {
   var loc = w.location, H = w.History.prototype, realReplace = H.replaceState, PRIVATE = new RegExp(cfg.p, "i");
   var ARABIC = "٠١٢٣٤٥٦٧٨٩", PERSIAN = "۰۱۲۳۴۵۶۷۸۹";
@@ -176,7 +176,7 @@
     if (names.length) {
       var layer = w.dataLayer = w.dataLayer || [], given = true, push = layer.push;
       // Google Analytics takes the page's address from this command. Other companies' tags do not read it.
-      var tell = function (path) { (function () { w.dataLayer.push(arguments); })("set", { page_location: loc.origin + path }); };
+      var tell = function (path) { [w.dataLayer, cfg.own && (w.ctLayer = w.ctLayer || [])].forEach(function (to) { if (to) (function () { to.push(arguments); })("set", { page_location: loc.origin + path }); }); };
       var write = function (name, value) { d.cookie = name + "=" + value + "; Max-Age=" + (value ? 7776000 : 0) + "; Path=/; SameSite=Lax" + (loc.protocol === "https:" ? "; Secure" : ""); };
       var hand = function () {
         cookies.forEach(function (c) { write(c[0], given ? c[1] : ""); });

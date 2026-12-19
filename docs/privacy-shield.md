@@ -72,8 +72,12 @@ all of them are stored, each only where its own company looks.
 - When the merchant's own consent tool says `ad_storage: "denied"` (Google's `gtag('consent', ...)` command), the numbers just stored are deleted at
   once, and stored again only when it says `granted` on the page where the visitor arrived. An agreement given on a later page starts with the next ad
   click. Consent withdrawn later (`update`) removes them as well. A rule limited to some countries (`region`) is left to Google.
+- The same two refusals also stop the tags themselves: `docs/marketing-events.md`, "When a visitor refused".
 - CashierThru has **no consent bar of its own yet** (step 2 of the plan). Until then, in a store without a consent tool, the numbers are stored
   as they are today.
+
+With Tag Manager, Google Analytics has its own channel (`ctLayer`, see `docs/marketing-events.md`): it gets the same command, and consent commands
+from `dataLayer` are passed on to it.
 
 The `set page_location` command is visible in `dataLayer`, and the cookies are visible to every script of the page: other companies' standard tags do not
 read them, a merchant's own script could.
