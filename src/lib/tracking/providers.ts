@@ -7,6 +7,7 @@
  */
 
 import { googleChannel } from "@/lib/marketing/one-sender";
+import { hasStoreVisitor, STORE_VISITOR } from "@/lib/marketing/store-visitor";
 
 /** One tracking service the merchant added in the dashboard (Tracking & pixels). */
 export type TrackingItem = {
@@ -32,8 +33,9 @@ type Provider = {
   pattern: RegExp;
   head?: (id: string) => string;
   bodyStart?: (id: string) => string;
-  /** Starts go through ctGate() (consent.client.js). `channel`: the data layer Google Analytics uses (googleChannel in one-sender.ts) */
-  bodyEnd?: (id: string, channel: string) => string;
+  /** Starts go through ctGate() (consent.client.js). `channel`: the data layer Google Analytics uses (googleChannel in one-sender.ts).
+   * `visitor`: the store's own visitor settings for Google Analytics, or "" (store-visitor.ts) */
+  bodyEnd?: (id: string, channel: string, visitor: string) => string;
   probe: (id: string) => Probe;
 };
 
@@ -56,11 +58,11 @@ export const PROVIDERS: Record<string, Provider> = {
   google_analytics: {
     label: "Google Analytics",
     pattern: /^G-[A-Z0-9]{4,20}$/,
-    bodyEnd: (id, channel) =>
+    bodyEnd: (id, channel, visitor) =>
       channel !== "dataLayer"
-        ? // With Tag Manager: a data layer of its own, and no global gtag(), which belongs to the merchant's code there
-          `<script>(function(l){function g(){l.push(arguments)}${gtagScript(`${id}&l=${channel}`)}g('js',new Date());g('config','${id}')})(window.${channel}=window.${channel}||[]);</script>`
-        : `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}(function(){${gtagScript(id)}gtag('js',new Date());gtag('config','${id}')})();</script>`,
+        ? // Next to Tag Manager or pasted Google code: a data layer of its own, and no global gtag(), which belongs to the merchant's code there
+          `<script>(function(l){function g(){l.push(arguments)}${gtagScript(`${id}&l=${channel}`)}${visitor && `g('set',${visitor});`}g('js',new Date());g('config','${id}')})(window.${channel}=window.${channel}||[]);</script>`
+        : `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}(function(){${gtagScript(id)}${visitor && `gtag('set',${visitor});`}gtag('js',new Date());gtag('config','${id}')})();</script>`,
     probe: (id) => ({ load: [`gtag/js?id=${id}`], send: ["/g/collect"] }),
   },
 
@@ -142,11 +144,12 @@ export function bodyStartHtml(items: TrackingItem[]): string {
 }
 
 /** End of <body>: loaders, the merchant's footer code and the manifest. */
-export function bodyEndHtml(items: TrackingItem[]): string {
-  const channel = googleChannel(items);
+export function bodyEndHtml(items: TrackingItem[], platformHost = false): string {
+  const channel = googleChannel(items, platformHost);
+  const visitor = hasStoreVisitor(items, channel, platformHost) ? STORE_VISITOR : "";
   const parts = items.map((i) => {
     if (i.type === "custom") return i.placement === "head" ? "" : marker(i.ref) + i.code;
-    return PROVIDERS[i.type].bodyEnd?.(validId(i.type, i.id)!, channel) ?? "";
+    return PROVIDERS[i.type].bodyEnd?.(validId(i.type, i.id)!, channel, visitor) ?? "";
   });
   // Read by the dashboard's "Check my store" to confirm what is live.
   const manifest = JSON.stringify(items.map((i) => ({ ref: i.ref, type: i.type }))).replace(/</g, "\\u003c");

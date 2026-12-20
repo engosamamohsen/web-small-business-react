@@ -83,6 +83,8 @@ stopped. `one-sender.client.js` does this, the first script of the tags, only in
   removing repeated **purchases** with the same `transaction_id`.
 - It prevents mistakes; it is not a security wall. It cannot see a tag that skips the companies' standard scripts: a Custom Image tag, a
   server-side container, a template that writes its own requests, or a company script loaded from another address.
+- On `*.cashierthru.com` the saved Google ID also has its own channel next to **pasted** Google code (see "One visitor number per store"). Events that this
+  code sends with its own `gtag()` then reach only its own IDs, no longer the saved one, which gets the shop's events instead.
 - Pasted code that loads the saved Google ID itself, or calls `gtag()` without defining it, keeps the shared `dataLayer`. There, a Google tag with the
   same ID in the container can count twice. Pasted code that starts Meta, TikTok or Clarity itself is handled like a container.
 
@@ -139,6 +141,32 @@ For a Meta, TikTok or Clarity tag of their own, the merchant adds a Data Layer V
 
 **Limits:** a Google Analytics ID hidden in a Google tag with another kind of ID (`GT-`, `AW-`), loaded from the merchant's own server or sent by custom code gets only the
 "denied" signal. A consent tool that tells Google "granted" without the data layer can undo that signal, not the opt-out switch.
+
+## One visitor number per store
+
+Google keeps its visitor number in the cookie `_ga` of the whole domain. On `*.cashierthru.com` every store would therefore report the same visitor.
+So there the **IDs saved in the dashboard** use a number of their own store: cookies `ct_ga` and `ct_ga_<ID>`, on the store's own host (`store-visitor.ts`).
+A store on its own domain keeps Google's normal cookies and prints exactly the same tags as before.
+
+| | |
+|---|---|
+| Same visitor, same store | Same number on every visit, as long as the browser keeps the cookie |
+| Same visitor, two stores | Two numbers. Nothing in the saved IDs' events links them |
+| Refusal | Google's limited mode, no cookie. Global Privacy Control: nothing is sent and no number is made |
+| Ad clicks | Unchanged: the click number is in the page address and in `_gcl_aw` of this host |
+| The old `_ga` cookie | Neither read nor removed |
+
+**It does not cover the merchant's own Google tags.** Tags in their Tag Manager or pasted code keep Google's shared `_ga`, so the same visitor has one number in
+the **merchants'** own properties of several stores. On a first visit such a tag can also take the store's number over, save it in the shared cookie and report it from
+other stores. CashierThru does not change the merchant's tags. They can also send to any destination their owner chose, on purpose or by mistake.
+
+**Two exceptions** where a saved ID still shares the number, because separating it would break the merchant's code: pasted code that loads the saved ID itself, and pasted code
+that calls `gtag()` without defining it while another Google tag or Tag Manager is there.
+
+**When it goes live** each returning visitor of a store on `*.cashierthru.com` counts as new once, and a visit open at that moment is split in two. Reports across that
+day count these visitors twice. **Going back** to the previous version brings the old numbers back, as long as the browser kept `_ga`.
+
+**For whoever changes this:** Google's tag ignores these settings in `config`. They work only in a `set` command printed before `js`.
 
 ## Tag Manager setup
 

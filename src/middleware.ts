@@ -6,7 +6,7 @@ import { resolveWhatsappNumber } from "@/lib/whatsapp-order";
 import { isStoreExpired } from "@/lib/subscription";
 import { decideStoreAccess } from "@/lib/store-status";
 import { devApiOrigin } from "@/lib/config";
-import { customDomainRedirect, deriveApiOrigin, forgetCustomDomain, lookupCustomDomain, platformDomains } from "@/lib/tenant-host";
+import { classifyHost, customDomainRedirect, deriveApiOrigin, forgetCustomDomain, lookupCustomDomain, platformDomains } from "@/lib/tenant-host";
 import { DEFAULT_THEME, THEME_PREVIEW_COOKIE, THEME_PREVIEW_PARAM, isThemeKey } from "@/themes/registry";
 import { cachedCarrier, isCarrierPath, lookupCarrier, visitorIp } from "@/lib/shipping/server";
 import { CARRIER_LANG_COOKIE, isCarrierLang, pickCarrierLang } from "@/lib/shipping/strings";
@@ -141,6 +141,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const { origin: adminOrigin, fallback: tenantUnknown, custom: customDomain } = deriveAdminOrigin(hostname, protocol);
     const apiBase = `${adminOrigin}/api/`;
     context.locals.apiBase = apiBase;
+    context.locals.platformHost = classifyHost(hostname, PLATFORM_DOMAINS).kind === "platform";
 
     // Sitemap last known-good copy (src/lib/sitemap.ts): nothing is confirmed until the checks below
     // say so; a failed lookup never confirms anything.

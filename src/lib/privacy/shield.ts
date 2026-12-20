@@ -52,7 +52,7 @@ export function withoutRecorders(items: TrackingItem[], url: URL): TrackingItem[
 /** Which companies' tags this store has: only they may receive their own ad click numbers. */
 export type AdChannels = { google: boolean; meta: boolean; tiktok: boolean; ownChannel?: boolean };
 
-export function adChannels(items: TrackingItem[]): AdChannels {
+export function adChannels(items: TrackingItem[], platformHost = false): AdChannels {
     const has = (type: string, code: RegExp) =>
         items.some((i) => (i.type === "custom" ? code.test(i.code ?? "") : i.type === type));
     // Tag Manager may hold any company's tag and we cannot look inside it, so it counts as all three. Each number is
@@ -62,7 +62,7 @@ export function adChannels(items: TrackingItem[]): AdChannels {
         google: gtm || has("google_analytics", /\bgtag\s*\(|googletagmanager\.com/),
         meta: gtm || has("meta_pixel", /\bfbq\s*\(|connect\.facebook\.net/),
         tiktok: gtm || has("tiktok_pixel", /\bttq\b|analytics\.tiktok\.com/),
-        ...(googleChannel(items) === "ctLayer" && { ownChannel: true }),
+        ...(googleChannel(items, platformHost) === "ctLayer" && { ownChannel: true }),
     };
 }
 

@@ -30,10 +30,11 @@ const items = Astro.isPrerendered || isPrivatePage(Astro)
     : withoutRecorders(knownItems(Astro.locals.tracking, import.meta.env.PUBLIC_GA_ID || undefined), Astro.url);
 // Without JavaScript only the browser's request can say "do not share" (Global Privacy Control)
 const gpc = !Astro.isPrerendered && Astro.request.headers.get("sec-gpc") === "1";
+const platformHost = !Astro.isPrerendered && Astro.locals.platformHost === true;
 const debug = part === "bodyEnd" && Astro.locals.trackingDebug === true;
 
 const html =
-    part === "head" ? headEventsHtml(items) + headHtml(items) : part === "bodyStart" ? bodyStartHtml(gpc ? items.filter((i) => i.type !== "meta_pixel") : items) : bodyEndHtml(items) + pageEventsHtml(items, Astro.locals.apiBase);
+    part === "head" ? headEventsHtml(items, platformHost) + headHtml(items) : part === "bodyStart" ? bodyStartHtml(gpc ? items.filter((i) => i.type !== "meta_pixel") : items) : bodyEndHtml(items, platformHost) + pageEventsHtml(items, Astro.locals.apiBase, platformHost);
 ---
 
 {!Astro.isPrerendered && html && <Fragment set:html={html} />}

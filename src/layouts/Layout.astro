@@ -109,7 +109,7 @@ const colorVars =
         : undefined;
 
 // Privacy shield (docs/privacy-shield.md): only on pages that really carry a tag, so other stores change in nothing.
-const shield = needsShield(Astro) ? shieldScript(adChannels(pageTags(Astro)), Astro.locals.replayedSearch) : null;
+const shield = needsShield(Astro) ? shieldScript(adChannels(pageTags(Astro), Astro.locals.platformHost), Astro.locals.replayedSearch) : null;
 
 const showMealHelper =
     !Astro.isPrerendered && path !== "/helper" && path !== "/store-unavailable" &&

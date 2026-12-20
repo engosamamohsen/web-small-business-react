@@ -36,10 +36,10 @@ export function sentByMerchant(code: string) {
     return own;
 }
 
-export function eventSettings(items: TrackingItem[]) {
+export function eventSettings(items: TrackingItem[], platformHost = false) {
     // Saved IDs always get their events from us, whatever Tag Manager holds. The data layer is filled next to that, for the
     // merchant's own tags. one-sender.client.js keeps a container from sending the same events to the saved IDs again.
-    const channel = googleChannel(items), own = sentByMerchant(pasted(items));
+    const channel = googleChannel(items, platformHost), own = sentByMerchant(pasted(items));
     // On its own channel Google Analytics does not hear gtag() of pasted code, so nothing there replaces our events
     if (channel === "ctLayer") own.ga = [];
     return {
@@ -57,12 +57,12 @@ const CLIENT = source.replace(/^\s*\/\/.*$/gm, "").replace(/\r?\n\s+/g, "\n").re
 const json = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
 
 /** First part of the tags in <head>: a refusal is respected, and the saved IDs keep one sender. */
-export const headEventsHtml = (items: TrackingItem[]) => consentHtml(items) + oneSenderHtml(items, sentByMerchant(pasted(items)));
+export const headEventsHtml = (items: TrackingItem[], platformHost = false) => consentHtml(items) + oneSenderHtml(items, sentByMerchant(pasted(items)), platformHost);
 
 /** Last thing in <body>: after every tag and the merchant's own code, so all of them are ready to listen. */
-export function pageEventsHtml(items: TrackingItem[], apiBase = ""): string {
+export function pageEventsHtml(items: TrackingItem[], apiBase = "", platformHost = false): string {
     if (!hasMarketingTags(items)) return "";
-    return `<script>${CLIENT.replace("__CFG__", () => json({ ...eventSettings(items), api: apiBase && `${apiBase}v1/orders/purchase-status` }))}</script>`;
+    return `<script>${CLIENT.replace("__CFG__", () => json({ ...eventSettings(items, platformHost), api: apiBase && `${apiBase}v1/orders/purchase-status` }))}</script>`;
 }
 
 /** "View item" of a product page: waits for events.client.js, which is printed later in the page. */

@@ -10,6 +10,8 @@ declare namespace App {
         // whether ?ct_debug=1 asked for the test panel. Rendered by Tracking.astro.
         tracking?: import("@/lib/tracking/providers").TrackingItem[];
         trackingDebug?: boolean;
+        // The store is open on a platform address (*.cashierthru.com), which shares cookies with the other stores
+        platformHost?: boolean;
         // Search words the middleware took from its own cookie for "/?find=1" (src/lib/privacy/search-cookie.ts)
         replayedSearch?: string;
         // Website theme to draw (src/themes/registry.ts), and whether it is the

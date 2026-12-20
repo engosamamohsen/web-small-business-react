@@ -12,14 +12,17 @@ export function usesTagManager(items: TrackingItem[]): boolean {
 
 export const savedIds = (items: TrackingItem[], type: string) => items.filter((i) => i.type === type).map((i) => String(i.id).trim());
 
+export type GoogleChannel = "ctLayer" | "dataLayer";
+
 /**
  * The data layer that the saved Google Analytics IDs use. With Tag Manager it is a separate one: on a shared layer every
- * event we send would also start the container's tags, and a tag with the same ID would count it again.
+ * event we send would also start the container's tags, and a tag with the same ID would count it again. On a platform
+ * address (`platformHost`) also next to pasted Google code: on a shared layer both tags use one visitor number.
  * Exception: pasted code that loads the saved ID itself, or calls the gtag() of our tag, only works on the shared one.
  */
-export function googleChannel(items: TrackingItem[]): "ctLayer" | "dataLayer" {
+export function googleChannel(items: TrackingItem[], platformHost = false): GoogleChannel {
     const ids = savedIds(items, "google_analytics"), code = pasted(items);
-    if (!ids.length || !usesTagManager(items)) return "dataLayer";
+    if (!ids.length || !(usesTagManager(items) || (platformHost && /googletagmanager\.com/.test(code)))) return "dataLayer";
     const shares = ids.some((id) => code.includes(id)) || (/\bgtag\s*\(/.test(code) && !/function\s+gtag\b|\bgtag\s*=/.test(code));
     return shares ? "dataLayer" : "ctLayer";
 }
@@ -55,9 +58,14 @@ export function oneSender(items: TrackingItem[], own: Own) {
 
 const CLIENT = source.replace(/^\s*\/\/.*$/gm, "").replace(/\r?\n\s+/g, "\n").replace(/\n{2,}/g, "\n").trim();
 
-/** First part of the tags in <head>. Empty without Tag Manager: those stores keep exactly the tags they had. */
-export function oneSenderHtml(items: TrackingItem[], own: Own): string {
-    const config = oneSender(items, own);
-    if (!usesTagManager(items) || ![config.ga, config.meta, config.tiktok, config.clarity].some((ids) => ids.length)) return "";
+/**
+ * First part of the tags in <head>. Empty without Tag Manager: those stores keep exactly the tags they had. Only when Google
+ * Analytics has its own channel next to pasted code, its part is printed: the merchant's consent commands must reach it.
+ */
+export function oneSenderHtml(items: TrackingItem[], own: Own, platformHost = false): string {
+    const all = oneSender(items, own), gtm = usesTagManager(items);
+    const config = gtm ? all : { ...all, meta: [], tiktok: [], clarity: [] };
+    if (!gtm && googleChannel(items, platformHost) === "dataLayer") return "";
+    if (![config.ga, config.meta, config.tiktok, config.clarity].some((ids) => ids.length)) return "";
     return `<script>${CLIENT.replace("__CFG__", () => JSON.stringify(config).replace(/</g, "\\u003c"))}</script>`;
 }
