@@ -1,5 +1,7 @@
 // get ALL expense
 
+import { orderSource } from "@/lib/visitors/source";
+import { trackPurchase } from "@/lib/visitors/stats";
 import { $api } from "@/client";
 
 import { useState } from "react";
@@ -200,7 +202,9 @@ export const useCheckout = () => {
         notes: inputs.desc,
         branch_id: inputs.branch_id?.value ?? null,
         payment_method: Number(inputs.paymentMethod || 1),
+        ...orderSource(),
       });
+      trackPurchase(data?.data?.order);
       toast.success(data?.data?.message || `تمت إضافة الطلب بنجاح`, {
         position: "top-right",
         autoClose: 2000,

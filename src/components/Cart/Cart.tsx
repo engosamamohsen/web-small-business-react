@@ -36,6 +36,7 @@ import {
 } from "@/lib/guest-order";
 import { captureElementToFile, shareImageFile } from "@/lib/cart-screenshot";
 import { trackWhatsAppOrder } from "@/lib/firebase-tracker";
+import { trackStore } from "@/lib/visitors/stats";
 import { useStoreHours } from "@/hooks/useStoreHours";
 import { toast } from "react-toastify";
 import PageLoader from "../PageLoader/PageLoader";
@@ -658,6 +659,7 @@ export default function Cart({
   //     basket/guest-buy (best-effort; empty customer fields — the details reach
   //     the shop through the WhatsApp text).
   const handleWhatsAppOrder = async () => {
+    trackStore("begin_checkout");
     const items = cartResponse?.cart_items ?? [];
     if (!items.length) return;
 

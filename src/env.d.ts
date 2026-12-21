@@ -10,6 +10,8 @@ declare namespace App {
         // whether ?ct_debug=1 asked for the test panel. Rendered by Tracking.astro.
         tracking?: import("@/lib/tracking/providers").TrackingItem[];
         trackingDebug?: boolean;
+        // CashierThru Stores analytics (setting-profile `stores_tag`); null when off, undefined when unknown. See src/lib/visitors/stats.ts.
+        visitorStats?: import("@/lib/visitors/stats").VisitorStats | null;
         // Website theme to draw (src/themes/registry.ts), and whether it is the
         // owner's preview from the dashboard rather than the saved theme.
         theme: import("@/themes/registry").ThemeKey;

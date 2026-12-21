@@ -1,12 +1,12 @@
 ---
 import SEO from "../components/SEO.astro";
-import Analytics from "../components/Analytics.astro";
 import Tracking from "../components/Tracking/Tracking.astro";
 import MealHelperFab from "../components/MealHelper/MealHelperFab";
 import StoreHoursBanner from "../components/common/StoreHoursBanner";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { resolveTheme, fontsHref, THEME_PREVIEW_PARAM } from "@/themes/registry";
 import { isFoodStore } from "@/lib/shop-type";
+import { pageVisitorStats, storeMeasured } from "@/lib/visitors/stats";
 
 // CSS Imports
 import "../styles/fonts.css";
@@ -76,6 +76,7 @@ const storeHours = Astro.locals.hours?.enabled ? Astro.locals.hours : { enabled:
 const showHoursBanner = storeHours.enabled && !Astro.isPrerendered && path !== "/store-unavailable";
 
 // Store mode for the browser (src/lib/store-config.ts), printed before any island hydrates.
+const visitors = Astro.isPrerendered ? null : pageVisitorStats(Astro.locals, path);
 const storeBoot = JSON.stringify({
     plan: Astro.locals.plan === "premium" ? "premium" : "basic",
     socialLogin: Astro.locals.socialLogin ?? [],
@@ -86,6 +87,10 @@ const storeBoot = JSON.stringify({
     booking: { enabled: Boolean(Astro.locals.booking?.enabled) },
     // "اسأل عن السعر" on price-on-request product cards (src/lib/price-request.ts)
     contact: { whatsapp: Astro.locals.contact?.whatsapp ?? null, phone: Astro.locals.contact?.phone ?? null },
+    // Visitor numbers (src/lib/visitors/stats.ts): only when on for this store and page.
+    ...(visitors ? { visitors } : {}),
+    // Whether orders may carry their source (src/lib/visitors/source.ts): the same switch, on every page.
+    orderSource: Astro.isPrerendered ? undefined : storeMeasured(Astro.locals),
 }).replace(/</g, "\\u003c");
 
 // Classic theme: the store's colours on <html> from the first paint (ColorHandler sets the same
@@ -158,8 +163,10 @@ const showMealHelper =
             jsonLd={jsonLd}
         />
 
-        <!-- Analytics -->
-        <Analytics />
+        <!-- No CashierThru-wide Google tag on store pages: CashierThru measures a store only through the CashierThru
+             Stores container (src/lib/visitors/stats.ts), and never on a store that uses its own Google Analytics or
+             Tag Manager (Laravel StoreVisitors::status = own) or on checkout. The old site-wide PUBLIC_GA_ID tag ran on
+             every store, checkout included, inside the merchant's own dataLayer. -->
 
         <!-- Resized store images (src/lib/responsive-image.ts): if one can't be loaded, show the original
              instead of a broken image. Runs before hydration, so it covers server-rendered images too. -->
@@ -196,6 +203,13 @@ const showMealHelper =
         <script>
             import { installReveal } from "@/components/motion/scroll-reveal";
             installReveal();
+        </script>
+        <script>
+            // When the store is switched on: where the visitor came from (sent with their order), then the visitor numbers
+            import { rememberSource } from "@/lib/visitors/source";
+            import { startVisitorStats } from "@/lib/visitors/stats";
+            rememberSource();
+            startVisitorStats();
         </script>
     </body>
 </html>

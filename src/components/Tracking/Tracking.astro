@@ -23,7 +23,8 @@ const { part } = Astro.props;
 // Prerendered pages (404/500) are built once for every tenant: no per-store tracking there.
 const items = Astro.isPrerendered
     ? []
-    : knownItems(Astro.locals.tracking, import.meta.env.PUBLIC_GA_ID || undefined);
+    // No CashierThru-wide tag loads on store pages any more (Layout.astro), so no merchant property is skipped as a duplicate
+    : knownItems(Astro.locals.tracking, undefined);
 const debug = part === "bodyEnd" && Astro.locals.trackingDebug === true;
 
 const html =

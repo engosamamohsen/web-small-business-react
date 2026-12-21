@@ -15,6 +15,8 @@
 
 import { $api } from "@/client";
 import type { CartItemType } from "@/types/types";
+import { orderSource } from "@/lib/visitors/source";
+import { trackPurchase } from "@/lib/visitors/stats";
 
 /** 1 = cash on delivery, 2 = online payment. */
 export type GuestPaymentMethod = 1 | 2;
@@ -86,7 +88,8 @@ export function buildGuestOrderItems(items: CartItemType[]): GuestOrderItem[] {
  * the caller can surface a message and keep the cart intact.
  */
 export async function submitGuestOrder(payload: GuestOrderPayload) {
-    const { data } = await $api.post("v1/basket/guest-buy", payload);
+    const { data } = await $api.post("v1/basket/guest-buy", { ...payload, ...orderSource() });
+    trackPurchase(data?.order);
     return data;
 }
 
