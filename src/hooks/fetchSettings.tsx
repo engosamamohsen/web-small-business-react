@@ -38,6 +38,8 @@ export interface SettingsData {
   shop_type?: string;
   /** Website theme picked in the dashboard (src/themes/registry.ts). */
   storefront_theme?: string;
+  // Website settings → Design → Dark mode for visitors (src/lib/color-mode): false = off, as before
+  storefront_dark_mode?: boolean;
   /** Menu layout (dashboard → Website settings, src/lib/category/menu-layout.ts): "horizontal" | "vertical". */
   menu_layout?: string;
   /** How sub-categories are shown: "default" | "dropdown" | "expanded". */

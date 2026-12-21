@@ -11,6 +11,7 @@ import { fetchSettings, SettingsData } from "@/hooks/fetchSettings";
 import LoginButton from "./LoginButton";
 import SearchBar from "./SearchBar";
 import CircleLogo from "@/global/CircleLogo";
+import ModeToggle from "@/components/common/ModeToggle";
 import { storeConfig } from "@/lib/store-config";
 import { localCartCount, LOCAL_CART_EVENT } from "@/lib/cart/local-cart";
 import { loadPrimeTheme } from "@/styles/primereact-theme-lazy";
@@ -166,6 +167,8 @@ export default function Header({ initialIsLoggedIn = false, settingsData, hideSh
 
             {/* Right side */}
             <div className="flex items-center gap-3">
+              {/* Dark mode for visitors: only when the store owner turned it on (src/lib/color-mode) */}
+              <ModeToggle />
               {showBooking && (
                 <Link
                   href="/book"

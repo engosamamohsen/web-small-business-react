@@ -1,0 +1,328 @@
+/*
+ * Dark mode for visitors (src/lib/color-mode/color-mode.ts; Laravel docs/storefront-dark-mode.md).
+ *
+ * Every rule here sits under html[data-mode="dark"]. That attribute is only ever set when the store owner turned
+ * dark mode on AND the visitor's phone (or their own choice) is dark. Without it nothing in this file applies, so
+ * every theme, Classic included, looks exactly as before (owner's decision 2026-12-21: Classic gets dark only when
+ * the owner turns it on).
+ *
+ * 1. One dark set of the theme tokens per theme (src/styles/themes.css explains the tokens). Each theme keeps its
+ *    character: Studio stays blue, Souq purple and gold, Street keeps its mustard header. The accent (--main-color)
+ *    keeps white text readable on buttons; text drawn IN the accent colour gets a lighter version (--d-accent-text).
+ * 2. The shared components (cart, product page, forms, dialogs) are drawn with Tailwind's neutral classes. Those are
+ *    re-pointed to the tokens below, so no component file changes.
+ */
+
+/* ── 1. Tokens per theme ──────────────────────────────────────────────────── */
+html[data-mode="dark"] {
+  color-scheme: dark;
+  /* Classic, and the fallback for every theme */
+  --t-bg: #121212;
+  --t-surface: #1e1e1e;
+  --t-ink: #f2f2f2;
+  --t-muted: #b4b4b4;
+  --t-line: #383838;
+  --t-accent-ink: #ffffff;
+  --t-highlight: #2c2c2c;
+  --t-header-bg: #1a1a1a;
+  --t-header-ink: #f2f2f2;
+  --t-footer-bg: #0b0b0b;
+  --t-footer-ink: #dcdcdc;
+  /* Classic's own variables; !important beats the store's colours printed on <html> (Layout.astro) */
+  --main-background: var(--t-bg) !important;
+  --second-background: #2a1f1a;
+  --second-font-color: var(--t-ink);
+  --font-color: var(--t-ink);
+  --second-color: var(--t-ink) !important;
+  --surface-card: var(--t-surface);
+  /* Softer and raised neutrals, made from the tokens */
+  --d-soft: color-mix(in srgb, var(--t-ink) 5%, var(--t-surface));
+  --d-raised: color-mix(in srgb, var(--t-ink) 10%, var(--t-surface));
+  --d-raised-2: color-mix(in srgb, var(--t-ink) 16%, var(--t-surface));
+  --d-raised-3: color-mix(in srgb, var(--t-ink) 24%, var(--t-surface));
+  --d-faint: color-mix(in srgb, var(--t-muted) 78%, var(--t-surface));
+  --d-accent-text: color-mix(in srgb, var(--main-color) 55%, #ffffff);
+}
+
+html[data-mode="dark"][data-theme="salon"] {
+  --main-color: #a8505c;
+  --second-color: #d9949d !important;
+  --t-bg: #1a1312;
+  --t-surface: #251c1a;
+  --t-ink: #f3e9e1;
+  --t-muted: #c2b1a7;
+  --t-line: #3d302c;
+  --t-highlight: #c9a27e;
+  --t-header-bg: #1a1312;
+  --t-header-ink: #f3e9e1;
+  --t-footer-bg: #110c0b;
+  --t-footer-ink: #e4d6cb;
+}
+html[data-mode="dark"][data-theme="studio"] {
+  --second-color: #8eaaf7 !important;
+  --t-bg: #0f141d;
+  --t-surface: #172031;
+  --t-ink: #e8edf5;
+  --t-muted: #a6b0c0;
+  --t-line: #2b3549;
+  --t-highlight: #1e2b4d;
+  --t-header-bg: #131b29;
+  --t-header-ink: #e8edf5;
+  --t-footer-bg: #0a0e15;
+  --t-footer-ink: #d0d7e3;
+}
+html[data-mode="dark"][data-theme="souq"] {
+  --main-color: #7052c4;
+  --second-color: #b9a7ee !important;
+  --t-bg: #15111f;
+  --t-surface: #201a2f;
+  --t-ink: #efeaf7;
+  --t-muted: #b6aecb;
+  --t-line: #362e49;
+  --t-highlight: #d69a1f;
+  --t-header-bg: #1c1630;
+  --t-header-ink: #efeaf7;
+  --t-footer-bg: #0f0c18;
+  --t-footer-ink: #dad3e9;
+}
+html[data-mode="dark"][data-theme="fashion"] {
+  /* Black buttons would vanish on a dark page: the theme's camel takes over as the accent */
+  --main-color: #8c6440;
+  --second-color: #e0c4a4 !important;
+  --t-bg: #111111;
+  --t-surface: #1b1b1b;
+  --t-ink: #f2eee8;
+  --t-muted: #b6afa7;
+  --t-line: #33302c;
+  --t-highlight: #b8865b;
+  --t-header-bg: #111111;
+  --t-header-ink: #f2eee8;
+  --t-footer-bg: #090909;
+  --t-footer-ink: #d9d3cb;
+}
+html[data-mode="dark"][data-theme="furniture"] {
+  --second-color: #dcb79c !important;
+  --t-bg: #171411;
+  --t-surface: #221d18;
+  --t-ink: #f0e9df;
+  --t-muted: #bcb0a2;
+  --t-line: #3b332b;
+  --t-highlight: #d9b98c;
+  --t-header-bg: #1d1915;
+  --t-header-ink: #f0e9df;
+  --t-footer-bg: #100d0b;
+  --t-footer-ink: #ddd2c4;
+}
+html[data-mode="dark"][data-theme="bistro"] {
+  --second-color: #8fd1aa !important;
+  --t-bg: #101712;
+  --t-surface: #19221c;
+  --t-ink: #e9efe8;
+  --t-muted: #abb8ae;
+  --t-line: #2d3b32;
+  --t-highlight: #f2b33d;
+  --t-header-bg: #0e1410;
+  --t-header-ink: #e9efe8;
+  --t-footer-bg: #0a0f0c;
+  --t-footer-ink: #cdd7ce;
+}
+html[data-mode="dark"][data-theme="street"] {
+  /* Street keeps its mustard header and heavy outlines; the page and cards turn navy */
+  --second-color: #ff9aa2 !important;
+  --t-bg: #14142a;
+  --t-surface: #1e1e3c;
+  --t-ink: #fff4dc;
+  --t-muted: #c8c6e0;
+  --t-line: #fff4dc;
+  --t-highlight: #ffb703;
+  --t-header-bg: #ffb703;
+  --t-header-ink: #1b1b3a;
+  --t-footer-bg: #0c0c1e;
+  --t-footer-ink: #fff9ec;
+}
+/* Street's header stays mustard, so its icons keep their dark outline */
+html[data-mode="dark"][data-theme="street"] .ct-header__icon {
+  border-color: #1b1b3a;
+  box-shadow: 2px 2px 0 #1b1b3a;
+}
+html[data-mode="dark"][data-theme="street"] .ct-header { border-bottom-color: #1b1b3a; }
+html[data-mode="dark"][data-theme="fashion"] .ct-header { border-bottom-color: var(--t-line); }
+html[data-mode="dark"][data-theme="fashion"] .ct-header__icon { border-color: var(--t-line); }
+html[data-mode="dark"][data-theme="salon"] body::after { opacity: 0.02; }
+
+/* ── 2. The page and the shared hooks ─────────────────────────────────────── */
+html[data-mode="dark"] body {
+  background: var(--t-bg);
+  color: var(--t-ink);
+}
+/* Classic draws its header and footer with its own classes: give them the dark surfaces too */
+html[data-mode="dark"] .ct-header {
+  background: var(--t-header-bg);
+  color: var(--t-header-ink);
+  border-color: var(--t-line);
+}
+html[data-mode="dark"] .ct-header__name { color: var(--t-header-ink); }
+html[data-mode="dark"] .ct-footer {
+  background: var(--t-footer-bg);
+  color: var(--t-footer-ink);
+}
+html[data-mode="dark"] .ct-section-title { color: var(--t-ink); }
+html[data-mode="dark"] .ct-header__icon { background: var(--d-raised); box-shadow: none; }
+/* Street's mustard header keeps light icon buttons (beats the .bg-white remap below) */
+html[data-mode="dark"][data-theme="street"] .ct-header .ct-header__icon.ct-header__icon { background: #fff4dc; }
+html[data-mode="dark"][data-theme="street"] .ct-header .ct-header__icon svg { color: #1b1b3a; }
+html[data-mode="dark"] img { color-scheme: light; }
+html[data-mode="dark"] :is(a, button):focus-visible {
+  outline: 2px solid var(--d-accent-text);
+  outline-offset: 2px;
+}
+
+/* Theme parts drawn in the accent colour on the page (prices, links, eyebrows): the lighter accent */
+html[data-mode="dark"] :is(.ct-tile[aria-current="true"] .ct-tile__name, .ct-catrow__arrow:hover, .ct-price__now, .ct-row__price,
+  .ct-add > button.ct-choose, .sl-eyebrow, .sl-link, .sl-home__areas em) { color: var(--d-accent-text); }
+html[data-mode="dark"] .sl-eyebrow--light { color: var(--t-highlight); }
+
+/* Text on the theme's highlight (gold, camel, mustard) stays dark, as in light mode */
+html[data-mode="dark"] { --d-on-highlight: #1b1712; }
+html[data-mode="dark"]:is([data-theme="souq"], [data-theme="bistro"], [data-theme="street"]) .ct-hero .ct-btn,
+html[data-mode="dark"]:is([data-theme="souq"], [data-theme="furniture"], [data-theme="salon"]) .ct-badge,
+html[data-mode="dark"][data-theme="street"] .ct-price__now { color: var(--d-on-highlight); }
+html[data-mode="dark"][data-theme="street"] :is(.ct-hero .ct-btn, .ct-price__now) { border-color: #1b1b3a; box-shadow: 3px 3px 0 #1b1b3a; }
+html[data-mode="dark"][data-theme="street"] .ct-price__now { box-shadow: none; }
+
+/* Panels that were the theme's dark ink stay dark */
+html[data-mode="dark"][data-theme="souq"] .ct-hero__frame { background: color-mix(in srgb, var(--main-color) 32%, var(--t-bg)); }
+html[data-mode="dark"][data-theme="fashion"] .ct-hero__frame.has-media { background: #000; }
+html[data-mode="dark"][data-theme="fashion"] :is(.ct-hero .ct-btn, .ct-hero__frame:not(.has-media) .ct-btn, .ct-badge) { color: #141414; }
+html[data-mode="dark"][data-theme="fashion"] .ct-badge { border-color: var(--t-line); }
+
+/* Home page rows (src/components/Home/home-sections.css) and the menu panel (src/components/Categories/menu.css) */
+html[data-mode="dark"] :is(.ct-homesec__more, .ct-listbar__crumbs a, .ct-menucurrent__name, .ct-menupanel__link[aria-current="true"],
+  .ct-menupanel__sublist .ct-menupanel__link[aria-current="true"], .ct-submenu a[aria-current="true"], .ct-subtoggle:hover) { color: var(--d-accent-text); }
+html[data-mode="dark"] :is(.ct-homesec__more:focus-visible, .ct-homesec__title a:focus-visible, .ct-homesecs__allbtn:focus-visible,
+  .ct-homesec__arrow:focus-visible, .ct-listbar__select:focus-visible, .ct-listbar__subs a:focus-visible) { outline-color: var(--d-accent-text); }
+html[data-mode="dark"] .ct-homesec__more:hover { background: color-mix(in srgb, var(--t-ink) 8%, transparent); }
+html[data-mode="dark"] .ct-homesec__arrow { background: var(--t-surface); color: var(--t-ink); border-color: var(--t-line); }
+html[data-mode="dark"] .ct-listbar__select { background-color: var(--d-soft); color: var(--t-ink); border-color: var(--t-line); }
+html[data-mode="dark"] .ct-header__menu { color: var(--t-header-ink); border-color: var(--t-line); }
+html[data-mode="dark"] :is(.ct-menucurrent__label, .ct-submenu__title) { color: var(--t-muted); }
+html[data-mode="dark"] .ct-menucurrent__all { color: var(--t-ink); }
+html[data-mode="dark"] :is(.ct-menupanel, .ct-submenu) { background: var(--t-surface); color: var(--t-ink); border-color: var(--t-line); }
+html[data-mode="dark"] .ct-menupanel__head { border-bottom-color: var(--t-line); }
+html[data-mode="dark"] :is(.ct-menupanel__close, .ct-menupanel__toggle, .ct-menupanel__sublist .ct-menupanel__link) { color: var(--t-muted); }
+html[data-mode="dark"] :is(.ct-menupanel__link:hover, .ct-menupanel__toggle:hover, .ct-menupanel__close:hover, .ct-submenu a:hover, .ct-header__menu:hover) { background: color-mix(in srgb, var(--t-ink) 7%, transparent); }
+html[data-mode="dark"] .ct-menupanel__initial { background: color-mix(in srgb, var(--t-ink) 10%, transparent); }
+html[data-mode="dark"] .ct-subtoggle { background: var(--t-surface); color: var(--t-ink); border-color: var(--t-line); }
+html[data-mode="dark"] .ct-chip.ct-subitem { background: color-mix(in srgb, var(--main-color) 14%, var(--t-surface)); }
+
+/* Booking (src/styles/booking.css) and reviews (src/styles/reviews.css): their danger red and status chips */
+html[data-mode="dark"] .ct-bk { --bk-danger: #fca5a5; }
+html[data-mode="dark"] .ct-rv { --rv-danger: #fca5a5; }
+html[data-mode="dark"] .ct-bk-badge--confirmed { background: color-mix(in srgb, #22c55e 18%, var(--t-surface)); color: #86efac; }
+html[data-mode="dark"] .ct-bk-badge--pending { background: color-mix(in srgb, #f59e0b 18%, var(--t-surface)); color: #fcd34d; }
+html[data-mode="dark"] :is(.ct-bk-badge--cancelled, .ct-bk-badge--no_show) { background: color-mix(in srgb, #ef4444 18%, var(--t-surface)); color: #fca5a5; }
+html[data-mode="dark"] .ct-rv-sent__icon { color: var(--d-accent-text); }
+html[data-mode="dark"] .sl-chip--wa { color: #86efac; }
+
+/* Studio's highlight is a dark blue in dark mode: its footer name uses the light accent instead */
+html[data-mode="dark"][data-theme="studio"] .ct-footer__name { color: var(--second-color); }
+/* Salon's contact block keeps its dark footer colours: its title was drawn in the (now dark) page colour */
+html[data-mode="dark"] .sl-contact__title { color: var(--t-footer-ink); }
+
+/* The closed-hours bar (themes.css) and Salon's drawn initial: keep them readable on the dark page */
+html[data-mode="dark"] .ct-hours-bar { background: color-mix(in srgb, var(--t-highlight) 24%, var(--t-surface)); color: var(--t-ink); border-color: var(--t-line); }
+html[data-mode="dark"] .sl-arch__drawn span { color: var(--t-ink); }
+
+/* ── 3. Tailwind neutrals used by the shared components → the tokens ──────── */
+/* Surfaces */
+html[data-mode="dark"] :is(.bg-white, .hover\:bg-white:hover) { background-color: var(--t-surface); }
+html[data-mode="dark"] .bg-white\/95 { background-color: color-mix(in srgb, var(--t-surface) 95%, transparent); }
+html[data-mode="dark"] .bg-white\/90 { background-color: color-mix(in srgb, var(--t-surface) 90%, transparent); }
+html[data-mode="dark"] .bg-white\/80 { background-color: color-mix(in srgb, var(--t-surface) 80%, transparent); }
+html[data-mode="dark"] .bg-white\/60 { background-color: color-mix(in srgb, var(--t-surface) 60%, transparent); }
+html[data-mode="dark"] .bg-white\/5 { background-color: color-mix(in srgb, var(--t-ink) 5%, transparent); }
+html[data-mode="dark"] :is(.bg-gray-50, .bg-slate-50, .hover\:bg-gray-50:hover, .hover\:bg-slate-50:hover) { background-color: var(--d-soft); }
+html[data-mode="dark"] :is(.bg-gray-50\/80, .bg-slate-50\/40, .hover\:bg-gray-50\/80:hover, .hover\:bg-slate-50\/80:hover) { background-color: color-mix(in srgb, var(--d-soft) 80%, transparent); }
+html[data-mode="dark"] :is(.bg-gray-100, .bg-slate-100, .hover\:bg-gray-100:hover, .hover\:bg-slate-100:hover) { background-color: var(--d-raised); }
+html[data-mode="dark"] :is(.bg-gray-200, .bg-slate-200, .bg-gray-200\/80, .hover\:bg-gray-200:hover, .hover\:bg-slate-200:hover) { background-color: var(--d-raised-2); }
+html[data-mode="dark"] :is(.bg-gray-300, .bg-slate-300, .bg-gray-400) { background-color: var(--d-raised-3); }
+/* The same, behind Tailwind's screen-size prefixes (the product page's bottom bar on phones, desktop cards) */
+@media not all and (min-width: 768px) {
+  html[data-mode="dark"] .max-md\:bg-white { background-color: var(--t-surface); }
+  html[data-mode="dark"] .max-md\:border-gray-100 { border-color: var(--t-line); }
+}
+@media (min-width: 768px) {
+  html[data-mode="dark"] .md\:bg-white { background-color: var(--t-surface); }
+  html[data-mode="dark"] .md\:border-gray-50 { border-color: var(--t-line); }
+  html[data-mode="dark"] .md\:hover\:bg-gray-50\/80:hover { background-color: color-mix(in srgb, var(--d-soft) 80%, transparent); }
+}
+/* Gradients (category strip, image placeholders) */
+html[data-mode="dark"] :is(.from-gray-50, .from-gray-100) { --tw-gradient-from: var(--d-soft) var(--tw-gradient-from-position); --tw-gradient-to: transparent var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+html[data-mode="dark"] .via-gray-200 { --tw-gradient-to: transparent var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--d-raised-2) var(--tw-gradient-via-position), var(--tw-gradient-to); }
+html[data-mode="dark"] .to-white { --tw-gradient-to: var(--t-bg) var(--tw-gradient-to-position); }
+html[data-mode="dark"] .to-gray-100 { --tw-gradient-to: var(--d-soft) var(--tw-gradient-to-position); }
+
+/* Text */
+html[data-mode="dark"] :is(.text-black, .text-gray-900, .text-gray-800, .text-gray-700, .text-slate-900, .text-slate-800, .text-slate-700,
+  .hover\:text-gray-900:hover, .hover\:text-gray-700:hover, .hover\:text-slate-900:hover) { color: var(--t-ink); }
+html[data-mode="dark"] :is(.text-gray-600, .text-gray-500, .text-slate-600, .text-slate-500, .hover\:text-gray-600:hover) { color: var(--t-muted); }
+html[data-mode="dark"] :is(.text-gray-400, .text-gray-300, .text-gray-200, .text-slate-400, .text-slate-200) { color: var(--d-faint); }
+/* Text in the accent colour (prices, links): a lighter version, readable on the dark surfaces */
+html[data-mode="dark"] .text-\[var\(--main-color\)\] { color: var(--d-accent-text); }
+
+/* Lines */
+html[data-mode="dark"] :is(.border-gray-50, .border-gray-100, .border-gray-200, .border-gray-300, .border-gray-400, .border-gray-500,
+  .border-slate-100, .border-slate-200, .border-slate-300, .border-black\/5, .hover\:border-slate-300:hover) { border-color: var(--t-line); }
+html[data-mode="dark"] .border-gray-900 { border-color: var(--t-ink); }
+html[data-mode="dark"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--t-line); }
+html[data-mode="dark"] :is(.ring-slate-100, .ring-slate-200, .ring-gray-200, .ring-black\/5, .hover\:ring-gray-300:hover) { --tw-ring-color: var(--t-line); }
+html[data-mode="dark"] .ring-black { --tw-ring-color: var(--t-ink); }
+
+/* Status tints (errors, warnings, success, info badges): a dark tint of the same hue, light text of the same hue */
+html[data-mode="dark"] :is(.bg-red-50, .bg-red-100, .hover\:bg-red-50:hover) { background-color: color-mix(in srgb, #ef4444 16%, var(--t-surface)); }
+html[data-mode="dark"] :is(.bg-amber-50, .bg-amber-100, .hover\:bg-amber-100:hover, .bg-yellow-50) { background-color: color-mix(in srgb, #f59e0b 16%, var(--t-surface)); }
+html[data-mode="dark"] :is(.bg-orange-50, .bg-orange-100, .hover\:bg-orange-50:hover) { background-color: color-mix(in srgb, #f97316 18%, var(--t-surface)); }
+html[data-mode="dark"] .bg-orange-50\/40 { background-color: color-mix(in srgb, #f97316 9%, var(--t-surface)); }
+html[data-mode="dark"] :is(.bg-green-50, .bg-green-100, .bg-emerald-100) { background-color: color-mix(in srgb, #22c55e 16%, var(--t-surface)); }
+html[data-mode="dark"] :is(.bg-blue-50, .bg-sky-100) { background-color: color-mix(in srgb, #0ea5e9 16%, var(--t-surface)); }
+html[data-mode="dark"] .bg-indigo-100 { background-color: color-mix(in srgb, #6366f1 18%, var(--t-surface)); }
+html[data-mode="dark"] :is(.text-red-500, .text-red-600, .text-red-700, .text-red-800, .text-red-600\/80, .hover\:text-red-600:hover) { color: #fca5a5; }
+html[data-mode="dark"] :is(.text-amber-700, .text-amber-800, .text-amber-900) { color: #fcd34d; }
+html[data-mode="dark"] :is(.text-orange-600, .text-orange-800, .hover\:text-orange-600:hover) { color: #fdba74; }
+html[data-mode="dark"] :is(.text-green-600, .text-green-700, .text-emerald-800) { color: #86efac; }
+html[data-mode="dark"] :is(.text-sky-800, .text-blue-700) { color: #7dd3fc; }
+html[data-mode="dark"] .text-indigo-800 { color: #c7d2fe; }
+html[data-mode="dark"] :is(.border-red-200, .hover\:border-red-300:hover) { border-color: color-mix(in srgb, #ef4444 45%, var(--t-surface)); }
+html[data-mode="dark"] .border-amber-300 { border-color: color-mix(in srgb, #f59e0b 45%, var(--t-surface)); }
+
+/* ── 4. Form fields, tables and third-party widgets ───────────────────────── */
+html[data-mode="dark"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea, select) {
+  background-color: var(--d-soft);
+  color: var(--t-ink);
+  border-color: var(--t-line);
+}
+html[data-mode="dark"] :is(input, textarea)::placeholder { color: var(--d-faint); opacity: 1; }
+html[data-mode="dark"] :is(.card, .boxFrom) { background: var(--t-surface); color: var(--t-ink); }
+html[data-mode="dark"] .my-swiper-container .swiper-slide { background: var(--t-surface); }
+/* PrimeReact (sign-in dialog, dropdowns, toasts' neighbours) */
+html[data-mode="dark"] :is(.p-dialog .p-dialog-header, .p-dialog .p-dialog-content, .p-dialog .p-dialog-footer,
+  .p-dropdown-panel, .p-dropdown, .p-inputtext, .p-password-panel, .p-tabview-nav, .p-tabview-panels, .p-tabview-nav li .p-tabview-nav-link) {
+  background: var(--t-surface);
+  color: var(--t-ink);
+  border-color: var(--t-line);
+}
+html[data-mode="dark"] .p-dropdown-panel .p-dropdown-items .p-dropdown-item { color: var(--t-ink); }
+html[data-mode="dark"] .p-dropdown-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight):hover { background: var(--d-raised); }
+html[data-mode="dark"] .p-dialog .p-dialog-header .p-dialog-header-icon { color: var(--t-muted); }
+html[data-mode="dark"] .Toastify__toast--default,
+html[data-mode="dark"] .Toastify__toast-theme--light { background: var(--d-raised); color: var(--t-ink); }
+/* Shadows stay, softer lines on dark */
+html[data-mode="dark"] hr { border-color: var(--t-line); }
+
+/* ── 5. The sun / moon button (src/components/common/ModeToggle.tsx) ──────── */
+.ct-mode-toggle svg { transition: transform 0.2s ease; }
+.ct-mode-toggle:hover svg { transform: rotate(-15deg); }
+@media (prefers-reduced-motion: reduce) {
+  .ct-mode-toggle svg { transition: none; }
+  .ct-mode-toggle:hover svg { transform: none; }
+}

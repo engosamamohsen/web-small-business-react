@@ -301,6 +301,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
             if (!context.locals.themePreview && isThemeKey(settings.data?.storefront_theme)) {
                 context.locals.theme = settings.data.storefront_theme;
             }
+            // Dark mode for visitors (src/lib/color-mode): only an explicit true from the store turns it on
+            context.locals.darkMode = settings.data?.storefront_dark_mode === true;
             if (access === "expired") {
                 // R1: robots.txt (crawlable, no Sitemap line) and sitemap.xml (empty) answer for themselves;
                 // every other page is the store-unavailable page with 503 (src/pages/store-unavailable.astro).

@@ -125,3 +125,25 @@
     );
   }
 }
+
+/* Dark mode for visitors (src/styles/dark-mode.css): only when the store turned it on and the page is dark */
+:global(html[data-mode="dark"]) .categories-swiper :global(.swiper-button-next),
+:global(html[data-mode="dark"]) .categories-swiper :global(.swiper-button-prev) {
+  background-color: var(--t-surface);
+  border-color: var(--t-line);
+}
+:global(html[data-mode="dark"]) .categories-swiper :global(.swiper-button-next::after),
+:global(html[data-mode="dark"]) .categories-swiper :global(.swiper-button-prev::after) {
+  color: var(--t-ink);
+}
+:global(html[data-mode="dark"]) .fade-edges::before,
+:global(html[data-mode="dark"]) .subcategories-swiper::before {
+  background: linear-gradient(to right, var(--t-bg), transparent);
+}
+:global(html[data-mode="dark"]) .fade-edges::after,
+:global(html[data-mode="dark"]) .subcategories-swiper::after {
+  background: linear-gradient(to left, var(--t-bg), transparent);
+}
+:global(html[data-mode="dark"]) .subcategories-swiper :global(.swiper-scrollbar) {
+  background-color: var(--t-line);
+}

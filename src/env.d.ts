@@ -16,6 +16,8 @@ declare namespace App {
         // owner's preview from the dashboard rather than the saved theme.
         theme: import("@/themes/registry").ThemeKey;
         themePreview?: boolean;
+        // Dark mode for visitors (setting-profile storefront_dark_mode, src/lib/color-mode): off unless the owner turned it on.
+        darkMode?: boolean;
         // Store mode from the plan (setting-profile features.full_ecommerce → "premium"),
         // the store's "Continue with Google / Facebook" options, and whether online payment is on.
         plan: import("@/lib/store-config").StorePlan;

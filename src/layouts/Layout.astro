@@ -7,11 +7,13 @@ import { getSiteOrigin } from "@/lib/site-origin";
 import { resolveTheme, fontsHref, THEME_PREVIEW_PARAM } from "@/themes/registry";
 import { isFoodStore } from "@/lib/shop-type";
 import { pageVisitorStats, storeMeasured } from "@/lib/visitors/stats";
+import { MODE_BOOT_SCRIPT } from "@/lib/color-mode/color-mode";
 
 // CSS Imports
 import "../styles/fonts.css";
 import "../styles/globals.css";
 import "../styles/themes.css";
+import "../styles/dark-mode.css";
 import "../styles/floating-room.css";
 import "nprogress/nprogress.css";
 import "react-toastify/dist/ReactToastify.css";
@@ -69,6 +71,8 @@ const path = Astro.url.pathname;
 const theme = resolveTheme(Astro.locals.theme);
 const themeFonts = fontsHref(theme);
 const themePreview = Boolean(Astro.locals.themePreview);
+// Dark mode for visitors (src/lib/color-mode): off = nothing below is printed, the page is exactly as before
+const darkMode = !Astro.isPrerendered && Astro.locals.darkMode === true;
 
 // Opening hours ({enabled:false} when off or on prerendered pages without a tenant).
 const storeHours = Astro.locals.hours?.enabled ? Astro.locals.hours : { enabled: false };
@@ -91,6 +95,8 @@ const storeBoot = JSON.stringify({
     ...(visitors ? { visitors } : {}),
     // Whether orders may carry their source (src/lib/visitors/source.ts): the same switch, on every page.
     orderSource: Astro.isPrerendered ? undefined : storeMeasured(Astro.locals),
+    // Dark mode for visitors (src/lib/color-mode): printed only when the owner turned it on
+    ...(darkMode ? { darkMode: true } : {}),
 }).replace(/</g, "\\u003c");
 
 // Classic theme: the store's colours on <html> from the first paint (ColorHandler sets the same
@@ -118,6 +124,8 @@ const showMealHelper =
         <meta charset="UTF-8" />
         <script is:inline set:html={`(function(b){window.__CT_PLAN__=b.plan;window.__CT_STORE__=b;})(${storeBoot});`}></script>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        {darkMode && <meta name="color-scheme" content="light dark" />}
+        {darkMode && <script is:inline set:html={MODE_BOOT_SCRIPT}></script>}
         <!-- Scroll reveals (src/components/motion/scroll-reveal.ts): switched on before first paint so marked
              content starts hidden, never for Classic or reduced motion, and dropped if the module never starts. -->
         <script is:inline>(function(d){const m=d.getAttribute("data-motion");if(!m||m==="none"||!window.matchMedia||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("ct-motion");setTimeout(function(){if(!window.__ctReveal)d.classList.remove("ct-motion")},4000)})(document.documentElement);</script>
