@@ -16,6 +16,8 @@ import "./themed.css";
 import { storeImageProps } from "@/lib/responsive-image";
 import { useState } from "react";
 import { collectProductImages } from "@/components/products/detail-components/gallery-images";
+import RatingStars from "@/components/Reviews/RatingStars";
+import { productRating } from "@/lib/product-reviews/api";
 
 // ─── Price helpers (same maths as the classic card, src/components/Product/Product.tsx) ───
 
@@ -115,6 +117,7 @@ function Card({
         <Link href={href}>
           <h3 className="ct-card__name">{product.name}</h3>
         </Link>
+        <RatingStars rating={productRating(product.rating)} className="ct-card__rating" />
         <div className="ct-card__foot">
           <span className="ct-price">
             {/* Price 0 = "price on request" (src/lib/price-display.ts) */}
@@ -180,6 +183,7 @@ function MenuRow({
           <span className="ct-row__price">{isPriceOnRequest(now) ? PRICE_ON_REQUEST : money(now)}</span>
         </div>
         {description && <p className="ct-row__desc">{description}</p>}
+        <RatingStars rating={productRating(product.rating)} className="ct-row__rating" />
         <div className="ct-row__foot">
           {hasDiscount ? (
             <span className="ct-row__tag">خصم {discount}%</span>

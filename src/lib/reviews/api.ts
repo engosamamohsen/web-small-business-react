@@ -116,7 +116,7 @@ export function preselectBranch(form: ReviewForm, requested: unknown): number | 
     return form.branchRequired && id !== null && form.branches.some((b) => b.id === id) ? id : null;
 }
 
-function url(base: string, path: string, params: Record<string, string> = {}): string {
+export function url(base: string, path: string, params: Record<string, string> = {}): string {
     const u = new URL(path, base);
     for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
     return u.toString();
@@ -158,7 +158,9 @@ export function parseReviewError(status: number, body: unknown, fallback: { netw
     const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
     const message = typeof b.message === "string" && b.message.trim() ? b.message.trim() : null;
     if (status === 0) return new ReviewApiError("network", fallback.network, 0);
-    if (status === 429) return new ReviewApiError("too_many", message ?? fallback.tooMany, status);
+    // Our own daily limit sends a localized message with error_code; Laravel's per-minute throttle only sends the
+    // English "Too Many Attempts.", so that one gets the page's own words.
+    if (status === 429) return new ReviewApiError("too_many", (b.error_code ? message : null) ?? fallback.tooMany, status);
     if (status === 422) {
         const fields: Partial<Record<keyof ReviewInput, string>> = {};
         if (b.errors && typeof b.errors === "object") {
@@ -173,7 +175,8 @@ export function parseReviewError(status: number, body: unknown, fallback: { netw
     return new ReviewApiError("unknown", fallback.unknown, status);
 }
 
-async function call(target: string, init: RequestInit, timeoutMs = TIMEOUT_MS): Promise<{ status: number; body: unknown }> {
+/** One JSON request with a timeout; status 0 = network error or timeout. Shared with the product ratings client. */
+export async function call(target: string, init: RequestInit, timeoutMs = TIMEOUT_MS): Promise<{ status: number; body: unknown }> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
