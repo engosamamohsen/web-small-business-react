@@ -91,6 +91,9 @@ export default function BookingStatus({
         <span className={`ct-bk-badge ct-bk-badge--${booking.status}`}>{statusText}</span>
       </p>
       {booking.status === "pending" && <p className="ct-bk-hint mt-2">{isHome ? t.homePending : t.pendingHint}</p>}
+      {booking.whatsapp_reminders === true && (booking.status === "pending" || booking.status === "confirmed") && (
+        <p className="ct-bk-hint mt-2">{booking.status === "confirmed" ? t.reminderOnConfirmed : t.reminderOn}</p>
+      )}
 
       <dl className="ct-bk-dl">
         <dt>{t.when}</dt>
