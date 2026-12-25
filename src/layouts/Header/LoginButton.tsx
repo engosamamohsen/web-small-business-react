@@ -32,7 +32,7 @@ export default function LoginButton({ isLoggedIn, onLogout, onOpenAuthDialog }: 
       <button
         onClick={() => onOpenAuthDialog?.()}
         aria-label="تسجيل الدخول"
-        className="flex h-9 items-center gap-2 rounded-full bg-[var(--main-color)] px-4 text-sm font-medium text-white shadow-sm transition hover:opacity-90"
+        className="ct-header__login flex h-9 items-center gap-2 rounded-full bg-[var(--main-color)] px-4 text-sm font-medium text-white shadow-sm transition hover:opacity-90"
       >
         <User className="h-4 w-4" />
         <span className="hidden sm:inline">تسجيل الدخول</span>
@@ -45,7 +45,7 @@ export default function LoginButton({ isLoggedIn, onLogout, onOpenAuthDialog }: 
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setShowDropdown(!showDropdown)}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--main-color)] text-white shadow-sm transition hover:opacity-90"
+        className="ct-header__login flex h-9 w-9 items-center justify-center rounded-full bg-[var(--main-color)] text-white shadow-sm transition hover:opacity-90"
         aria-label="قائمة المستخدم"
       >
         <User className="h-4 w-4" />
@@ -53,7 +53,7 @@ export default function LoginButton({ isLoggedIn, onLogout, onOpenAuthDialog }: 
 
       {/* Dropdown Menu */}
       {showDropdown && (
-        <div className="absolute left-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-lg bg-white shadow-lg ring-1 ring-black/5">
+        <div className="ct-header__usermenu absolute left-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-lg bg-white shadow-lg ring-1 ring-black/5">
           <div className="py-1">
             <Link
               href="/user/profile"

@@ -173,7 +173,6 @@ const facts = [
                         <img {...img(heroAccent, "160px", 160)} alt="" loading="lazy" decoding="async" width="160" height="160" />
                     </div>
                 )}
-                <svg class="sl-hero__ornament" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="none" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2 6" /></svg>
             </div>
         </div>
     </section>
@@ -186,7 +185,6 @@ const facts = [
         <section class="sl-section sl-services" id="services" aria-labelledby="sl-services-title">
             <div class="sl-wrap">
                 <header class="sl-head" data-reveal>
-                    <p class="sl-eyebrow">القائمة والأسعار</p>
                     <h2 class="sl-head__title" id="sl-services-title">{t.servicesTitle}</h2>
                     <p class="sl-head__lead">{t.servicesIntro}</p>
                 </header>
@@ -209,7 +207,6 @@ const facts = [
         <section class="sl-section sl-gallery" id="gallery" aria-labelledby="sl-gallery-title">
             <div class="sl-wrap">
                 <header class="sl-head" data-reveal>
-                    <p class="sl-eyebrow">من شغلنا</p>
                     <h2 class="sl-head__title" id="sl-gallery-title">معرض الصور</h2>
                 </header>
                 <ul class="sl-gallery__grid" role="list">
@@ -250,14 +247,12 @@ const facts = [
         <section class="sl-section sl-about" id="about" aria-labelledby="sl-about-title">
             <div class="sl-wrap sl-about__grid">
                 <div class="sl-about__text" data-reveal>
-                    <p class="sl-eyebrow">عن المكان</p>
                     <h2 class="sl-head__title" id="sl-about-title">{`عن ${storeName}`}</h2>
                     <p class="sl-about__body">{about}</p>
                     {booking && <a class="sl-link" href="/book">{t.navBook}<span aria-hidden="true"> ←</span></a>}
                 </div>
                 {placesBeside && (
                     <div class="sl-about__places" id="branches" data-reveal style="--ct-i: 1">
-                        <p class="sl-eyebrow">{places.length > 1 ? "فروعنا" : "مكاننا"}</p>
                         <h3 class="sl-about__places-title">{places.length > 1 ? "زورنا في أقرب فرع" : "تعالى زورنا"}</h3>
                         <ul class="sl-branches__list sl-branches__list--stack" role="list">
                             {places.map((b, i) => (
@@ -314,7 +309,6 @@ const facts = [
         <section class="sl-section sl-branches" id="branches" aria-labelledby="sl-branches-title">
             <div class="sl-wrap">
                 <header class="sl-head" data-reveal>
-                    <p class="sl-eyebrow">{places.length > 1 ? "فروعنا" : "مكاننا"}</p>
                     <h2 class="sl-head__title" id="sl-branches-title">{places.length > 1 ? "زورنا في أقرب فرع" : "تعالى زورنا"}</h2>
                 </header>
                 <ul class="sl-branches__list" role="list">

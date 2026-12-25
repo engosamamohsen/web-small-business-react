@@ -71,7 +71,7 @@ export default function RateOrderDialog({
       header={`قيّم الطلب #${orderId}`}
       dismissableMask
       draggable={false}
-      className="w-[min(92vw,440px)]"
+      className="ct-in ct-dialog w-[min(92vw,440px)]"
       contentClassName="!pb-5"
     >
       <div className="flex flex-col items-center gap-4 text-right" dir="rtl">
@@ -106,14 +106,14 @@ export default function RateOrderDialog({
           maxLength={1000}
           rows={3}
           placeholder="اكتب رأيك في الطلب والخدمة…"
-          className="-mt-2 w-full resize-none rounded-xl border border-gray-200 p-3 text-sm focus:border-[var(--main-color)] focus:outline-none focus:ring-2 focus:ring-[var(--main-color)]/20"
+          className="ct-in-field -mt-2 w-full resize-none rounded-xl border border-gray-200 p-3 text-sm focus:border-[var(--main-color)] focus:outline-none focus:ring-2 focus:ring-[var(--main-color)]/20"
         />
 
         <button
           type="button"
           onClick={submit}
           disabled={sending}
-          className="w-full rounded-xl bg-[var(--main-color)] py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-60"
+          className="ct-in-btn w-full rounded-xl bg-[var(--main-color)] py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-60"
         >
           {sending ? "جارٍ الإرسال…" : "إرسال التقييم"}
         </button>

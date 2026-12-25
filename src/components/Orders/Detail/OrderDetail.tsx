@@ -26,14 +26,14 @@ const OrderDetail = ({
 
     if (!order) {
       return (
-        <div className="container mt-20 flex min-h-[calc(100vh-300px)] items-center justify-center text-lg font-semibold">
+        <div className="ct-in ct-in-empty container mt-20 flex min-h-[calc(100vh-300px)] items-center justify-center text-lg font-semibold">
           لا توجد تفاصيل متاحة لهذا الطلب
         </div>
       );
     }
 
     return (
-      <div className="container mt-16 min-h-[calc(100vh-300px)] pb-10">
+      <div className="ct-in ct-od container mt-16 min-h-[calc(100vh-300px)] pb-10">
         <MemoizedOrderStatusTracker
           orderStatus={order.order_status_id}
           orderId={orderId}
@@ -44,13 +44,13 @@ const OrderDetail = ({
           onCancelled={reload}
         />
 
-        <div className="mt-6 space-y-4">
+        <div className="ct-od__grid mt-6 space-y-4">
           {!order.is_paid && (Boolean(order.pay_url) || Number(order.online_paid) > 0) && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-5 text-sm shadow-sm ring-1 ring-slate-100">
+            <div className="ct-in-panel ct-od__pay flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-5 text-sm shadow-sm ring-1 ring-slate-100">
               {order.pay_url ? (
                 <>
                   <span className="font-semibold text-slate-900">طلبك محفوظ وينتظر دفع مبلغ التأكيد أونلاين.</span>
-                  <a href={order.pay_url} className="rounded-lg bg-orange-500 px-4 py-3 font-semibold text-white hover:bg-orange-600">ادفع وأكّد الطلب</a>
+                  <a href={order.pay_url} className="ct-in-btn rounded-lg bg-orange-500 px-4 py-3 font-semibold text-white hover:bg-orange-600">ادفع وأكّد الطلب</a>
                 </>
               ) : (
                 <>
@@ -60,7 +60,7 @@ const OrderDetail = ({
               )}
             </div>
           )}
-          <div className="overflow-x-auto">
+          <div className="ct-od__info overflow-x-auto">
             <Suspense
               fallback={
                 <div className="h-32 animate-pulse rounded-lg bg-gray-100" />
@@ -70,7 +70,7 @@ const OrderDetail = ({
             </Suspense>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="ct-od__items overflow-x-auto">
             <Suspense
               fallback={
                 <div className="mt-4 h-64 animate-pulse rounded-lg bg-gray-100" />

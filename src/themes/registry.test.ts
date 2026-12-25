@@ -23,17 +23,17 @@ describe("storefront themes", () => {
 
   it("classic keeps the original page: no extra fonts, original components", () => {
     expect(fontsHref(THEMES.classic)).toBeNull();
-    expect(THEMES.classic.layout).toMatchObject({ hero: "overlay", categories: "swiper", products: "grid", card: "classic", intro: false });
+    expect(THEMES.classic.layout).toMatchObject({ hero: "overlay", categories: "swiper", products: "grid", intro: false });
   });
 
   it("loads each theme's fonts from Google Fonts", () => {
     expect(fontsHref(THEMES.souq)).toBe(
-      "https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap",
+      "https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&family=Tajawal:wght@400;500;700&display=swap",
     );
   });
 
   it("salon draws its own home page with an elegant serif and a sans body", () => {
-    expect(THEMES.salon.layout).toMatchObject({ hero: "salon", products: "grid", card: "salon", intro: true });
+    expect(THEMES.salon.layout).toMatchObject({ hero: "salon", products: "grid", intro: true });
     expect(fontsHref(THEMES.salon)).toBe(
       "https://fonts.googleapis.com/css2?family=Markazi+Text:wght@500;600;700&family=Alexandria:wght@300;400;500;600&display=swap",
     );
@@ -41,13 +41,11 @@ describe("storefront themes", () => {
 
   it("only the salon themes draw their own home page", () => {
     expect(THEME_KEYS.filter((key) => drawsOwnHome(THEMES[key]))).toEqual(["salon", "glow", "barber"]);
-    expect(THEMES.glow.layout).toMatchObject({ hero: "glow", products: "grid", card: "glow", intro: true });
-    expect(THEMES.barber.layout).toMatchObject({ hero: "barber", products: "grid", card: "barber", intro: true });
+    expect(THEMES.glow.layout).toMatchObject({ hero: "glow", products: "grid", intro: true });
+    expect(THEMES.barber.layout).toMatchObject({ hero: "barber", products: "grid", intro: true });
   });
 
-  it("uses menu rows only in the menu layout", () => {
-    for (const theme of Object.values(THEMES)) {
-      expect(theme.layout.card === "menu").toBe(theme.layout.products === "menu");
-    }
+  it("prints menu rows only in Bistro", () => {
+    expect(THEME_KEYS.filter((key) => THEMES[key].layout.products === "menu")).toEqual(["bistro"]);
   });
 });

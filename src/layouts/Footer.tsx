@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { pickReviewsLang, reviewsHref, reviewsStrings, type ReviewsLang } from "@/lib/reviews/strings";
 import { POLICY_PAGES, policyHref, policyStrings } from "@/lib/policy-pages/strings";
 import PoweredBy from "@/components/common/PoweredBy";
+import { isPlaceholderImage } from "@/lib/placeholder-image";
 
 interface FooterProps {
   settingsData?: any; // Keep for backwards compatibility
@@ -46,13 +47,16 @@ export default function Footer({ settingsData, appVersion, lang }: FooterProps) 
         "backdrop-blur",
       )}
     >
-      <div className="container mx-auto px-4 py-8 md:py-10">
+      <div className="ct-footer__inner container mx-auto px-4 py-8 md:py-10">
         {/* Top row: logo + name + socials */}
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           {/* Brand block */}
-          <div className="flex items-center gap-3">
+          <div className="ct-footer__brand flex items-center gap-3">
             {settings?.logo && (
-              <div className="relative h-10 w-10 overflow-hidden rounded-xl bg-white/5 ring-1 ring-white/10">
+              <div
+                // The platform's "no image" picture is not a logo: the themes leave it out (shell.css)
+                data-placeholder={isPlaceholderImage(settings.logo) ? "" : undefined}
+                className="ct-footer__logo relative h-10 w-10 overflow-hidden rounded-xl bg-white/5 ring-1 ring-white/10">
                 <Image
                   src={settings.logo}
                   alt={`شعار ${siteName}`}
@@ -68,12 +72,12 @@ export default function Footer({ settingsData, appVersion, lang }: FooterProps) 
                 {siteName}
               </h4>
               {settings?.about_us && (
-                <p className="max-w-md text-xs leading-relaxed text-gray-300">
+                <p className="ct-footer__about max-w-md text-xs leading-relaxed text-gray-300">
                   {settings.about_us}
                 </p>
               )}
               {settings?.phone && (
-                <div className="flex flex-wrap gap-2 text-xs text-gray-400">
+                <div className="ct-footer__contact flex flex-wrap gap-2 text-xs text-gray-400">
                   <Phone size={12} className="mt-0.5" />
                   {settings.phone.split(" ").map((p: string) => (
                     <a key={p} href={`tel:${p}`} className="hover:text-white">
@@ -83,7 +87,7 @@ export default function Footer({ settingsData, appVersion, lang }: FooterProps) 
                 </div>
               )}
               {settings?.contact_email && (
-                <div className="flex items-center gap-2 text-xs text-gray-400">
+                <div className="ct-footer__contact flex items-center gap-2 text-xs text-gray-400">
                   <Mail size={12} className="shrink-0" />
                   <a
                     href={`mailto:${settings.contact_email}`}
@@ -94,7 +98,7 @@ export default function Footer({ settingsData, appVersion, lang }: FooterProps) 
                 </div>
               )}
               {settings?.full_address && (
-                <div className="flex items-start gap-2 text-xs text-gray-400">
+                <div className="ct-footer__contact flex items-start gap-2 text-xs text-gray-400">
                   <MapPin size={12} className="mt-0.5 shrink-0" />
                   <span>{settings.full_address}</span>
                 </div>
@@ -104,7 +108,7 @@ export default function Footer({ settingsData, appVersion, lang }: FooterProps) 
 
           {/* Socials */}
           {(hasFacebook || hasInstagram || hasTiktok) && (
-            <div className="flex items-center gap-3">
+            <div className="ct-footer__social flex items-center gap-3">
               <span className="text-xs text-gray-400 max-md:hidden">
                 تابعنا على
               </span>
@@ -151,8 +155,8 @@ export default function Footer({ settingsData, appVersion, lang }: FooterProps) 
         </div>
 
         {/* Bottom bar: rights + version */}
-        <div className="mt-6 border-t border-white/10 pt-4">
-          <div className="flex flex-col items-center justify-between gap-3 text-xs text-gray-400 md:flex-row">
+        <div className="ct-footer__bottom mt-6 border-t border-white/10 pt-4">
+          <div className="ct-footer__row flex flex-col items-center justify-between gap-3 text-xs text-gray-400 md:flex-row">
             <p className="text-center md:text-right">
               © {year} {siteName}. جميع الحقوق محفوظة.
             </p>
@@ -184,7 +188,7 @@ export default function Footer({ settingsData, appVersion, lang }: FooterProps) 
             </nav>
 
             {appVersion && (
-              <div className="flex items-center gap-2">
+              <div className="ct-footer__version flex items-center gap-2">
                 <span className="inline-flex h-2 w-2 rounded-full bg-[var(--main-color)]" />
                 <span className="rounded-full bg-white/5 px-3 py-1 text-[11px] font-medium text-gray-200">
                   الإصدار {appVersion}

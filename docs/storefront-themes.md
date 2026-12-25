@@ -8,12 +8,15 @@ theme was made for, so the dashboard recommends it to them.
 | Key | For | Home page |
 |---|---|---|
 | `classic` (default) | all stores | The original components, untouched |
-| `studio` | online stores | Split banner, category tiles, flat bordered cards |
-| `souq` | online stores (handmade, fashion) | Dark header, Kufic headings, round category photos, tall photos |
-| `fashion` | online stores (clothing, shoes, bags) | Photo-cover banner with the words on it, tall portrait categories and cards, black and white |
-| `furniture` | online stores (furniture, decor) | Split banner, wide room-photo categories with names on them, landscape cards, wood and linen |
-| `bistro` | restaurants, cafés | Photo banner, sticky chip bar, menu rows grouped by category |
-| `street` | fast food | Poster banner, chip bar, outlined cards, sticker prices |
+| `studio` | online stores (electronics, gadgets) | A catalogue: search always open on phones, ruled category strip, whole products on white in joined cells; on phones one product per line so prices compare |
+| `souq` | online stores (gifts, handmade) | A market stall: scalloped awning under the header, photos in pointed arches, gift-tag prices, every other product hung lower on phones |
+| `fashion` | online stores (clothing, shoes, bags) | A lookbook: centred name, full-width photo with large words, category names without pictures, photos edge to edge, first product large |
+| `furniture` | online stores (furniture, decor) | A showroom: wide room photo with a label card on it, light large titles, wide category photos, one wide piece beside a narrow one |
+| `bistro` | restaurants, cafés | A printed menu: framed cover, titles between rules, sticky category names, rows with dotted leaders to the price (also in the "Sections" home) |
+| `street` | fast food | A wall poster: checker band, round photo running off the edge, taped titles, outlined cards with sticker prices |
+| `salon` | salons, services | Its own home page: arched photo beside the name, services as lines with small arched photos on phones, gallery, branches |
+| `glow` | beauty, service | Its own home page (2026-12-24): petal-shaped photo beside a service picker that adds up price and time and opens `/book?service=…`, photo strip, products, home visits, about and branches, contact. Petal pink / raspberry, El Messiri + Readex Pro. Works without JavaScript |
+| `barber` | men's barbershops | Its own home page (2026-12-24): navy shop sign, turning barber pole and photo; services as photo cards to tick (a category without photos becomes a price board), large photo wall, home visits, about and branches, contact. Navy / disinfectant blue, Changa + Alexandria. Glow is the women's beauty center one |
 
 ## Where things live
 
@@ -21,13 +24,29 @@ theme was made for, so the dashboard recommends it to them.
   the backend list (`registry.test.ts` pins them).
 - `src/middleware.ts`: sets `Astro.locals.theme` from the settings, or from an owner's preview.
 - `src/layouts/Layout.astro`: `<html data-theme>`, the theme's Google Fonts, and the preview bar.
-- `src/styles/themes.css`: each theme's tokens (`--main-color`, `--t-bg`, `--t-ink`, `--t-font`, …) and the
-  shared hooks every page has (`.ct-header`, `.ct-header__name`, `.ct-header__icon`, `.ct-footer`,
-  `.ct-footer__name`). Classic has no rules there: it is drawn by the components' own classes.
-- `src/components/Themed/`: the home-page variants (`ThemedHero`, `CategoryNav`, `ThemedProducts`) and
-  `themed.css`. `index.astro` uses them for every theme except Classic.
+- `src/styles/themes.css`: the tokens. The comment at the top lists all of them: colours per theme, and one shared scale
+  (spacing `--t-sp-*`, type `--t-text-*`, 44px controls `--t-ctl`, radius, shadow, focus) plus `.ct-wrap`, `.ct-btn`,
+  `.ct-field` and `.ct-panel`. Classic has no rules there: it is drawn by the components' own classes.
+- `src/styles/shell.css`: the frame around every page: header, phone tab bar, floating buttons, footer.
+- `src/components/Themed/`: the home-page parts (`ThemedHero`, `CategoryNav`, `ListFilters`, `ThemedProducts`) and
+  `themed.css`: shared layout first, then one block per theme. `index.astro` uses them for every theme except Classic.
+- `src/styles/dark-mode.css`: each theme's dark tokens.
 - `src/layouts/ColorHandler.tsx` only sets the inline brand colours for Classic, so it doesn't override a
   theme's colours.
+
+## Rules every theme but Classic follows
+
+- **Phone and tablet tab bar** (`src/layouts/ShopTabBar.astro`, below 1024px): home, categories, helper or booking, cart,
+  WhatsApp, each only when the store has it. It replaces the floating buttons there. Not on product, cart, checkout and
+  booking pages, which have their own bottom bar. The WhatsApp number comes from `Astro.locals.floatingWhatsapp`.
+- **From 1024px** the floating buttons are 44px rounds in the page's side padding (`--t-gutter`), never over a product.
+- **Sort and price** (`ListFilters`): one line, the price range opens under it, applied filters are buttons that remove
+  them. Same address parameters as Classic's `ProductFilters` (`filteredPageUrl` in `src/lib/products-query.ts`).
+- **No photo, or a broken one:** the product's or category's first letter (`.ct-nophoto`); a banner without its photo is
+  drawn as words only; a store without a logo shows its initial. `src/lib/placeholder-image.ts` knows the platform's
+  own "no image" files.
+- **No holes in the grid:** the last row's cards widen, and a card alone in its row lies down (`--c-dir`, `--c-img`).
+- The app version is not shown to shoppers.
 
 ## Motion
 
@@ -69,8 +88,6 @@ NODE_OPTIONS="--require /path/to/localhost-dns.cjs" npx astro dev --port 3000
 `nilebakery` store (`src/lib/config.ts → devApiOrigin`). Node on Windows can't resolve `*.localhost`, so
 the preload maps it to 127.0.0.1 (Chrome and curl already do).
 
-| Glow (`glow`) | beauty, service | Its own home page (2026-12-24): petal-shaped photo beside a service picker that adds up price and time and opens `/book?service=…`, photo strip, products, home visits, about and branches, contact. Petal pink / raspberry, El Messiri + Readex Pro. Works without JavaScript |
 
-| Barber (`barber`) | men's barbershops | Its own home page (2026-12-24): navy shop sign, turning barber pole and photo; services as photo cards to tick (a category without photos becomes a price board), large photo wall, home visits, about and branches, contact. Navy / disinfectant blue, Changa + Alexandria. Glow is the women's beauty center one |
 
 **Service photos (2026-12-24):** `GET v1/booking/services` sends `image` (or null) per service, uploaded in dashboard → Services. Every theme except Classic shows it on /services and the service page; Glow and Barber also on the home page.

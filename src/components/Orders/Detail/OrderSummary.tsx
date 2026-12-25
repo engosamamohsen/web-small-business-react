@@ -8,7 +8,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({ order }) => {
   const orderType = order.order_type_name;
 
   return (
-    <div className="mb-4 min-w-[500px] rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
+    <div className="ct-in-panel ct-in-fit mb-4 min-w-[500px] rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
       {/* Header: title + order id + status */}
       <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-3">
         <div>
@@ -25,7 +25,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({ order }) => {
             )}
           </span>
           {statusName && (
-            <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-[11px] font-medium text-blue-700">
+            <span className="ct-in-tag inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-[11px] font-medium text-blue-700">
               {statusName}
             </span>
           )}
@@ -74,7 +74,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({ order }) => {
             <p className="text-xs text-gray-500">تفاصيل إضافية</p>
             <p className="text-sm text-slate-800">
               مبنى {order.address?.building || "-"}، طابق
-              {order.address?.floor ?? "-"}، شقة {order.address?.flat ?? "-"}
+              <span className="ct-od__no">{order.address?.floor ?? "-"}</span>، شقة {order.address?.flat ?? "-"}
             </p>
             <p className="mt-1 text-[11px] text-slate-500">
               علامة مميزة: {order.address?.special_sign || "لا يوجد"}

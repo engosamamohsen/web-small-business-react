@@ -6,6 +6,7 @@
 // still for visitors who ask for reduced motion. Classic (motion "none") gets no animation.
 import ScaleIn from "@astroanimate/core/ScaleIn";
 import { HomeSectionRow } from "@/components/Home/HomeSections";
+import type { ThemeLayout } from "@/themes/registry";
 import { cardProducts } from "@/lib/product/card-product";
 import { ALL_PRODUCTS_PATH, HOME_STRINGS, OFFERS_PATH, sectionPath, type HomeSectionsData } from "@/lib/home-sections";
 
@@ -15,12 +16,14 @@ interface Props {
     defaultImage?: string;
     /** Entrance animation per row (the theme moves). */
     animate: boolean;
+    /** The theme's product layout: cards in a strip, or menu rows (Bistro). */
+    layout?: ThemeLayout["products"];
 }
 
-const { data, classic, defaultImage, animate } = Astro.props;
+const { data, classic, defaultImage, animate, layout = "grid" } = Astro.props;
 
 // Each row is printed twice (the cards and the island's data): only what the cards need
-const card = { photos: classic ? "all" : "first", text: false } as const;
+const card = { photos: classic ? "all" : "first", text: !classic && layout === "menu" } as const;
 const rows = [
     ...(data.offers
         ? [{ id: "home-offers", title: HOME_STRINGS.offers, href: OFFERS_PATH, row: data.offers, offers: true }]
@@ -36,14 +39,14 @@ const rows = [
 const wrapClass = classic ? "ct-homesecs ct-homesecs--classic container relative mx-auto px-4 sm:px-6 lg:px-8" : "ct-homesecs ct-wrap";
 ---
 
-<div class={wrapClass}>
-    {rows.map((r) =>
+<div class={wrapClass} id="categories">
+    {rows.map((r, i) =>
         animate ? (
             <ScaleIn enhance once initialScale={0.97} duration={520} easing="cubic-bezier(0.22, 1, 0.36, 1)" margin="0px 0px -8% 0px" class="ct-homesec__in">
-                <HomeSectionRow id={r.id} title={r.title} href={r.href} row={r.row} classic={classic} defaultImage={defaultImage} offers={r.offers} client:visible />
+                <HomeSectionRow id={r.id} title={r.title} href={r.href} row={r.row} classic={classic} defaultImage={defaultImage} offers={r.offers} layout={layout} eagerCards={i === 0 ? 2 : 0} client:visible />
             </ScaleIn>
         ) : (
-            <HomeSectionRow id={r.id} title={r.title} href={r.href} row={r.row} classic={classic} defaultImage={defaultImage} offers={r.offers} client:visible />
+            <HomeSectionRow id={r.id} title={r.title} href={r.href} row={r.row} classic={classic} defaultImage={defaultImage} offers={r.offers} layout={layout} eagerCards={i === 0 ? 2 : 0} client:visible />
         ),
     )}
     <div class="ct-homesecs__all">

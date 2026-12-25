@@ -8,6 +8,7 @@ import "react-toastify/dist/ReactToastify.css";
 import "@/styles/primereact-theme";
 import "primeicons/primeicons.css";
 import ThemeHead from "@/themes/ThemeHead.astro";
+import "@/styles/pages.css";
 import { resolveTheme } from "@/themes/registry";
 import SocialLoginCallback from "@/components/auth/SocialLoginCallback";
 import { fetchSettings } from "@/hooks/fetchSettings";
@@ -54,7 +55,7 @@ export const prerender = false;
         <!-- Favicon -->
         {settingsData?.logo && <link rel="icon" href={settingsData.logo} />}
     </head>
-    <body class="relative font-cairo bg-gray-50">
+    <body class="ct-auth-page relative font-cairo bg-gray-50">
         <SocialLoginCallback client:only="react" />
     </body>
 </html>

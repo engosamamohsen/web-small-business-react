@@ -53,8 +53,8 @@ export default function SocialLoginButtons({
           href={`${option.url}&return=${encodeURIComponent(back)}`}
           className={
             option.provider === "facebook"
-              ? "flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#1877F2] font-semibold text-white transition-opacity hover:opacity-90"
-              : "flex h-12 w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white font-semibold text-gray-800 transition-colors hover:bg-gray-50"
+              ? "ct-auth__social flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#1877F2] font-semibold text-white transition-opacity hover:opacity-90"
+              : "ct-auth__social flex h-12 w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white font-semibold text-gray-800 transition-colors hover:bg-gray-50"
           }
         >
           {option.provider === "google" ? <GoogleIcon /> : <FacebookIcon />}

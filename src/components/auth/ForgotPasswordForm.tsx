@@ -58,7 +58,7 @@ export default function ForgotPasswordForm({
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="my-8 w-[350px] max-w-full space-y-6"
+      className="ct-in ct-auth my-8 w-[350px] max-w-full space-y-6"
       dir="rtl"
     >
       <div className="flex w-full flex-col items-center justify-center gap-2 text-center">
@@ -91,10 +91,12 @@ export default function ForgotPasswordForm({
                 id="email"
                 type="email"
                 {...register("email")}
-                className="w-full rounded-md border border-gray-500 px-2 py-3"
+                autoComplete="email"
+                inputMode="email"
+                className="ct-in-field w-full rounded-md border border-gray-500 px-2 py-3"
               />
               {errors.email && (
-                <p className="mt-1 text-sm text-red-600">
+                <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
                   {errors.email.message}
                 </p>
               )}
@@ -106,13 +108,13 @@ export default function ForgotPasswordForm({
           <Button
             type="submit"
             label="إرسال رمز التحقق"
-            className="w-full bg-[var(--main-color)] px-3 py-4 text-white"
+            className="ct-in-btn w-full bg-[var(--main-color)] px-3 py-4 text-white"
             loading={loading}
           />
         </div>
       </>
 
-      <div className="flex items-center justify-center gap-2">
+      <div className="ct-auth__links flex items-center justify-center gap-2">
         <div className="flex gap-1 text-sm text-black">
           <span>لديك حساب بالفعل؟</span>
           {onSwitchToLogin ? (

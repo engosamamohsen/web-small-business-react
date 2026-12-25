@@ -31,7 +31,7 @@ function usePrefersReducedMotion(): boolean {
     return reduced;
 }
 
-const frameClass = "relative aspect-square w-full overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200";
+const frameClass = "ct-pd__frame relative aspect-square w-full overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200";
 
 /**
  * Product page gallery: every product image (main image first) in a slider with
@@ -130,7 +130,7 @@ export const ProductGallery = memo(({ product }: ProductGalleryProps) => {
 
                 {/* Position counter */}
                 <span
-                    className="pointer-events-none absolute start-3 top-3 z-10 rounded-full bg-slate-900/60 px-2.5 py-1 text-xs font-medium tabular-nums text-white"
+                    className="ct-pd__count pointer-events-none absolute start-3 top-3 z-10 rounded-full bg-slate-900/60 px-2.5 py-1 text-xs font-medium tabular-nums text-white"
                     aria-hidden="true"
                     dir="ltr"
                 >
@@ -143,7 +143,7 @@ export const ProductGallery = memo(({ product }: ProductGalleryProps) => {
                     onClick={() => mainRef.current?.zoom?.toggle()}
                     aria-label={zoomed ? "تصغير الصورة" : "تكبير الصورة"}
                     title={zoomed ? "تصغير الصورة" : "تكبير الصورة (أو انقر مرتين على الصورة)"}
-                    className="absolute end-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-white hover:text-[var(--main-color)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--main-color)] motion-reduce:transition-none"
+                    className="ct-pd__zoom absolute end-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-white hover:text-[var(--main-color)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--main-color)] motion-reduce:transition-none"
                 >
                     {zoomed ? <ZoomOut className="h-4 w-4" aria-hidden="true" /> : <ZoomIn className="h-4 w-4" aria-hidden="true" />}
                 </button>

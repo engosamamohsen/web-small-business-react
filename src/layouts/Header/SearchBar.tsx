@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "@/lib/navigation";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import Image from "@/components/common/Image";
 import { fetchHookClient } from "@/hooks/fetch-hook-client";
 import { productLinkFrom } from "@/lib/product-url";
@@ -132,9 +132,9 @@ export default function SearchBar() {
         isOpen && (isLoading || results.length > 0 || query.trim().length >= MIN_QUERY_LENGTH);
 
     return (
-        <div ref={wrapperRef} className="relative w-full max-w-xs">
+        <div ref={wrapperRef} className="ct-search relative w-full max-w-xs">
             {/* Input */}
-            <div className="flex items-center rounded-full bg-white/95 px-3 py-2 shadow-sm ring-1 ring-gray-200 transition focus-within:ring-2 focus-within:ring-[var(--main-color)]">
+            <div className="ct-search__box flex items-center rounded-full bg-white/95 px-3 py-2 shadow-sm ring-1 ring-gray-200 transition focus-within:ring-2 focus-within:ring-[var(--main-color)]">
                 <Search className="ml-2 h-4 w-4 text-gray-400" />
 
                 <input
@@ -161,17 +161,18 @@ export default function SearchBar() {
                     <button
                         type="button"
                         onClick={handleClear}
-                        className="mr-1 rounded-full p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
+                        className="ct-search__clear mr-1 rounded-full p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
                         aria-label="مسح البحث"
                     >
-                        {/* <X className="h-4 w-4" /> */}
+                        {/* Classic keeps its original (the browser draws its own clear mark); the themes show this one */}
+                        <X className="ct-search__x hidden h-4 w-4" aria-hidden="true" />
                     </button>
                 )}
             </div>
 
             {/* Dropdown results */}
             {showDropdown && (
-                <div className="absolute right-0 z-40 mt-2 w-[min(24rem,100vw)] rounded-2xl bg-white/95 shadow-xl ring-1 ring-black/5 backdrop-blur">
+                <div className="ct-search__panel absolute right-0 z-40 mt-2 w-[min(24rem,100vw)] rounded-2xl bg-white/95 shadow-xl ring-1 ring-black/5 backdrop-blur">
                     {/* Top bar */}
                     <div className="flex items-center justify-between border-b border-gray-100 px-3 py-2 text-[11px] text-gray-400">
                         <span className="text-right">

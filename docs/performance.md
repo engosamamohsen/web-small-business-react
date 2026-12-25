@@ -60,26 +60,29 @@ product twice, the second time with all its texts (889 KB of HTML); (3) JavaScri
 (4) the full logo (259 KB) was downloaded twice as the tab's icon.
 
 Phone (390 px, 4x slower CPU, 1.6 Mbps, 150 ms), local production builds, the live stores' own public answers replayed with
-their measured waiting times.
+their measured waiting times. "nginx only" is the old code with the server step below.
 
 | Home page | | Server answer | First paint | Largest picture | Fully loaded | Downloaded |
 |---|---|---|---|---|---|---|
-| emand (Salon, sections), middle of 3 runs | live version | 0.77 s | 2.8 s | 5.2 s | 6.3 s | 1420 KB |
-| | speed branch + nginx | **0.33 s** | **2.1 s** | **4.8 s** | **4.8 s** | **637 KB** |
-| rokas (Classic), 1 run | live version | 0.66 s | 2.7 s | 2.7 s | 6.2 s | 1195 KB |
-| | speed branch + nginx | **0.47 s** | **1.7 s** | **2.4 s** | **4.1 s** | **721 KB** |
+| emand (Salon, sections) | before | 0.75 s | 3.2 s | 6.6 s | 8.0 s | 1608 KB |
+| | nginx only | 0.96 s | 2.1 s | 5.2 s | 5.9 s | 1061 KB |
+| | after + nginx | **0.26 s** | **2.3 s** | **4.2 s** | **5.1 s** | **704 KB** |
+| rokas (Classic) | before | 0.65 s | 3.1 s | 3.3 s | 6.6 s | 1287 KB |
+| | nginx only | 0.65 s | 1.7 s | 2.3 s | 4.5 s | 1126 KB |
+| | after + nginx | **0.15-0.45 s** | **1.6-2.0 s** | **1.8-2.2 s** | **4.0-4.3 s** | **735 KB** |
 
 - **Lighter data for the islands:** `src/lib/product/card-product.ts` leaves out what no card or cart reads;
-  `GET v1/home-sections?card=1` doesn't send it either.
+  `GET v1/home-sections?card=1` doesn't send it either (Bistro still asks for the full answer: it shows descriptions, and
+  the first 300 characters of each are in its HTML).
 - **Short server memory:** `src/lib/public-data.ts` keeps a store's public lists 15-30 s, like its settings. A change in
-  the panel shows on the website within 30 s. Only the addresses in `PUBLIC_LISTS` can be kept, without any token: never a cart,
-  order, booking or sign-in. Searches, categories and other pages are always asked again.
+  the panel shows on the website within 30 s. Searches, categories and other pages are always asked again.
 - **Icon:** a 96 px copy of the logo; the original only for a phone's home screen.
 - **Theme fonts** no longer hold back the first paint (`src/themes/ThemeFonts.astro`).
 - **Slider library** only when a sub-category row is on screen (`SubCategoriesLazy.tsx`); the closed menu's category
-  icons only once it is opened; the first two photos of a product list page start at once.
+  icons only once it is opened; the first two product photos of a first screen start at once.
 - **SEO check:** on 23 addresses (home, category, sub-category, offers, search, product, policies, 6 themes) the title,
-  description, canonical, JSON-LD, headings, links, picture names and page text are the same as before.
+  description, canonical, JSON-LD, headings, links, picture names and page text are the same as before; only Bistro's long
+  descriptions are shorter.
 
 ## Server (nginx), apply on cashierthru-prod
 

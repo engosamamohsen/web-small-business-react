@@ -16,7 +16,7 @@ Astro.response.headers.set("Cache-Control", "no-store");
     description="الصفحة دي مش متاحة دلوقتي. جرّب تاني بعد شوية."
     noindex
 >
-    <section class="flex min-h-screen items-center justify-center bg-gray-50">
+    <section class="ct-in ct-state flex min-h-screen items-center justify-center bg-gray-50">
         <div class="text-center p-8">
             <h1 class="text-3xl font-bold text-[var(--main-color)] mb-4">
                 الصفحة مش متاحة دلوقتي
@@ -26,11 +26,11 @@ Astro.response.headers.set("Cache-Control", "no-store");
             </p>
             <a
                 href=""
-                class="inline-block rounded-lg bg-[var(--main-color)] px-8 py-3 text-white font-semibold hover:opacity-90 transition-opacity"
+                class="ct-in-btn inline-block rounded-lg bg-[var(--main-color)] px-8 py-3 text-white font-semibold hover:opacity-90 transition-opacity"
             >
                 حاول تاني
             </a>
-            <a href="/" class="ms-4 inline-block px-4 py-3 font-semibold text-[var(--main-color)] underline">
+            <a href="/" class="ct-in-link ms-4 inline-block px-4 py-3 font-semibold text-[var(--main-color)] underline">
                 الصفحة الرئيسية
             </a>
         </div>

@@ -56,7 +56,7 @@ const SubCategories = ({
   if (!categories?.length) return null;
 
   return (
-    <div className="w-full sm:w-fit sm:max-w-[440px]">
+    <div className="ct-subs w-full sm:w-fit sm:max-w-[440px]">
       <div className=" bg-white/80  max-md:w-full">
         <Swiper
           slidesPerView="auto"
@@ -73,9 +73,10 @@ const SubCategories = ({
               <SwiperSlide key={item.id} className="!w-auto">
                 <button
                   type="button"
+                  aria-pressed={isActive}
                   onClick={() => onSubCategoryClick(item)}
                   className={cn(
-                    "px-3 py-1.5 text-sm font-semibold transition-all",
+                    "ct-subs__btn px-3 py-1.5 text-sm font-semibold transition-all",
                     "rounded-full border bg-gray-100 text-gray-700",
                     "hover:bg-gray-200 hover:text-gray-900",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--main-color)]",

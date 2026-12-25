@@ -4,8 +4,9 @@ import React from "react";
 function PageLoader({ text, className }: { text: string; className?: string }) {
   return (
     <div
+      role="status"
       className={cn(
-        "mx-auto flex min-h-[700px] max-w-7xl flex-col items-center justify-center px-4 py-12 text-center",
+        "ct-in ct-loader mx-auto flex min-h-[700px] max-w-7xl flex-col items-center justify-center px-4 py-12 text-center",
         className,
       )}
     >

@@ -13,9 +13,10 @@ import { ButtonAddToCart } from "@/components/Product/ButtonAddToCart";
 import { revealProps } from "@/components/motion/scroll-reveal";
 import type { ThemeLayout } from "@/themes/registry";
 import "./themed.css";
-import { storeImageProps } from "@/lib/responsive-image";
+import { isBrokenImage, storeImageProps } from "@/lib/responsive-image";
 import { useState } from "react";
 import { collectProductImages } from "@/components/products/detail-components/gallery-images";
+import { isPlaceholderImage } from "@/lib/placeholder-image";
 import { plainText } from "@/lib/product/card-product";
 import RatingStars from "@/components/Reviews/RatingStars";
 import { productRating } from "@/lib/product-reviews/api";
@@ -45,20 +46,21 @@ const money = (n: number) => `${n % 1 === 0 ? n : n.toFixed(2)} ج.م`;
 
 // The API's "no image" placeholder is not a real photo (collectProductImages drops it).
 function firstImage(product: ProductType, defaultImage?: string): string {
-  // The platform's default (image/setting/product_image.svg) is a placeholder too; a store-uploaded default is kept
-  const storeDefault = defaultImage?.trim() && !/(^|\/)image\/setting\/product_image\.svg(\?.*)?$/i.test(defaultImage.trim()) ? defaultImage.trim() : "";
+  // The platform's own default is a placeholder too; a default the store uploaded is kept
+  const storeDefault = isPlaceholderImage(defaultImage) ? "" : defaultImage!.trim();
   return collectProductImages(product)[0] || storeDefault;
 }
 
-/**
- * True when an <img> finished with no pixels. A failed resized copy is first swapped to the original
- * (Layout.astro), so only the original failing too counts; also catches a failure before hydration.
- */
-function isBrokenImage(img: HTMLImageElement | null): boolean {
-  return !!img && img.complete && img.naturalWidth === 0;
+/** No photo, or it failed to load: the product's first letter, large, on the theme's quiet ground. */
+function NoPhoto({ name }: { name?: string }) {
+  return (
+    <span className="ct-nophoto" aria-hidden="true">
+      {Array.from(name?.trim() ?? "")[0] ?? ""}
+    </span>
+  );
 }
 
-// ─── Grid card (Studio, Souq, Street) ─────────────────────────────────────────
+// ─── Grid card (every theme but Bistro) ───────────────────────────────────────
 
 function Card({
   product,
@@ -99,7 +101,7 @@ function Card({
             onError={(e) => { if (isBrokenImage(e.currentTarget)) setBroken(true); }}
           />
         ) : (
-          <span className="ct-card__noimg">لا توجد صورة</span>
+          <NoPhoto name={product.name} />
         )}
       </Link>
       {hasDiscount && (
@@ -142,8 +144,8 @@ function MenuRow({
 }: {
   product: ProductType;
   defaultImage?: string;
-  /** Place in its row, for the scroll-reveal cascade (src/components/motion/scroll-reveal.ts). */
-  cascade: number;
+  /** Place in its row, for the scroll-reveal cascade (src/components/motion/scroll-reveal.ts); null: no reveal. */
+  cascade: number | null;
 }) {
   const { base, now, discount, hasDiscount } = prices(product);
   const [broken, setBroken] = useState(false); // a photo that fails to load is hidden
@@ -152,46 +154,44 @@ function MenuRow({
   const description = plainText(product.description);
 
   return (
-    <article className="ct-row" {...revealProps(cascade)}>
-      {image && (
-        <Link
-          href={href}
-          className="ct-row__img"
-          aria-label={`عرض تفاصيل ${product.name}`}
-        >
-          <img
-            {...storeImageProps(image, "88px", 88)}
-            width={88}
-            height={88}
-            alt={`صورة ${product.name}`}
-            loading="lazy"
-            decoding="async"
-            ref={(node) => { if (isBrokenImage(node)) setBroken(true); }}
-            onError={(e) => { if (isBrokenImage(e.currentTarget)) setBroken(true); }}
-          />
-        </Link>
-      )}
+    <article className="ct-row" {...(cascade === null ? {} : revealProps(cascade))}>
       <div className="ct-row__body">
         <div className="ct-row__line">
           <Link href={href}>
             <h3 className="ct-row__name">{product.name}</h3>
           </Link>
           <span className="ct-row__dots" aria-hidden="true" />
-          {hasDiscount && !isPriceOnRequest(now) && <span className="ct-row__was">{money(base)}</span>}
-          <span className="ct-row__price">{isPriceOnRequest(now) ? PRICE_ON_REQUEST : money(now)}</span>
+          <span className="ct-row__prices">
+            {hasDiscount && !isPriceOnRequest(now) && <span className="ct-row__was">{money(base)}</span>}
+            <span className="ct-row__price">{isPriceOnRequest(now) ? PRICE_ON_REQUEST : money(now)}</span>
+          </span>
         </div>
         {description && <p className="ct-row__desc">{description}</p>}
         <RatingStars rating={productRating(product.rating)} className="ct-row__rating" />
-        <div className="ct-row__foot">
-          {hasDiscount ? (
-            <span className="ct-row__tag">خصم {discount}%</span>
-          ) : (
-            <span />
-          )}
-          <span className="ct-add">
-            <ButtonAddToCart product={product} />
-          </span>
-        </div>
+        {hasDiscount && <span className="ct-row__tag">خصم {discount}%</span>}
+      </div>
+      <div className={image ? "ct-row__side has-photo" : "ct-row__side"}>
+        {image && (
+          <Link
+            href={href}
+            className="ct-row__img"
+            aria-label={`عرض تفاصيل ${product.name}`}
+          >
+            <img
+              {...storeImageProps(image, "112px", 112)}
+              width={112}
+              height={112}
+              alt={`صورة ${product.name}`}
+              loading="lazy"
+              decoding="async"
+              ref={(node) => { if (isBrokenImage(node)) setBroken(true); }}
+              onError={(e) => { if (isBrokenImage(e.currentTarget)) setBroken(true); }}
+            />
+          </Link>
+        )}
+        <span className="ct-add">
+          <ButtonAddToCart product={product} />
+        </span>
       </div>
     </article>
   );
@@ -225,7 +225,8 @@ export default function ThemedProducts({
   products?: { data?: any[]; pagination?: any };
   defaultImage?: string;
   layout: ThemeLayout["products"];
-  title: string;
+  /** null on a listing page, whose bar already names it (ListingBar). */
+  title: string | null;
   /** The page's query string from the server render (the browser reads its own address once running). */
   query?: string;
   /** On a category page (catalog layout): its name is the page's <h1> while the address shows it (SEO round 3, D1). */
@@ -269,7 +270,7 @@ export default function ThemedProducts({
         className="ct-menu__group"
         aria-label={group.name}
       >
-        <h3 className="ct-menu__heading" {...revealProps()}>
+        <h3 className="ct-title ct-title--menu" {...revealProps()}>
           {group.name}
         </h3>
         <div className="ct-menu__list">
@@ -302,14 +303,16 @@ export default function ThemedProducts({
 
   return (
     <div className="ct-products ct-wrap">
-      <Heading className="ct-products__title" {...revealProps()}>
-        {categoryName ?? title}
-      </Heading>
+      {(categoryName ?? title) && (
+        <Heading className="ct-title" {...revealProps()}>
+          {categoryName ?? title}
+        </Heading>
+      )}
       {body}
       {!isLoading && items.length > 0 && <ThemedPager params={params} last={Number(pagination?.last_page) || 1} />}
     </div>
   );
 }
 
-/** The grid card, also used by the home page rows (src/components/Home/HomeSections.tsx). */
-export { Card as ThemedCard };
+/** The grid card and the menu row, also used by the home page rows (src/components/Home/HomeSections.tsx). */
+export { Card as ThemedCard, MenuRow as ThemedMenuRow };

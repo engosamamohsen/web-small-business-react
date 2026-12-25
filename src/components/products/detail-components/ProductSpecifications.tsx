@@ -29,7 +29,7 @@ export const ProductSpecifications = memo<ProductSpecificationsProps>(({
     const hasMoreSpecifications = specifications.length > 5;
 
     return (
-        <div className={cn("my-6", className)}>
+        <div className={cn("ct-specs my-6", className)}>
             <h3 className="mb-4 text-xl font-semibold">المواصفات</h3>
             <div className="overflow-hidden rounded-lg border border-gray-200">
                 <table className="w-full">
@@ -53,7 +53,9 @@ export const ProductSpecifications = memo<ProductSpecificationsProps>(({
                     <div className="flex justify-center border-t border-gray-200 p-3">
                         <button
                             onClick={() => setShowAll(!showAll)}
-                            className="text-sm font-medium text-[var(--main-color)] hover:text-[var(--second-color)] focus:outline-none"
+                            type="button"
+                            aria-expanded={showAll}
+                            className="ct-in-link text-sm font-medium text-[var(--main-color)] hover:text-[var(--second-color)] focus:outline-none"
                         >
                             {showAll ? "عرض أقل" : "عرض المزيد"}
                         </button>

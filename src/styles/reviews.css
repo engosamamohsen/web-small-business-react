@@ -90,3 +90,15 @@
     [data-floating-helper] { transition: opacity .15s ease, visibility .15s ease; }
     body:has(main.ct-rv :is(input, textarea, select):focus) [data-floating-helper] { opacity: 0; visibility: hidden; pointer-events: none; }
 }
+
+/* ── Every theme but Classic (--in-edge and --in-bad: pages.css) ───────────────── */
+html:not([data-theme="classic"]) .ct-rv { --rv-danger: var(--in-bad); }
+html:not([data-theme="classic"]) .ct-rv-title { font-size: var(--t-text-2xl); }
+html:not([data-theme="classic"]) .ct-rv-btn { border-radius: var(--t-radius-ctl); }
+html:not([data-theme="classic"]) .ct-rv-btn--ghost { border-color: var(--in-edge); }
+html:not([data-theme="classic"]) .ct-rv-submit { min-height: var(--t-ctl-lg); }
+html:not([data-theme="classic"]) .ct-rv-lang { min-height: var(--t-ctl); }
+html:not([data-theme="classic"]) .ct-rv-field :is(input, textarea, select) { min-height: 3rem; border-color: var(--in-edge); border-radius: var(--t-radius-field); font-size: 1rem; }
+html:not([data-theme="classic"]) .ct-rv-field textarea { border-radius: var(--in-radius); }
+html:not([data-theme="classic"]) .ct-rv-field :is(input, textarea, select)[aria-invalid="true"] { border-color: var(--rv-danger); }
+html:not([data-theme="classic"]) :is(.ct-rv-alert, .ct-pr__item) { border-radius: var(--in-radius); }

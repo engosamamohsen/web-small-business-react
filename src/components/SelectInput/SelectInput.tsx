@@ -14,6 +14,8 @@ interface SelectInputProps {
   placeholder?: string;
   options: Item[];
   name?: string;
+  /** Id of the field itself, for its <label htmlFor>. */
+  inputId?: string;
   value: any;
   setValue: any;
   setError: any;
@@ -26,6 +28,7 @@ export default function SelectInput({
   placeholder,
   options,
   name,
+  inputId,
   setValue,
   value,
   setError,
@@ -36,6 +39,7 @@ export default function SelectInput({
   return (
     <Dropdown
       name={name}
+      inputId={inputId}
       loading={loading}
       value={value.value}
       onChange={(e: any) => {

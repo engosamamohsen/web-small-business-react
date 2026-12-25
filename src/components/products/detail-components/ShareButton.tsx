@@ -42,8 +42,9 @@ export const ShareButton: React.FC<ShareButtonProps> = ({ productName, className
     return (
         <button
             onClick={handleShare}
-            className={`flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-200 transition-all hover:bg-slate-50 active:scale-95 ${className}`}
+            className={`ct-pd__share flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-200 transition-all hover:bg-slate-50 active:scale-95 ${className}`}
             title="مشاركة المنتج"
+            aria-label="مشاركة المنتج"
         >
             {isCopied ? (
                 <>
@@ -53,7 +54,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({ productName, className
             ) : (
                 <>
                     <Share2 className="h-4 w-4 text-[var(--main-color)]" />
-                    <span>مشاركة</span>
+                    <span className="ct-pd__share-word">مشاركة</span>
                 </>
             )}
         </button>

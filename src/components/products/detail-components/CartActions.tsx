@@ -180,9 +180,9 @@ export const CartActions = memo(({
 
     return (
         <>
-            <div className="mt-4 flex flex-col gap-4">
+            <div className="ct-pd__buy mt-4 flex flex-col gap-4">
                 {/* Product Note */}
-                <div className="mt-4 w-full">
+                <div className="ct-pd__note mt-4 w-full">
                     <label
                         htmlFor="product-note"
                         className="mb-2 block text-sm font-medium text-gray-700"
@@ -194,27 +194,27 @@ export const CartActions = memo(({
                         value={productNote}
                         onChange={(e) => setProductNote(e.target.value)}
                         rows={3}
-                        className="w-full rounded-xl border border-gray-200 p-3 text-sm focus:border-[var(--main-color)] focus:outline-none focus:ring-2 focus:ring-[var(--main-color)]/20"
+                        className="ct-in-field w-full rounded-xl border border-gray-200 p-3 text-sm focus:border-[var(--main-color)] focus:outline-none focus:ring-2 focus:ring-[var(--main-color)]/20"
                         placeholder="اكتب أي ملاحظات خاصة بالمنتج هنا..."
                     />
                 </div>
 
                 {!inStock && (
-                    <p role="status" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+                    <p role="status" className="ct-in-note ct-in-note--bad rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
                         غير متاح حالياً — نفد أحد مكوناته
                     </p>
                 )}
 
                 {!selectionCheck.ok && (optionsBlocked || showOptionsHint) && (
-                    <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+                    <p role="alert" className="ct-in-note ct-in-note--bad rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
                         {selectionCheck.message}
                     </p>
                 )}
 
                 {/* Quantity Counter */}
-                <div className="flex items-center justify-between">
+                <div className="ct-pd__qty flex items-center justify-between">
                     <span className="text-sm font-medium text-gray-600">الكمية</span>
-                    <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-3 py-2">
+                    <div className="ct-in-qty flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-3 py-2">
                         <button
                             onClick={() => setCount((p) => Math.max(p - 1, 1))}
                             disabled={count <= 1}
@@ -239,7 +239,7 @@ export const CartActions = memo(({
                 {/* Action Buttons — fixed on mobile, inline on desktop */}
                 <div
                     className={cn(
-                        "flex gap-3",
+                        "ct-buybar flex gap-3",
                         "max-md:fixed max-md:bottom-0 max-md:left-0 max-md:right-0 max-md:z-30",
                         "max-md:flex-row max-md:bg-white max-md:px-4 max-md:py-4 max-md:pb-6",
                         "max-md:shadow-[0_-4px_24px_rgba(0,0,0,0.10)] max-md:border-t max-md:border-gray-100",
@@ -261,7 +261,7 @@ export const CartActions = memo(({
                         disabled={loading || optionsBlocked || !inStock}
                         onClick={handleAddToCart}
                         className={cn(
-                            "flex flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-[var(--main-color)] px-5 py-3.5 text-sm font-bold text-[var(--main-color)] transition-all duration-200",
+                            "ct-in-btn ct-in-btn--line flex flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-[var(--main-color)] px-5 py-3.5 text-sm font-bold text-[var(--main-color)] transition-all duration-200",
                             "hover:bg-[var(--main-color)]/8 active:scale-[0.98]",
                             (loading || optionsBlocked || !inStock) && "cursor-not-allowed border-gray-300 text-gray-400"
                         )}
@@ -272,7 +272,7 @@ export const CartActions = memo(({
                             <ShoppingCart size={16} />
                         )}
                         <span>أضف للسلة</span>
-                        {!isPriceOnRequest(finalPrice) && <span className="text-xs opacity-70">{finalPrice} ج.م</span>}
+                        {!isPriceOnRequest(finalPrice) && <span className="ct-buybar__price text-xs opacity-70">{finalPrice} ج.م</span>}
                     </button>
 
                     {/* Buy Now — filled → goes to /shop/cart */}
@@ -280,7 +280,7 @@ export const CartActions = memo(({
                         disabled={loading || optionsBlocked || !inStock}
                         onClick={handleBuyNow}
                         className={cn(
-                            "flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--main-color)] px-5 py-3.5 text-sm font-bold text-white shadow-md transition-all duration-200",
+                            "ct-in-btn flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--main-color)] px-5 py-3.5 text-sm font-bold text-white shadow-md transition-all duration-200",
                             "hover:opacity-90 active:scale-[0.98]",
                             (loading || optionsBlocked || !inStock) && "cursor-not-allowed bg-gray-300"
                         )}
@@ -293,7 +293,7 @@ export const CartActions = memo(({
                 </div>
 
                 {/* Spacer so fixed bar doesn't overlap content on mobile */}
-                <div className="h-20 md:hidden" />
+                <div className="ct-buybar__spacer h-20 md:hidden" />
             </div>
 
             {/* Auth Dialog — shown when user is not logged in (premium only). Mounted on demand:

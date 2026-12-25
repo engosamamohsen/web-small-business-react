@@ -83,6 +83,7 @@ export default function MenuDrawer({
       setOpened(true);
     };
     window.addEventListener(MENU_OPEN_EVENT, onOpen);
+    if (window.location.hash === "#categories") onOpen(); // the phone tab bar's link from another page
     return () => window.removeEventListener(MENU_OPEN_EVENT, onOpen);
   }, []);
   useEffect(() => {

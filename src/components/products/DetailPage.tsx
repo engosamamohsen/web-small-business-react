@@ -87,16 +87,16 @@ export default function DetailPage({
 
     return (
         <>
-            <div className="container flex min-h-screen flex-col items-center justify-center py-10">
+            <div className="ct-in ct-pd container flex min-h-screen flex-col items-center justify-center py-10">
                 {/* ── Main product card ── */}
-                <div className="grid w-full grid-cols-1 gap-8 rounded-2xl bg-gray-50 p-6 shadow-sm lg:grid-cols-2 lg:p-10">
+                <div className="ct-pd__card grid w-full grid-cols-1 gap-8 rounded-2xl bg-gray-50 p-6 shadow-sm lg:grid-cols-2 lg:p-10">
                     {/* Gallery */}
-                    <div>
+                    <div className="ct-pd__photo">
                         <ProductGallery product={product} />
                     </div>
 
                     {/* Info */}
-                    <div className="flex flex-col gap-2">
+                    <div className="ct-pd__info flex flex-col gap-2">
                         <div className="flex items-start justify-between gap-4">
                             <h1 className="text-2xl font-bold text-slate-900">{product.name}</h1>
                             <ShareButton productName={product.name} />
@@ -105,12 +105,12 @@ export default function DetailPage({
                         {/* Category / Sub-category badges */}
                         <div className="flex flex-wrap gap-2">
                             {product?.category?.name && (
-                                <span className="rounded-lg bg-white px-4 py-1.5 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-200">
+                                <span className="ct-pd__cat rounded-lg bg-white px-4 py-1.5 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-200">
                                     {product.category.name}
                                 </span>
                             )}
                             {product?.sub_category?.name && (
-                                <span className="rounded-lg bg-white px-4 py-1.5 text-sm font-medium text-slate-500 shadow-sm ring-1 ring-slate-200">
+                                <span className="ct-pd__cat rounded-lg bg-white px-4 py-1.5 text-sm font-medium text-slate-500 shadow-sm ring-1 ring-slate-200">
                                     {product.sub_category.name}
                                 </span>
                             )}
@@ -135,7 +135,7 @@ export default function DetailPage({
 
                         {/* Description */}
                         {product?.description && (
-                            <div className="mt-2 text-sm leading-relaxed text-slate-600">
+                            <div className="ct-pd__desc mt-2 text-sm leading-relaxed text-slate-600">
                                 {parsedDescription}
                             </div>
                         )}
@@ -206,6 +206,7 @@ export default function DetailPage({
                 <ProductReviews productId={product.id} initial={reviews} rating={productRating(product.rating)} />
 
                 {/* ── Policy sections (returns, cash on delivery, shipping): detail-components/StorePolicies.tsx ── */}
+                <div className="ct-pd__policies contents">
                 <StorePolicies
                     returnTexts={returnTexts}
                     codTexts={codTexts}
@@ -217,6 +218,7 @@ export default function DetailPage({
                     whatsappContactLink={whatsappContactLink}
                     fullPolicyLinks
                 />
+                </div>
             </div>
 
             {/* Cart Panel (lazy-loaded) */}

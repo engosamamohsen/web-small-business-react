@@ -61,7 +61,7 @@ export default function MealHelper({ dishes, defaultImage }: Props) {
 
   if (dishes.length === 0) {
     return (
-      <div className="rounded-2xl bg-white p-6 text-center ring-1 ring-black/5">
+      <div className="ct-in-panel rounded-2xl bg-white p-6 text-center ring-1 ring-black/5">
         <p className="text-slate-600">المنيو مش متاح دلوقتي. جرب تاني بعد شوية.</p>
         <a href="/" className="mt-4 inline-block font-semibold text-[var(--main-color)] underline">
           ارجع للرئيسية
@@ -71,9 +71,9 @@ export default function MealHelper({ dishes, defaultImage }: Props) {
   }
 
   return (
-    <div dir="rtl" className="mx-auto w-full max-w-xl">
+    <div dir="rtl" className="ct-help mx-auto w-full max-w-xl">
       {!done ? (
-        <section aria-labelledby="helper-question" className="flex flex-col gap-5 rounded-2xl bg-white p-5 ring-1 ring-black/5 sm:p-7">
+        <section aria-labelledby="helper-question" className="ct-in-panel flex flex-col gap-5 rounded-2xl bg-white p-5 ring-1 ring-black/5 sm:p-7">
           <div className="flex items-center justify-between gap-3 text-sm text-slate-500">
             <span>
               سؤال {step + 1} من {questions.length}
@@ -82,7 +82,7 @@ export default function MealHelper({ dishes, defaultImage }: Props) {
               <button
                 type="button"
                 onClick={() => setStep((s) => s - 1)}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-medium text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--main-color)]"
+                className="ct-in-link inline-flex items-center gap-1 rounded-lg px-2 py-1 font-medium text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--main-color)]"
               >
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 رجوع
@@ -104,7 +104,7 @@ export default function MealHelper({ dishes, defaultImage }: Props) {
                 key={o.label}
                 type="button"
                 onClick={() => answer(questions[step].key, o.value)}
-                className="flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-center transition hover:border-[var(--main-color)] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--main-color)]"
+                className="ct-in-choice ct-help__choice flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-center transition hover:border-[var(--main-color)] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--main-color)]"
               >
                 <span className="text-base font-semibold text-slate-900">{o.label}</span>
                 {o.hint && <span className="text-xs text-slate-500">{o.hint}</span>}
@@ -114,7 +114,7 @@ export default function MealHelper({ dishes, defaultImage }: Props) {
               <button
                 type="button"
                 onClick={() => answer(questions[step].key, null)}
-                className="col-span-2 rounded-xl border border-dashed border-slate-300 px-3 py-3 text-sm font-medium text-slate-600 transition hover:border-[var(--main-color)] hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--main-color)]"
+                className="ct-in-choice col-span-2 rounded-xl border border-dashed border-slate-300 px-3 py-3 text-sm font-medium text-slate-600 transition hover:border-[var(--main-color)] hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--main-color)]"
               >
                 مش فارقة
               </button>
@@ -136,7 +136,7 @@ export default function MealHelper({ dishes, defaultImage }: Props) {
             <button
               type="button"
               onClick={restart}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--main-color)]"
+              className="ct-in-link inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--main-color)]"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               ابدأ من جديد
@@ -160,7 +160,7 @@ function ResultCard({ pick, rank, defaultImage }: { pick: Recommendation; rank: 
   const image = dish.image || defaultImage;
 
   return (
-    <li className="flex gap-3 rounded-2xl bg-white p-3 ring-1 ring-black/5 sm:gap-4 sm:p-4">
+    <li className="ct-help__dish flex gap-3 rounded-2xl bg-white p-3 ring-1 ring-black/5 sm:gap-4 sm:p-4">
       {image ? (
         <img {...storeImageProps(image, "112px", 112)} alt="" width={112} height={112} loading="lazy" decoding="async" className="h-24 w-24 shrink-0 rounded-xl object-cover sm:h-28 sm:w-28" />
       ) : (
@@ -170,13 +170,13 @@ function ResultCard({ pick, rank, defaultImage }: { pick: Recommendation; rank: 
         <div className="flex items-start justify-between gap-2">
           <h3 className="line-clamp-2 font-semibold leading-snug text-slate-900">{dish.name}</h3>
           {rank === 0 && (
-            <span className="shrink-0 rounded-full bg-[var(--main-color)] px-2 py-0.5 text-[11px] font-semibold text-white">الأنسب</span>
+            <span className="ct-in-tag shrink-0 rounded-full bg-[var(--main-color)] px-2 py-0.5 text-[11px] font-semibold text-white">الأنسب</span>
           )}
         </div>
         {reasons.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {reasons.map((r) => (
-              <span key={r} className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+              <span key={r} className="ct-in-tag rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
                 {r}
               </span>
             ))}
@@ -191,7 +191,7 @@ function ResultCard({ pick, rank, defaultImage }: { pick: Recommendation; rank: 
           <a
             href={href}
             onClick={() => track("helper_click", { product_id: dish.id, rank: rank + 1 })}
-            className="rounded-lg bg-[var(--main-color)] px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--main-color)]"
+            className="ct-in-btn rounded-lg bg-[var(--main-color)] px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--main-color)]"
           >
             شوف الطبق
           </a>

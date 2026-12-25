@@ -44,11 +44,11 @@ export default function SocialLoginCallback() {
   }, []);
 
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center" dir="rtl">
+    <div className="ct-in flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center" dir="rtl">
       {error ? (
         <>
           <p className="text-lg font-semibold text-red-700" role="alert">{error}</p>
-          <a href="/auth/login" className="rounded-lg bg-[var(--main-color)] px-6 py-2 font-semibold text-white">
+          <a href="/auth/login" className="ct-in-btn rounded-lg bg-[var(--main-color)] px-6 py-2 font-semibold text-white">
             العودة لتسجيل الدخول
           </a>
         </>

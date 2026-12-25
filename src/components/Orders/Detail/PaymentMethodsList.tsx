@@ -17,12 +17,20 @@ const PaymentMethodsList = ({
 
   return (
     <div className="mt-6 space-y-4">
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-3">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-3" role="radiogroup" aria-label="طريقة الدفع">
         {paymentMethods?.map((method) => (
           <div
             key={method.paymentId}
+            role="radio"
+            aria-checked={selectedPaymentId === method.paymentId}
+            tabIndex={0}
             onClick={() => onSelectPaymentMethod(method)}
-            className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-4 transition-all ${selectedPaymentId === method.paymentId
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" && e.key !== " ") return;
+              e.preventDefault();
+              onSelectPaymentMethod(method);
+            }}
+            className={`ct-in-choice flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-4 transition-all ${selectedPaymentId === method.paymentId
                 ? "border-orange-500 bg-orange-50"
                 : "border-gray-200 hover:border-orange-300"
               }`}
@@ -47,7 +55,7 @@ const PaymentMethodsList = ({
               </div>
             </div>
             <div
-              className={`h-5 w-5 min-w-5 rounded-full border ${selectedPaymentId === method.paymentId
+              className={`ct-in-choice__dot h-5 w-5 min-w-5 rounded-full border ${selectedPaymentId === method.paymentId
                   ? "border-orange-500 bg-orange-500"
                   : "border-gray-300"
                 } flex items-center justify-center`}

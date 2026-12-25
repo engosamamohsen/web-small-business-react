@@ -1,0 +1,95 @@
+---
+// The shop's bar at the bottom of phones and tablets, every theme but Classic (shell.css). It gives the thumb the few
+// things a shopper needs and takes the place of the floating "ساعدني أختار" and WhatsApp buttons there, which covered
+// the add-to-cart buttons. Plain links that work without JavaScript; the script hands three of them to the island
+// that already does the job (the menu panel, the helper dialog, the header's cart with its sign-in rule and count).
+// Layout.astro leaves it out where the page has its own bottom bar or one thing to finish (product, cart, checkout,
+// booking).
+import { CalendarDays, House, LayoutGrid, MessageCircle, ShoppingCart, Sparkles, UtensilsCrossed } from "lucide-react";
+import { t as booking } from "@/lib/booking/strings";
+import { isFoodStore } from "@/lib/shop-type";
+import { buildWhatsAppLink } from "@/lib/whatsapp-order";
+
+interface Props {
+    /** false on the home page of a salon that sells no products: no categories, no cart. */
+    shop?: boolean;
+    /** Known only on the home page. Elsewhere a store that takes bookings may have none, so the tab is left out there. */
+    categories?: boolean;
+}
+
+const { shop = true, categories = !Astro.locals.booking?.enabled } = Astro.props;
+const path = Astro.url.pathname;
+const food = isFoodStore(Astro.locals.shopType);
+const whatsapp = buildWhatsAppLink(Astro.locals.floatingWhatsapp);
+
+const tabs = [
+    { key: "home", href: "/", label: "الرئيسية", icon: House, current: path === "/" },
+    ...(shop && categories ? [{ key: "categories", href: "/#categories", label: food ? "المنيو" : "الأقسام", icon: food ? UtensilsCrossed : LayoutGrid }] : []),
+    ...(food
+        ? [{ key: "helper", href: "/helper", label: "ساعدني", icon: Sparkles, current: path === "/helper" }]
+        : Astro.locals.booking?.enabled
+          ? [{ key: "book", href: "/book", label: booking.navBookShort, icon: CalendarDays }]
+          : []),
+    ...(shop ? [{ key: "cart", href: "/shop/cart", label: "السلة", icon: ShoppingCart }] : []),
+    ...(whatsapp ? [{ key: "whatsapp", href: whatsapp, label: "واتساب", icon: MessageCircle, external: true }] : []),
+] as { key: string; href: string; label: string; icon: typeof House; current?: boolean; external?: boolean }[];
+---
+
+<nav class="ct-tabbar" aria-label="تنقل سريع">
+    {tabs.map(({ key, href, label, icon: Icon, current, external }) => (
+        <a
+            class="ct-tab"
+            href={href}
+            data-tab={key}
+            aria-current={current ? "page" : undefined}
+            {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        >
+            <span class="ct-tab__icon">
+                <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
+                {key === "cart" && <span class="ct-tab__count" data-tab-count hidden />}
+            </span>
+            <span>{label}</span>
+        </a>
+    ))}
+</nav>
+
+<script>
+    import { MENU_OPEN_EVENT, MENU_PANEL_ID } from "@/lib/category/menu-events";
+
+    const bar = document.querySelector<HTMLElement>(".ct-tabbar");
+    const tab = (key: string) => bar?.querySelector<HTMLAnchorElement>(`[data-tab="${key}"]`);
+    /** Let an element already on the page do the tab's job; without it the tab stays a normal link. */
+    const handOver = (key: string, selector: string, act: (el: HTMLElement) => void) =>
+        tab(key)?.addEventListener("click", (e) => {
+            const el = document.querySelector<HTMLElement>(selector);
+            // An island that isn't running yet would lose the tap
+            if (!el || el.closest("astro-island[ssr]") || e.ctrlKey || e.metaKey || e.shiftKey) return;
+            e.preventDefault();
+            act(el);
+        });
+    handOver("categories", `#${MENU_PANEL_ID}`, () => window.dispatchEvent(new CustomEvent(MENU_OPEN_EVENT)));
+    handOver("helper", "[data-floating-helper]", (el) => el.click());
+    handOver("cart", ".ct-header__cart", (el) => el.click());
+
+    // The count in the header is the one source; the tab repeats it. On some pages the header is drawn after this runs,
+    // so wait for it, then watch only the header.
+    const count = bar?.querySelector<HTMLElement>("[data-tab-count]");
+    if (count) {
+        const repeat = () => {
+            const text = document.querySelector(".ct-header__count")?.textContent?.trim() ?? "";
+            count.textContent = text;
+            count.hidden = !text;
+        };
+        const watch = () => {
+            const header = document.querySelector(".ct-header");
+            if (!header) return false;
+            repeat();
+            new MutationObserver(repeat).observe(header, { childList: true, subtree: true, characterData: true });
+            return true;
+        };
+        if (!watch()) {
+            const waiting = new MutationObserver(() => { if (watch()) waiting.disconnect(); });
+            waiting.observe(document.body, { childList: true, subtree: true });
+        }
+    }
+</script>

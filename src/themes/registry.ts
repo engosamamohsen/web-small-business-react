@@ -20,18 +20,18 @@ export const DEFAULT_THEME: ThemeKey = "classic";
 
 export interface ThemeLayout {
   /**
-   * How banners are drawn: text over the photo, photo beside a text panel, or a loud poster.
+   * How banners are drawn: "overlay" is the original slider (Classic); "themed" is ThemedHero, laid out by each
+   * theme's CSS (themed.css).
    * "salon": the theme draws its whole home page itself (src/components/Themed/Salon/SalonThemeHome.astro):
    * hero, services, gallery, about, branches and contact, then the products if the store sells any.
    * "glow": the same idea, opening with a service picker (src/components/Themed/Glow/GlowThemeHome.astro).
    */
-  hero: "overlay" | "split" | "poster" | "salon" | "glow" | "barber";
-  /** Category navigation: the original swiper, photo tiles, round photos, or a sticky chip bar. */
-  categories: "swiper" | "tiles" | "rounds" | "chips";
+  hero: "overlay" | "themed" | "salon" | "glow" | "barber";
+  /** Category navigation: the original swiper, a rail of photos (each theme frames them its way), or a sticky bar of names. */
+  categories: "swiper" | "rail" | "chips";
   /** Products as a card grid or as menu rows. */
   products: "grid" | "menu";
-  card: "classic" | "studio" | "souq" | "fashion" | "furniture" | "street" | "salon" | "glow" | "barber" | "menu";
-  /** Heading above the categories (null: the chip bar needs none). */
+  /** Heading above the categories (null: the row speaks for itself). */
   categoriesTitle: string | null;
   productsTitle: string;
   /** When the store has no banners, open with the store's name and about text instead. */
@@ -67,7 +67,6 @@ export const THEMES: Record<ThemeKey, ThemeDefinition> = {
       hero: "overlay",
       categories: "swiper",
       products: "grid",
-      card: "classic",
       categoriesTitle: "اكتشف الفئات",
       productsTitle: "أحدث المنتجات",
       intro: false,
@@ -83,7 +82,6 @@ export const THEMES: Record<ThemeKey, ThemeDefinition> = {
       hero: "salon",
       categories: "chips",
       products: "grid",
-      card: "salon",
       categoriesTitle: null,
       productsTitle: "منتجاتنا",
       intro: true,
@@ -99,7 +97,6 @@ export const THEMES: Record<ThemeKey, ThemeDefinition> = {
       hero: "glow",
       categories: "chips",
       products: "grid",
-      card: "glow",
       categoriesTitle: null,
       productsTitle: "منتجاتنا",
       intro: true,
@@ -116,7 +113,6 @@ export const THEMES: Record<ThemeKey, ThemeDefinition> = {
       hero: "barber",
       categories: "chips",
       products: "grid",
-      card: "barber",
       categoriesTitle: null,
       productsTitle: "منتجاتنا",
       intro: true,
@@ -129,11 +125,10 @@ export const THEMES: Record<ThemeKey, ThemeDefinition> = {
     fonts: "family=IBM+Plex+Sans+Arabic:wght@400;500;600;700",
     motion: "lift",
     layout: {
-      hero: "split",
-      categories: "tiles",
+      hero: "themed",
+      categories: "rail",
       products: "grid",
-      card: "studio",
-      categoriesTitle: "تسوّق حسب القسم",
+      categoriesTitle: null,
       productsTitle: "أحدث المنتجات",
       intro: true,
       introCta: "تسوّق الآن",
@@ -142,14 +137,13 @@ export const THEMES: Record<ThemeKey, ThemeDefinition> = {
   souq: {
     key: "souq",
     name: "سوق",
-    fonts: "family=Reem+Kufi:wght@500;600;700&family=Tajawal:wght@400;500;700",
+    fonts: "family=Baloo+Bhaijaan+2:wght@600;700&family=Tajawal:wght@400;500;700",
     motion: "rise",
     layout: {
-      hero: "split",
-      categories: "rounds",
+      hero: "themed",
+      categories: "rail",
       products: "grid",
-      card: "souq",
-      categoriesTitle: "الأقسام",
+      categoriesTitle: null,
       productsTitle: "مختارات المتجر",
       intro: true,
       introCta: "اكتشف التشكيلة",
@@ -158,14 +152,13 @@ export const THEMES: Record<ThemeKey, ThemeDefinition> = {
   fashion: {
     key: "fashion",
     name: "أزياء",
-    fonts: "family=Amiri:wght@400;700&family=Almarai:wght@400;700",
+    fonts: "family=Almarai:wght@400;700;800",
     motion: "fade",
     layout: {
-      hero: "split",
-      categories: "tiles",
+      hero: "themed",
+      categories: "chips",
       products: "grid",
-      card: "fashion",
-      categoriesTitle: "تسوّق حسب القسم",
+      categoriesTitle: null,
       productsTitle: "وصل حديثاً",
       intro: true,
       introCta: "اكتشف المجموعة",
@@ -174,14 +167,13 @@ export const THEMES: Record<ThemeKey, ThemeDefinition> = {
   furniture: {
     key: "furniture",
     name: "أثاث",
-    fonts: "family=Readex+Pro:wght@400;500;600;700",
+    fonts: "family=Readex+Pro:wght@300;400;500;600",
     motion: "rise",
     layout: {
-      hero: "split",
-      categories: "tiles",
+      hero: "themed",
+      categories: "rail",
       products: "grid",
-      card: "furniture",
-      categoriesTitle: "تسوّق حسب الغرفة",
+      categoriesTitle: "حسب الغرفة",
       productsTitle: "قطع مختارة لبيتك",
       intro: true,
       introCta: "تصفح المعرض",
@@ -193,10 +185,9 @@ export const THEMES: Record<ThemeKey, ThemeDefinition> = {
     fonts: "family=El+Messiri:wght@500;600;700&family=Cairo:wght@400;600;700",
     motion: "fade",
     layout: {
-      hero: "overlay",
+      hero: "themed",
       categories: "chips",
       products: "menu",
-      card: "menu",
       categoriesTitle: null,
       productsTitle: "المنيو",
       intro: true,
@@ -209,10 +200,9 @@ export const THEMES: Record<ThemeKey, ThemeDefinition> = {
     fonts: "family=Lalezar&family=Cairo:wght@400;600;700",
     motion: "pop",
     layout: {
-      hero: "poster",
+      hero: "themed",
       categories: "chips",
       products: "grid",
-      card: "street",
       categoriesTitle: null,
       productsTitle: "المنيو",
       intro: true,
@@ -230,14 +220,17 @@ export function resolveTheme(value: unknown): ThemeDefinition {
   return THEMES[isThemeKey(value) ? value : DEFAULT_THEME];
 }
 
-/** Salon's hero photo: index.astro preloads it with the same sizes the page draws it with. */
-export const SALON_HERO_SIZES = "(min-width: 900px) 460px, 78vw";
-export const SALON_HERO_MAX = 520;
 /** Themes that draw their whole home page themselves (Salon, Glow, Barber): services, gallery, branches and contact. */
 export function drawsOwnHome(theme: ThemeDefinition): boolean {
   return ["salon", "glow", "barber"].includes(theme.layout.hero);
 }
 
+/**
+ * Salon's arched hero photo: index.astro preloads it with the same sizes. On a phone the arch is 40% of the screen;
+ * 50vw leaves room for a wide photo that fills the taller arch.
+ */
+export const SALON_HERO_SIZES = "(min-width: 900px) 460px, 50vw";
+export const SALON_HERO_MAX = 520;
 /** Glow's opening photo: index.astro preloads it with the same sizes the page draws it with. */
 export const GLOW_HERO_SIZES = "(min-width: 900px) 520px, 100vw";
 export const GLOW_HERO_MAX = 800;

@@ -63,15 +63,15 @@ function DialogPaymentMethodsForm({
       <Dialog
         visible={showDialog}
         modal
-        className="mx-4 flex w-full items-center justify-center shadow-none"
+        className="ct-in ct-dialog mx-4 flex w-full items-center justify-center shadow-none"
         onHide={() => {
           if (!showDialog) return;
           setShowDialog(false);
         }}
         content={({ hide }) => (
-          <div className="h-full w-fit overflow-y-auto rounded-md max-md:max-h-[700px] max-sm:max-h-[550px]">
-            <div className="relative flex h-fit min-h-fit w-full max-w-[550px] flex-col items-center justify-start gap-2 overflow-y-auto rounded-md bg-[var(--main-background)] p-6 py-10">
-              <div className="absolute top-1 flex w-full items-center justify-between gap-2 px-4 text-[var(--second-font-color)]">
+          <div className="ct-dialog__scroll h-full w-fit overflow-y-auto rounded-md max-md:max-h-[700px] max-sm:max-h-[550px]">
+            <div className="ct-dialog__box relative flex h-fit min-h-fit w-full max-w-[550px] flex-col items-center justify-start gap-2 overflow-y-auto rounded-md bg-[var(--main-background)] p-6 py-10">
+              <div className="ct-dialog__bar absolute top-1 flex w-full items-center justify-between gap-2 px-4 text-[var(--second-font-color)]">
                 <div className="flex w-full items-center gap-1">
                   <h4 className="text-[15px] font-semibold text-[var(--main-color)]">
                     اختر طريقة الدفع
@@ -82,7 +82,8 @@ function DialogPaymentMethodsForm({
                   rounded
                   text
                   onClick={(e) => hide(e)}
-                  className="w-fit text-[var(--second-font-color)] !shadow-none !outline-none"
+                  aria-label="إغلاق"
+                  className="ct-in-icon w-fit text-[var(--second-font-color)] !shadow-none !outline-none"
                 />
               </div>
 
@@ -93,7 +94,7 @@ function DialogPaymentMethodsForm({
                 >
                   <>
                     {paymentLoading ? (
-                      <div className="mt-6 min-w-[500px] animate-pulse space-y-4">
+                      <div className="ct-in-fit mt-6 min-w-[500px] animate-pulse space-y-4">
                         <div className="h-6 w-1/4 rounded bg-gray-200"></div>
                         <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
                           <div className="h-32 rounded bg-gray-200"></div>
@@ -121,7 +122,7 @@ function DialogPaymentMethodsForm({
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full rounded-lg bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600"
+                    className="ct-in-btn w-full rounded-lg bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600"
                   >
                     تأكيد الدفع
                   </button>

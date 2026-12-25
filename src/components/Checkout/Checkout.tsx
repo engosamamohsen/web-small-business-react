@@ -38,6 +38,7 @@ export default function CheckoutPage() {
   const items = cartResponse?.cart_items || [];
 
   const [showDialog, setShowDialog] = useState(false);
+  const [showItems, setShowItems] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
 
   const router = useRouter();
@@ -146,11 +147,11 @@ export default function CheckoutPage() {
 
   return (
     <>
-      <div className="mx-auto min-h-screen max-w-7xl px-4 py-12">
+      <div className="ct-in ct-co mx-auto min-h-screen max-w-7xl px-4 py-12">
         <h1 className="mb-8 text-3xl font-bold">إتمام الشراء</h1>
 
-        <div className="flex w-full flex-col-reverse gap-8 lg:flex-row">
-          <div className="w-full flex-1">
+        <div className="ct-co__grid flex w-full flex-col-reverse gap-8 lg:flex-row">
+          <div className="ct-co__form w-full flex-1">
             {addressLoading ? (
               <AddressSkeleton />
             ) : (
@@ -184,6 +185,8 @@ export default function CheckoutPage() {
             grandTotal={totals.total}
             shippingFees={shippingFees}
             shippingKnown={!!selectedAddress?.id}
+            showItems={showItems}
+            onToggleItems={() => setShowItems((shown) => !shown)}
           />
         </div>
       </div>
@@ -207,11 +210,11 @@ function onlinePaymentEnabled(): boolean {
 // --------------------- Sub Components ---------------------
 
 const EmptyCart = () => (
-  <div className="mx-auto flex min-h-screen max-w-7xl flex-col items-center justify-center px-4 py-12 text-center">
+  <div className="ct-in ct-in-empty mx-auto flex min-h-screen max-w-7xl flex-col items-center justify-center px-4 py-12 text-center">
     <h2 className="mb-4 text-2xl font-bold">عربة التسوق فارغة</h2>
     <Link
       href="/"
-      className="font-semibold text-orange-500 hover:text-orange-600"
+      className="ct-in-btn font-semibold text-orange-500 hover:text-orange-600"
     >
       العودة للتسوق
     </Link>
@@ -219,7 +222,7 @@ const EmptyCart = () => (
 );
 
 const AddressSkeleton = () => (
-  <div className="mb-6 rounded-lg bg-white py-6">
+  <div className="ct-in-panel mb-6 rounded-lg bg-white py-6">
     <div className="animate-pulse space-y-4">
       <div className="h-8 w-1/3 rounded bg-gray-200"></div>
       <div className="flex items-center gap-4">
@@ -275,23 +278,23 @@ const BillingForm = ({
   minimumNow,
   grandTotal,
 }: BillingFormProps) => (
-  <div className="mb-6 rounded-lg bg-white px-4 py-6">
-    <h2 className="mb-4 text-xl font-bold">معلومات الفاتورة</h2>
-    <div className="mb-5 mt-10 flex items-center justify-between">
-      <h3 className="mb-2 font-medium">
+  <div className="ct-in-panel mb-6 rounded-lg bg-white px-4 py-6">
+    <h2 className="ct-co__title mb-4 text-xl font-bold">معلومات الفاتورة</h2>
+    <div className="ct-co__head mb-5 mt-10 flex items-center justify-between">
+      <h3 className="ct-co__step mb-2 font-medium">
         {address?.length ? "العناوين المحفوظة" : "لا يوجد عناوين محفوظة"}
       </h3>
       <button
         type="button"
         onClick={() => setShowDialog(true)}
-        className="text-nowrap rounded-md bg-[var(--second-color)] px-3 py-4 text-[var(--main-background)]"
+        className="ct-in-btn ct-in-btn--line text-nowrap rounded-md bg-[var(--second-color)] px-3 py-4 text-[var(--main-background)]"
       >
         اضافة عنوان جديد
       </button>
     </div>
 
     {!address?.length ? (
-      <h3 className="text-md flex h-[200px] items-center justify-center bg-slate-50 text-center font-bold text-red-600">
+      <h3 className="ct-in-note text-md flex h-[200px] items-center justify-center bg-slate-50 text-center font-bold text-red-600">
         لم يتم إضافة عنوان، من فضلك قم بإضافة عنوان لاستكمال الطلب
       </h3>
     ) : (
@@ -308,8 +311,8 @@ const BillingForm = ({
 
     {/* Branch selection — shown only after an address is selected */}
     {hasAddressSelected && (
-      <div className="mt-6">
-        <label className="mb-2 block text-sm font-medium text-gray-700">
+      <div className="ct-co__part mt-6">
+        <label htmlFor="checkout-branch" className="ct-co__step mb-2 block text-sm font-medium text-gray-700">
           اختر الفرع
         </label>
         {branchesLoading ? (
@@ -317,16 +320,17 @@ const BillingForm = ({
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--main-color)] border-t-transparent" />
           </div>
         ) : branches?.length === 0 ? (
-          <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-700">
+          <p className="ct-in-note rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-700">
             لا توجد فروع متاحة لهذه المنطقة
           </p>
         ) : (
           <SelectInput
             name="branch_id"
+            inputId="checkout-branch"
             optionLabel="name"
             options={branches || []}
             loading={branchesLoading}
-            className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-orange-500"
+            className="ct-in-field w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-orange-500"
             value={watch("branch_id") || ""}
             setValue={setValue}
             placeholder="اختر الفرع"
@@ -334,23 +338,23 @@ const BillingForm = ({
           />
         )}
         {errors.branch_id && (
-          <p className="mt-1 text-sm text-red-600">
+          <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
             {errors.branch_id.message?.toString()}
           </p>
         )}
       </div>
     )}
 
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 pt-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="ct-co__part space-y-4 pt-6">
       <fieldset>
-        <legend className="mb-2 block text-sm font-medium text-gray-700">طريقة الدفع</legend>
+        <legend className="ct-co__step mb-2 block text-sm font-medium text-gray-700">طريقة الدفع</legend>
         <div className="grid gap-2 sm:grid-cols-2">
-          <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-300 px-4 py-3 has-[:checked]:border-[var(--main-color)] has-[:checked]:bg-[var(--main-color)]/5">
+          <label className="ct-in-choice flex cursor-pointer items-center gap-3 rounded-lg border border-gray-300 px-4 py-3 has-[:checked]:border-[var(--main-color)] has-[:checked]:bg-[var(--main-color)]/5">
             <input type="radio" value="1" {...register("paymentMethod")} className="accent-[var(--main-color)]" />
             <span>{minimum ? "جزء أونلاين الآن والباقي عند الاستلام" : "الدفع عند الاستلام"}</span>
           </label>
           {onlinePaymentEnabled() && (
-            <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-300 px-4 py-3 has-[:checked]:border-[var(--main-color)] has-[:checked]:bg-[var(--main-color)]/5">
+            <label className="ct-in-choice flex cursor-pointer items-center gap-3 rounded-lg border border-gray-300 px-4 py-3 has-[:checked]:border-[var(--main-color)] has-[:checked]:bg-[var(--main-color)]/5">
               <input type="radio" value="2" {...register("paymentMethod")} className="accent-[var(--main-color)]" />
               <span>الدفع أونلاين (بطاقة، محفظة، فوري)</span>
             </label>
@@ -358,31 +362,32 @@ const BillingForm = ({
         </div>
       </fieldset>
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="checkout-notes" className="ct-co__step mb-1 block text-sm font-medium text-gray-700">
           ملاحظات إضافية
         </label>
         <InputTextarea
+          id="checkout-notes"
           rows={4}
-          className="w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
+          className="ct-in-field w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
           {...register("desc")}
         />
         {errors.desc && (
-          <p className="mt-1 text-sm text-red-600">{errors.desc.message}</p>
+          <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">{errors.desc.message}</p>
         )}
         {errors.address && (
-          <p className="mt-1 text-sm text-red-600">
+          <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
             {errors.address.message?.toString()}
           </p>
         )}
         {errors.paymentMethod && (
-          <p className="mt-1 text-sm text-red-600">
+          <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
             {errors.paymentMethod.message?.toString()}
           </p>
         )}
       </div>
 
       {closedMessage && (
-        <p role="status" className="rounded-lg bg-amber-50 px-3 py-3 text-center text-sm font-medium text-amber-800">
+        <p role="status" className="ct-in-note rounded-lg bg-amber-50 px-3 py-3 text-center text-sm font-medium text-amber-800">
           {closedMessage}
         </p>
       )}
@@ -391,7 +396,7 @@ const BillingForm = ({
         type="submit"
         loading={loading}
         disabled={Boolean(closedMessage)}
-        className="flex w-full items-center justify-center gap-4 rounded-lg bg-orange-500 py-3 text-center font-semibold text-white transition-colors hover:bg-orange-600"
+        className="ct-in-btn flex w-full items-center justify-center gap-4 rounded-lg bg-orange-500 py-3 text-center font-semibold text-white transition-colors hover:bg-orange-600"
       >
         {minimumNow > 0 ? `ادفع ${money(minimumNow)} ج.م وأكّد الطلب` : "تأكيد الطلب"}
       </Button>
@@ -412,19 +417,25 @@ type OrderSummaryProps = {
   shippingFees: number;
   /** An address is chosen, so its shipping fee is known. */
   shippingKnown: boolean;
+  /** Phones, every theme but Classic: the products are folded under the total until asked for (pages.css). */
+  showItems: boolean;
+  onToggleItems: () => void;
 };
 
-const OrderSummary = ({ items, total, vat, vatRate, grandTotal, shippingFees, shippingKnown }: OrderSummaryProps) => (
-  <div className="h-fit w-full flex-1 rounded-lg bg-gray-100 p-6">
+const OrderSummary = ({ items, total, vat, vatRate, grandTotal, shippingFees, shippingKnown, showItems, onToggleItems }: OrderSummaryProps) => (
+  <div className="ct-in-panel ct-sum ct-co__sum h-fit w-full flex-1 rounded-lg bg-gray-100 p-6" data-open={showItems || undefined}>
     <h2 className="mb-4 text-xl font-bold">ملخص الطلب</h2>
-    <div className="max-h-[500px] space-y-4 overflow-y-auto bg-gray-50 px-10 pb-10">
+    <button type="button" className="ct-co__toggle" aria-expanded={showItems} aria-controls="checkout-items" onClick={onToggleItems}>
+      {showItems ? "إخفاء المنتجات" : `عرض المنتجات (${items.length})`}
+    </button>
+    <div id="checkout-items" className="ct-co__items max-h-[500px] space-y-4 overflow-y-auto bg-gray-50 px-10 pb-10">
       {items.map((item) => (
         <div
           key={item.cart_item_id}
-          className="flex items-center gap-4 border-t border-gray-200 py-4 max-sm:items-start"
+          className="ct-co-line flex items-center gap-4 border-t border-gray-200 py-4 max-sm:items-start"
         >
-          <div className="flex flex-1 items-start justify-start gap-4 max-sm:flex-col">
-            <div className="relative h-20 w-20">
+          <div className="ct-co-line__body flex flex-1 items-start justify-start gap-4 max-sm:flex-col">
+            <div className="ct-co-line__photo relative h-20 w-20">
               <Image
                 src={item.product_image}
                 alt={item.product_name ? `صورة المنتج ${item.product_name}` : "صورة منتج"}
@@ -435,7 +446,8 @@ const OrderSummary = ({ items, total, vat, vatRate, grandTotal, shippingFees, sh
             </div>
             <div className="flex-1">
               <h3 className="font-semibold">{item.product_name}</h3>
-              <p className="mt-2 text-end text-sm text-gray-800">
+              <p className="ct-co-line__unit">{item.qty} × {Number(item.unit_price).toFixed(2)} ج.م</p>
+              <p className="ct-co-line__old mt-2 text-end text-sm text-gray-800">
                 {item.qty} ×
                 {(
                   item.item_total -
@@ -488,7 +500,7 @@ const OrderSummary = ({ items, total, vat, vatRate, grandTotal, shippingFees, sh
         </div>
       ))}
     </div>
-    <div className="text-md space-y-2 border-t pt-4 font-bold">
+    <div className="ct-sum__rows text-md space-y-2 border-t pt-4 font-bold">
       <div className="flex justify-between text-sm">
         <span>إجمالي المنتجات</span>
         <span>{total.toFixed(2)} ج.م</span>
@@ -509,7 +521,7 @@ const OrderSummary = ({ items, total, vat, vatRate, grandTotal, shippingFees, sh
           <span>{vat.toFixed(2)} ج.م</span>
         </div>
       )}
-      <div className="text-md flex justify-between border-t pt-2">
+      <div className="ct-sum__total text-md flex justify-between border-t pt-2">
         <span>{shippingKnown ? "الإجمالي النهائي" : "الإجمالي بدون الشحن"}</span>
         <span>{grandTotal.toFixed(2)} ج.م</span>
       </div>

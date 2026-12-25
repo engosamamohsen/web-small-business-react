@@ -21,6 +21,12 @@ describe("room for the floating buttons at the end of every page", () => {
         expect(renderToStaticMarkup(<MealHelperFab />)).toContain('data-floating-helper=""');
     });
 
+    it("both stay under the dark layer of the added-to-cart sheet (z-40), so they never cover its buttons", () => {
+        expect(read("src/components/Cart/CartPanel.tsx")).toContain("fixed inset-0 z-40 bg-black/40");
+        expect(renderToStaticMarkup(<WhatsAppButton phone="01012345678" />)).toContain("z-[35]");
+        expect(renderToStaticMarkup(<MealHelperFab />)).toContain("z-[35]");
+    });
+
     it("every width: the footer leaves 104px (56px button + 32px offset + 16px gap) when a button is there", () => {
         // not inside a media query: on wide screens the buttons sat on the copyright and version at the corners
         expect(css).toMatch(/^body:has\(\[data-floating-helper\], \[data-floating-whatsapp\]\) footer\.ct-footer \{ padding-bottom: 104px; \}/m);

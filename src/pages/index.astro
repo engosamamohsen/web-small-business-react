@@ -7,6 +7,7 @@ import MealHelperPrompt from "@/components/MealHelper/MealHelperPrompt";
 import ThemedHero from "@/components/Themed/ThemedHero";
 import CategoryNav from "@/components/Themed/CategoryNav";
 import ThemedProducts from "@/components/Themed/ThemedProducts";
+import ListFilters from "@/components/Themed/ListFilters";
 import { BARBER_HERO_MAX, BARBER_HERO_SIZES, GLOW_HERO_MAX, GLOW_HERO_SIZES, SALON_HERO_MAX, SALON_HERO_SIZES, drawsOwnHome, resolveTheme } from "@/themes/registry";
 
 export const prerender = false;
@@ -296,7 +297,7 @@ const wording = productsWording(settingsData?.shop_type, layout.productsTitle, l
 // The sections layout's listing page ("المزيد", the dropdown, the offers) opens straight on its products: no banner
 // or themed hero there (owner 2026-11-29). The bare home page and the catalog layout keep them as before.
 const showHero = !listingView;
-const showThemedHero = showHero && !isClassic && !salonTheme && (showBanner ? layout.hero !== "overlay" : layout.intro && !salonHome);
+const showThemedHero = showHero && !isClassic && !salonTheme && (showBanner || (layout.intro && !salonHome));
 
 // The first banner is the page's largest image: let the browser start it with the HTML.
 // Same srcset/sizes as the hero <img> (100vw, up to 1600 px), so it is fetched once.
@@ -442,6 +443,8 @@ const homeJsonLd = [
     favicon={settingsData?.logo}
     jsonLd={homeJsonLd}
     preloadImage={preloadImage}
+    shop={showShop}
+    categories={showCategories && (showCategoryRow || verticalMenu || showHomeSections)}
 >
     <ColorHandler client:only="react" />
     <LoginHandler client:only="react" />
@@ -493,7 +496,7 @@ const homeJsonLd = [
                         />
                     )}
                     {showShop && (
-                        <ProductFilters
+                        <ListFilters
                             filters={filtersFromParams(searchParams)}
                             priceRange={productsPriceRange}
                             total={productsPagination?.total ?? null}
@@ -609,8 +612,16 @@ const homeJsonLd = [
 
         {/* Search, price and sort: every store (owner 2026-11-29, before: full e-commerce stores only). On the
             sections home they sit above the rows, and searching or filtering there opens the listing page. */}
-        {showShop && (
+        {showShop && isClassic && (
             <ProductFilters
+                filters={filtersFromParams(searchParams)}
+                priceRange={productsPriceRange}
+                total={productsPagination?.total ?? null}
+                client:load
+            />
+        )}
+        {showShop && !isClassic && (
+            <ListFilters
                 filters={filtersFromParams(searchParams)}
                 priceRange={productsPriceRange}
                 total={productsPagination?.total ?? null}
@@ -625,12 +636,12 @@ const homeJsonLd = [
                     classic={isClassic}
                     defaultImage={settingsData?.product_default_image}
                     animate={!isClassic && theme.motion !== "none"}
+                    layout={layout.products}
                 />
             </section>
         )}
 
-        {showProducts && foodStore && <MealHelperPrompt />}
-
+        {isClassic && showProducts && foodStore && <MealHelperPrompt />}
 
         {
             showShop && !showHomeSections && !isClassic && (
@@ -642,7 +653,7 @@ const homeJsonLd = [
                         defaultImage={settingsData?.product_default_image}
                         query={Astro.url.search}
                         layout={layout.products}
-                        title={listingView ? listingTitle(searchParams, categoriesData, wording.title) : wording.title}
+                        title={listingView ? null : wording.title}
                         categoryHeading={categoryHeading}
                         eagerCards={listingView ? 2 : 0}
                         client:visible
@@ -650,6 +661,9 @@ const homeJsonLd = [
                 </section>
             )
         }
+
+        {/* The themes offer the helper after the products, not above them: on a phone it pushed them down */}
+        {!isClassic && showProducts && foodStore && <MealHelperPrompt />}
 
         {showShop && !showHomeSections && isClassic && <section class="py-10" id="products">
             <ProductsSection

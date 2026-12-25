@@ -21,7 +21,7 @@ interface VariationsSelectorProps {
 }
 
 const optionClass = (available: boolean, selected: boolean) =>
-    `flex w-full items-center gap-2 rounded-md border p-3 ${
+    `ct-in-choice flex w-full items-center gap-2 rounded-md border p-3 ${
         !available
             ? "cursor-not-allowed border-gray-200 bg-gray-50 text-gray-400"
             : selected
@@ -66,7 +66,7 @@ export const VariationsSelector = memo(({
                     <div className="flex items-start justify-between gap-2">
                         <h3 id={headingId} className="mb-3 text-lg font-semibold">{variation.name}</h3>
                         <span
-                            className={`rounded px-2 py-1 text-xs ${
+                            className={`ct-in-tag rounded px-2 py-1 text-xs ${
                                 required
                                     ? "bg-red-100 text-red-600"
                                     : "bg-gray-100 text-gray-600"
@@ -75,11 +75,11 @@ export const VariationsSelector = memo(({
                         </span>
                     </div>
                     {noneAvailable && (
-                        <p role="status" className="mb-3 rounded-md bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
+                        <p role="status" className="ct-in-note ct-in-note--bad mb-3 rounded-md bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
                             {NO_CHOICE_AVAILABLE_MESSAGE}
                         </p>
                     )}
-                    <div className="flex flex-col gap-3">
+                    <div className="ct-in-choices flex flex-col gap-3">
                         {!required && (
                             <div className="flex items-center">
                                 <label className={optionClass(true, !hasPick)}>
@@ -125,7 +125,7 @@ export const VariationsSelector = memo(({
                                         </span>
                                     ) : (
                                         price > 0 && (
-                                            <span className="text-sm font-medium text-gray-600">
+                                            <span className="ct-in-choice__price text-sm font-medium text-gray-600">
                                                 +{price} {currency}
                                             </span>
                                         )

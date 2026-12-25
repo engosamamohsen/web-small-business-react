@@ -3,6 +3,7 @@ import SEO from "../components/SEO.astro";
 import Tracking from "../components/Tracking/Tracking.astro";
 import MealHelperFab from "../components/MealHelper/MealHelperFab";
 import StoreHoursBanner from "../components/common/StoreHoursBanner";
+import ShopTabBar from "./ShopTabBar.astro";
 import { getSiteOrigin } from "@/lib/site-origin";
 import ThemeFonts from "@/themes/ThemeFonts.astro";
 import { storeIconUrl } from "@/lib/responsive-image";
@@ -15,7 +16,9 @@ import { MODE_BOOT_SCRIPT } from "@/lib/color-mode/color-mode";
 import "../styles/fonts.css";
 import "../styles/globals.css";
 import "../styles/themes.css";
+import "../styles/shell.css";
 import "../styles/dark-mode.css";
+import "../styles/pages.css";
 import "../styles/floating-room.css";
 // Product rating stars on cards in every theme + the product page ratings section (docs/product-reviews.md)
 import "../styles/product-rating.css";
@@ -37,6 +40,10 @@ interface Props {
     jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
     /** The page's main image (e.g. the first banner): fetched early, before the page's scripts run. */
     preloadImage?: { href: string; srcset?: string; sizes?: string };
+    /** false: this page has nothing to buy (a salon's home without products), so the phone tab bar shows no cart. */
+    shop?: boolean;
+    /** Whether the home page shows categories (its phone tab); other pages leave it out. */
+    categories?: boolean;
 }
 
 const {
@@ -51,6 +58,8 @@ const {
     noindex = false,
     jsonLd,
     preloadImage,
+    shop = true,
+    categories,
 } = Astro.props;
 
 // The store's API and images live on admin-<store>: open that connection while the HTML downloads.
@@ -122,6 +131,11 @@ const colorVars =
 const showMealHelper =
     !Astro.isPrerendered && path !== "/helper" && path !== "/store-unavailable" &&
     isFoodStore(Astro.locals.shopType);
+
+// Phone tab bar (ShopTabBar.astro): the browsing pages of every theme but Classic. Product, cart, checkout and booking pages have their own bottom bar.
+const showTabBar =
+    !Astro.isPrerendered && theme.key !== "classic" &&
+    /^\/(helper|reviews|return-policy|terms|privacy|services|user\/[^/]+|order\/[^/]+)?\/?$/.test(path);
 ---
 
 <!doctype html>
@@ -213,6 +227,7 @@ const showMealHelper =
         }
         {showHoursBanner && <StoreHoursBanner hours={storeHours} now={new Date().toISOString()} client:load />}
         <slot />
+        {showTabBar && <ShopTabBar shop={shop} categories={categories} />}
         {showMealHelper && <MealHelperFab lifted={path.startsWith("/product/")} client:idle />}
         <Tracking part="bodyEnd" />
         <script>

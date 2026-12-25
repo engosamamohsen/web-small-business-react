@@ -50,6 +50,19 @@ export function hasActiveFilters(f: ProductFilters): boolean {
     return Boolean(f.q || f.minPrice || f.maxPrice || f.sort);
 }
 
+/** The page's address with these filters, back on page 1; its other parameters (category, offer, view) are kept. */
+export function filteredPageUrl(page: { pathname: string; search: string }, f: ProductFilters): string {
+    const params = new URLSearchParams(page.search);
+    const set = (key: string, value = "") => (value.trim() ? params.set(key, value.trim()) : params.delete(key));
+    set("q", f.q);
+    set("min_price", f.minPrice);
+    set("max_price", f.maxPrice);
+    set("sort", f.sort);
+    params.delete("page");
+    const qs = params.toString();
+    return `${page.pathname}${qs ? `?${qs}` : ""}#products`;
+}
+
 export function productsUrl(params: URLSearchParams, overrides: { category?: string; subCategory?: string } = {}): string {
     const query = new URLSearchParams();
     const category = overrides.category ?? idFromParam(params.get("category"));

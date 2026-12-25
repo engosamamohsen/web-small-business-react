@@ -8,7 +8,7 @@ import { motionPreset } from "@/components/motion/presets";
 import type { ThemeMotion } from "@/themes/registry";
 import { m } from "motion/react";
 import "./themed.css";
-import { storeImageProps } from "@/lib/responsive-image";
+import { isBrokenImage, storeImageProps } from "@/lib/responsive-image";
 
 export interface HeroSlide {
   id?: number | string;
@@ -37,9 +37,10 @@ export function bannerHref(slide: HeroSlide): string {
 }
 
 /**
- * Banners for the Studio, Souq and Street themes: photo beside a text panel
- * (Street draws it as a poster). With no banners it becomes the store intro:
- * the store's name and about text with a button to the products.
+ * Banners for every theme but Classic and the ones that draw their own home page. The HTML is the same for all;
+ * each theme lays the words and the photo out its own way (themed.css → Hero). With no banners it becomes the store
+ * intro: the store's name and about text with a button to the products. A banner whose photo fails to load is drawn
+ * as words only.
  */
 export default function ThemedHero({
   slides,
@@ -65,20 +66,24 @@ export default function ThemedHero({
   const switched = !useFirstRender();
   const enter = preset && switched ? preset.from : false;
 
+  const [failed, setFailed] = useState<string[]>([]);
+  // A photo-only banner whose photo is gone has nothing left to show
+  const shown = slides.filter((s) => s.title || s.desc || (s.image && !failed.includes(s.image)));
   const items: HeroSlide[] = slides.length
-    ? slides
+    ? shown
     : [{ title: storeName, desc: about?.replace(/\s+/g, " ").trim() }];
-  const slide = items[Math.min(index, items.length - 1)];
+  const current = Math.min(index, items.length - 1);
+  const slide: HeroSlide = items[current] ?? {};
   const isIntro = slides.length === 0;
   const href = isIntro ? "#products" : bannerHref(slide);
-  const hasMedia = Boolean(slide.image);
+  const hasMedia = Boolean(slide.image) && !failed.includes(slide.image!);
 
   if (!slide.title && !slide.desc && !hasMedia) return null;
 
   return (
     <MotionProvider>
       <section
-        className="ct-hero ct-wrap"
+        className="ct-hero"
         aria-label={isIntro ? storeName : "العروض"}
       >
         <div
@@ -113,6 +118,8 @@ export default function ThemedHero({
                 loading={index === 0 ? "eager" : "lazy"}
                 fetchPriority={index === 0 ? "high" : undefined}
                 decoding="async"
+                ref={(node) => { if (node && slide.image && isBrokenImage(node)) setFailed((list) => [...list, slide.image!]); }}
+                onError={(e) => { if (slide.image && isBrokenImage(e.currentTarget)) setFailed((list) => [...list, slide.image!]); }}
               />
             </m.div>
           )}
@@ -126,7 +133,7 @@ export default function ThemedHero({
                 type="button"
                 className="ct-hero__dot"
                 aria-label={`الإعلان ${i + 1}${item.title ? `: ${item.title}` : ""}`}
-                aria-current={i === index}
+                aria-current={i === current}
                 onClick={() => setIndex(i)}
               />
             ))}

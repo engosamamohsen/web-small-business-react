@@ -32,30 +32,30 @@ export const PriceDisplay = memo(({ product, currentPrice, extras = 0 }: PriceDi
     // Price 0 (and no paid option picked) = "price on request" (src/lib/price-display.ts)
     if (isPriceOnRequest(currentPrice)) {
         return (
-            <div className="flex flex-col items-start justify-start gap-1">
-                <bdi className="mb-2 text-lg font-semibold text-[var(--second-color)]">{PRICE_ON_REQUEST}</bdi>
+            <div className="ct-pd-price flex flex-col items-start justify-start gap-1">
+                <bdi className="ct-pd-price__now mb-2 text-lg font-semibold text-[var(--second-color)]">{PRICE_ON_REQUEST}</bdi>
             </div>
         );
     }
 
     if (discount > 0) {
         return (
-            <div className="flex flex-col items-start justify-start gap-1">
-                <div className="mb-2 text-lg text-gray-500">
+            <div className="ct-pd-price flex flex-col items-start justify-start gap-1">
+                <div className="ct-pd-price__old mb-2 text-lg text-gray-500">
                     <bdi>
-                        <span>السعر قبل الخصم</span> <span> : </span>
+                        <span className="ct-pd-price__word">السعر قبل الخصم</span> <span className="ct-pd-price__word"> : </span>
                         <span className="line-through">
                             {currentPrice} {currency}
                         </span>
                     </bdi>
                 </div>
-                <bdi className="mb-2 text-xl font-bold text-gray-900">
-                    <bdi>السعر بعد الخصم</bdi> <span> : </span>
+                <bdi className="ct-pd-price__now mb-2 text-xl font-bold text-gray-900">
+                    <bdi className="ct-pd-price__word">السعر بعد الخصم</bdi> <span className="ct-pd-price__word"> : </span>
                     <span>
                         {priceDiscount} {currency}
                     </span>
                 </bdi>
-                <bdi className="flex items-center text-lg font-semibold text-green-600">
+                <bdi className="ct-pd-price__save flex items-center text-lg font-semibold text-green-600">
                     <div className="ml-1">
                         <span>وفرْت </span>
                         <span> : </span>
@@ -72,9 +72,9 @@ export const PriceDisplay = memo(({ product, currentPrice, extras = 0 }: PriceDi
     }
 
     return (
-        <div className="flex flex-col items-start justify-start gap-1">
-            <bdi className="mb-2 text-lg font-normal text-[var(--second-color)]">
-                <bdi>السعر</bdi> <span> : </span>
+        <div className="ct-pd-price flex flex-col items-start justify-start gap-1">
+            <bdi className="ct-pd-price__now mb-2 text-lg font-normal text-[var(--second-color)]">
+                <bdi className="ct-pd-price__word">السعر</bdi> <span className="ct-pd-price__word"> : </span>
                 <span>
                     {currentPrice} {currency}
                 </span>

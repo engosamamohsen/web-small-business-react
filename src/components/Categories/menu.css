@@ -113,21 +113,18 @@
 /* ── Horizontal show-all: sub-categories listed after their parent, smaller ── */
 .ct-subitem { opacity: 0.95; }
 .ct-chip.ct-subitem { font-size: 0.85em; padding-block: 0.3em; background: color-mix(in srgb, var(--main-color, #16a39b) 8%, #fff); }
-.ct-round.ct-subitem .ct-round__img, .ct-tile.ct-subitem .ct-tile__img { transform: scale(0.82); }
-.ct-round.ct-subitem .ct-round__name, .ct-tile.ct-subitem .ct-tile__name { font-size: 0.85em; font-weight: 500; }
+.ct-cat.ct-subitem .ct-cat__img { transform: scale(0.88); }
+.ct-cat.ct-subitem .ct-cat__name { font-weight: 500; }
 
 @media (prefers-reduced-motion: reduce) {
   .ct-menupanel, .ct-menupanel__backdrop, .ct-collapse, .ct-menupanel__toggle svg, .ct-subtoggle svg { transition: none; }
   .ct-submenu { animation: none; }
 }
 
-/* Where the chevron sits: next to a chip; on the corner of a photo (tiles, rounds, Classic circles) */
+/* Where the chevron sits: next to a chip; on the corner of a photo (the category rail, Classic circles) */
 .ct-menuitem { position: relative; }
 .ct-chips .ct-menuitem { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 0.35rem; }
-.ct-tiles .ct-menuitem { display: flex; flex-direction: column; min-width: 0; }
-.ct-tiles .ct-menuitem > .ct-tile { flex: 1; }
-.ct-rounds .ct-menuitem { flex: 0 0 auto; }
-.ct-tiles .ct-subtoggle--nav { position: absolute; top: 0.4rem; inset-inline-end: 0.4rem; }
-.ct-rounds .ct-subtoggle--nav { position: absolute; top: 0; inset-inline-end: 0; }
+.ct-rail .ct-menuitem { display: flex; flex: 0 0 auto; }
+.ct-rail .ct-subtoggle--nav { position: absolute; top: 0; inset-inline-end: 0; }
 .ct-subtoggle--swiper { position: absolute; top: 46px; inset-inline-start: calc(50% + 16px); width: 24px; height: 24px; }
 @media (max-width: 767.98px) { .ct-subtoggle--swiper { top: 36px; inset-inline-start: calc(50% + 12px); } }

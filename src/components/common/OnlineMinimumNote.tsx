@@ -4,7 +4,7 @@ import { money, type OnlineMinimum } from "@/lib/online-minimum";
 export default function OnlineMinimumNote({ minimum, due, total }: { minimum: OnlineMinimum; due: number; total: number }) {
   const left = Math.max(0, Math.round((total - due) * 100) / 100);
   return (
-    <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800" data-testid="online-minimum">
+    <div className="ct-in-note ct-in-minimum mb-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800" data-testid="online-minimum">
       <div className="flex justify-between gap-3 font-bold">
         <span>ادفع الآن أونلاين</span>
         <span>{money(due)} ج.م</span>

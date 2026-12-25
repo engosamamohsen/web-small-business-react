@@ -72,13 +72,13 @@ const CartItem = ({
   const originalTotal = Math.round(originalUnit * quantity * 100) / 100;
 
   return (
-    <div className="mb-4 flex w-full flex-col gap-4 rounded-xl bg-white p-4 text-start shadow-sm ring-1 ring-slate-100 transition-shadow max-md:flex-col-reverse md:flex-row md:items-center md:justify-between md:gap-6">
+    <div className="ct-line mb-4 flex w-full flex-col gap-4 rounded-xl bg-white p-4 text-start shadow-sm ring-1 ring-slate-100 transition-shadow max-md:flex-col-reverse md:flex-row md:items-center md:justify-between md:gap-6">
       {/* Image + Info */}
       <div
         onClick={() => onProductClick(String(item.product_id), item.product_name)}
-        className="flex w-full cursor-pointer gap-4 max-md:flex-col"
+        className="ct-line__main flex w-full cursor-pointer gap-4 max-md:flex-col"
       >
-        <div className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-lg bg-slate-50">
+        <div className="ct-line__photo relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-lg bg-slate-50">
           <Image
             src={item.product_image || "/placeholder-image.jpg"}
             alt={item.product_name ? `صورة المنتج ${item.product_name}` : "صورة منتج في السلة"}
@@ -90,16 +90,19 @@ const CartItem = ({
 
         <div className="flex flex-1 flex-col gap-2">
           <h3 className="line-clamp-2 text-sm font-semibold text-slate-900 md:text-base">
-            {item.product_name}
+            {/* A real link, so the keyboard reaches the product too */}
+            <a href={buildProductPath({ id: item.product_id, name: item.product_name })} onClick={(e) => e.stopPropagation()}>
+              {item.product_name}
+            </a>
           </h3>
           {unavailable && (
-            <span className="w-fit rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700">
+            <span className="ct-in-note ct-in-note--bad w-fit rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700">
               غير متاح حالياً — احذفه من السلة لإتمام الطلب
             </span>
           )}
 
-          <div className="flex flex-wrap items-baseline gap-3 text-sm">
-            <span className="font-medium text-orange-500">
+          <div className="ct-line__prices flex flex-wrap items-baseline gap-3 text-sm">
+            <span className="ct-line__unit font-medium text-orange-500">
               {hasDiscount && (
                 <span className="ml-1 text-xs font-normal text-slate-400 line-through">
                   {originalUnit} ج.م
@@ -108,10 +111,10 @@ const CartItem = ({
               {item.unit_price} ج.م
               <span className="text-xs text-slate-500"> (سعر الوحدة)</span>
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="ct-line__count text-xs text-slate-500">
               الكمية: <span className="font-semibold">{quantity}</span>
             </span>
-            <span className="text-xs font-semibold text-slate-800">
+            <span className="ct-line__total text-xs font-semibold text-slate-800">
               الإجمالي:{" "}
               {hasDiscount && (
                 <span className="ml-1 font-normal text-slate-400 line-through">
@@ -155,7 +158,7 @@ const CartItem = ({
 
           {/* Note */}
           {item.product_note && (
-            <div className="mt-1 rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-800">
+            <div className="ct-in-note ct-in-note--small mt-1 rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-800">
               <span className="font-medium">ملاحظة:</span> {item.product_note}
             </div>
           )}
@@ -163,10 +166,12 @@ const CartItem = ({
       </div>
 
       {/* Controls */}
-      <div className="flex w-full items-center justify-between gap-4 md:w-auto md:flex-col md:items-end">
+      <div className="ct-line__tools flex w-full items-center justify-between gap-4 md:w-auto md:flex-col md:items-end">
         {/* Quantity */}
-        <div className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-1">
+        <div className="ct-in-qty inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-1">
           <button
+            type="button"
+            aria-label={`تقليل كمية ${item.product_name}`}
             disabled={loading || quantity <= 1}
             onClick={() =>
               updateCount(item.cart_item_id, quantity - 1, item.product_name)
@@ -183,6 +188,8 @@ const CartItem = ({
             {quantity}
           </span>
           <button
+            type="button"
+            aria-label={`زيادة كمية ${item.product_name}`}
             disabled={loading}
             onClick={() =>
               updateCount(item.cart_item_id, quantity + 1, item.product_name)
@@ -198,10 +205,12 @@ const CartItem = ({
 
         {/* Remove */}
         <button
+          type="button"
+          aria-label={`حذف ${item.product_name} من السلة`}
           onClick={() => !loading && removeFromCart(item)}
           disabled={loading}
           className={cn(
-            "flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-slate-200 transition hover:bg-red-600 hover:text-white",
+            "ct-line__remove flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-slate-200 transition hover:bg-red-600 hover:text-white",
             loading && "cursor-not-allowed opacity-60"
           )}
         >
@@ -256,7 +265,7 @@ const OrderSummary = ({
   const hasDiscount = discountAmount > 0;
 
   return (
-    <div className="h-fit rounded-lg bg-white p-6 shadow-sm">
+    <div className="ct-in-panel ct-sum h-fit rounded-lg bg-white p-6 shadow-sm">
       <h2 className="mb-4 text-xl font-bold">ملخص الطلب</h2>
       <div className="mb-4 space-y-2">
         {hasDiscount && (
@@ -267,7 +276,7 @@ const OrderSummary = ({
                 {originalSubtotal.toFixed(2)} ج.م
               </span>
             </div>
-            <div className="flex justify-between font-medium text-green-600">
+            <div className="ct-sum__save flex justify-between font-medium text-green-600">
               <span>الخصم</span>
               <span>- {discountAmount.toFixed(2)} ج.م</span>
             </div>
@@ -283,7 +292,7 @@ const OrderSummary = ({
             <span>{tax.toFixed(2)} ج.م</span>
           </div>
         )}
-        <div className="mt-2 border-t pt-2">
+        <div className="ct-sum__total mt-2 border-t pt-2">
           <div className="flex justify-between font-bold">
             <span>الإجمالي</span>
             <span>{total?.toFixed(2)} ج.م</span>
@@ -291,12 +300,12 @@ const OrderSummary = ({
         </div>
       </div>
       {closedMessage && !orderingBlocked && (
-        <p role="status" className="mb-3 rounded-lg bg-amber-50 px-3 py-3 text-center text-sm font-medium text-amber-800">
+        <p role="status" className="ct-in-note mb-3 rounded-lg bg-amber-50 px-3 py-3 text-center text-sm font-medium text-amber-800">
           {closedMessage}
         </p>
       )}
       {stockMessage && !orderingBlocked ? (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-3 text-center text-sm font-medium text-red-700">
+        <p role="alert" className="ct-in-note ct-in-note--bad rounded-lg bg-red-50 px-3 py-3 text-center text-sm font-medium text-red-700">
           {stockMessage}
         </p>
       ) : orderingBlocked ? (
@@ -304,7 +313,7 @@ const OrderSummary = ({
         // orders_limit). Browsing and the cart stay untouched — only placing a
         // new order is off. Deliberately says nothing about plans or trials:
         // the shopper has no business seeing the store's billing state.
-        <p className="rounded-lg bg-slate-100 py-3 text-center text-sm font-medium text-slate-500">
+        <p className="ct-in-note rounded-lg bg-slate-100 py-3 text-center text-sm font-medium text-slate-500">
           المتجر لا يستقبل طلبات جديدة حالياً
         </p>
       ) : storeConfig.checkoutMode === "whatsapp" && minimum && minimumNow > 0 ? (
@@ -316,7 +325,7 @@ const OrderSummary = ({
             onClick={onPayOrder}
             disabled={processing || Boolean(closedMessage)}
             className={cn(
-              "flex w-full items-center justify-center rounded-lg bg-orange-700 px-3 py-3 text-center font-semibold text-white transition-colors hover:bg-orange-800",
+              "ct-in-btn flex w-full items-center justify-center rounded-lg bg-orange-700 px-3 py-3 text-center font-semibold text-white transition-colors hover:bg-orange-800",
               (processing || closedMessage) && "cursor-not-allowed opacity-70 hover:bg-orange-700",
             )}
           >
@@ -338,7 +347,7 @@ const OrderSummary = ({
             onClick={onWhatsAppOrder}
             disabled={processing || Boolean(closedMessage)}
             className={cn(
-              "flex w-full items-center justify-center gap-2 rounded-lg bg-green-500 py-3 text-center font-semibold text-white transition-colors hover:bg-green-600",
+              "ct-in-btn ct-in-btn--whatsapp flex w-full items-center justify-center gap-2 rounded-lg bg-green-500 py-3 text-center font-semibold text-white transition-colors hover:bg-green-600",
               (processing || closedMessage) && "cursor-not-allowed opacity-70 hover:bg-green-500",
             )}
           >
@@ -355,7 +364,7 @@ const OrderSummary = ({
           <PolicyNotice />
           </>
         ) : (
-          <p className="rounded-lg bg-slate-100 py-3 text-center text-sm font-medium text-slate-500">
+          <p className="ct-in-note rounded-lg bg-slate-100 py-3 text-center text-sm font-medium text-slate-500">
             الطلب عبر واتساب غير متاح حالياً
           </p>
         )
@@ -363,7 +372,7 @@ const OrderSummary = ({
         <>
           <Link
             href="/shop/checkout"
-            className="block w-full rounded-lg bg-orange-500 py-3 text-center font-semibold text-white transition-colors hover:bg-orange-600"
+            className="ct-in-btn block w-full rounded-lg bg-orange-500 py-3 text-center font-semibold text-white transition-colors hover:bg-orange-600"
           >
             إتمام الشراء
           </Link>
@@ -403,7 +412,7 @@ const CustomerInfoFields = ({
   onAddressChange: (value: string) => void;
   onNotesChange: (value: string) => void;
 }) => (
-  <div className="mb-4 rounded-lg bg-white p-6 shadow-sm">
+  <div className="ct-in-panel mb-4 rounded-lg bg-white p-6 shadow-sm">
     <h2 className="mb-1 text-xl font-bold">{contactOnly ? "بياناتك للتواصل" : "بيانات الطلب"}</h2>
     {contactOnly && (
       <p className="mb-4 text-sm text-slate-500">تصل للمتجر مع طلبك على واتساب ليتواصل معك.</p>
@@ -419,17 +428,19 @@ const CustomerInfoFields = ({
         <input
           id="customer-name"
           type="text"
+          autoComplete="name"
           value={name}
           onChange={(e) => onNameChange(e.target.value)}
           placeholder="ادخل اسمك بالكامل"
           aria-invalid={errors.name ? "true" : "false"}
+          aria-describedby={errors.name ? "customer-name-error" : undefined}
           className={cn(
-            "w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30",
+            "ct-in-field w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30",
             errors.name ? "border-red-400" : "border-slate-200",
           )}
         />
         {errors.name && (
-          <p className="mt-1 text-xs text-red-500">برجاء إدخال اسم العميل</p>
+          <p id="customer-name-error" className="ct-in-err mt-1 text-xs text-red-500">برجاء إدخال اسم العميل</p>
         )}
       </div>
       <div>
@@ -444,17 +455,19 @@ const CustomerInfoFields = ({
           type="tel"
           inputMode="tel"
           dir="ltr"
+          autoComplete="tel"
           value={phone}
           onChange={(e) => onPhoneChange(e.target.value)}
           placeholder="01XXXXXXXXX"
           aria-invalid={errors.phone ? "true" : "false"}
+          aria-describedby={errors.phone ? "customer-phone-error" : undefined}
           className={cn(
-            "w-full rounded-lg border px-3 py-2 text-end text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30",
+            "ct-in-field w-full rounded-lg border px-3 py-2 text-end text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30",
             errors.phone ? "border-red-400" : "border-slate-200",
           )}
         />
         {errors.phone && (
-          <p className="mt-1 text-xs text-red-500">برجاء إدخال رقم هاتف صحيح</p>
+          <p id="customer-phone-error" className="ct-in-err mt-1 text-xs text-red-500">برجاء إدخال رقم هاتف صحيح</p>
         )}
       </div>
       {!contactOnly && (
@@ -468,18 +481,20 @@ const CustomerInfoFields = ({
         </label>
         <textarea
           id="customer-address"
+          autoComplete="street-address"
           value={address}
           onChange={(e) => onAddressChange(e.target.value)}
           rows={3}
           placeholder="رقم العقار، الشارع، الحي، المدينة"
           aria-invalid={errors.address ? "true" : "false"}
+          aria-describedby={errors.address ? "customer-address-error" : undefined}
           className={cn(
-            "w-full resize-none rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30",
+            "ct-in-field w-full resize-none rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30",
             errors.address ? "border-red-400" : "border-slate-200",
           )}
         />
         {errors.address && (
-          <p className="mt-1 text-xs text-red-500">برجاء إدخال العنوان بالتفصيل</p>
+          <p id="customer-address-error" className="ct-in-err mt-1 text-xs text-red-500">برجاء إدخال العنوان بالتفصيل</p>
         )}
       </div>
       <div>
@@ -495,7 +510,7 @@ const CustomerInfoFields = ({
           onChange={(e) => onNotesChange(e.target.value)}
           rows={2}
           placeholder="أي ملاحظات إضافية على الطلب"
-          className="w-full resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30"
+          className="ct-in-field w-full resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30"
         />
       </div>
       </>
@@ -506,8 +521,8 @@ const CustomerInfoFields = ({
 
 // ===== Empty Cart Component =====
 const EmptyCart = () => (
-  <div className="mx-auto flex min-h-[600px] max-w-7xl flex-col items-center justify-center px-4 py-12 text-center">
-    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-2xl">
+  <div className="ct-in ct-in-empty mx-auto flex min-h-[600px] max-w-7xl flex-col items-center justify-center px-4 py-12 text-center">
+    <div className="ct-in-empty__icon mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-2xl" aria-hidden="true">
       🛒
     </div>
     <h2 className="mb-2 text-2xl font-bold text-slate-900">عربة التسوق فارغة</h2>
@@ -516,7 +531,7 @@ const EmptyCart = () => (
     </p>
     <Link
       href="/"
-      className="rounded-lg border border-orange-500 px-4 py-2 text-sm font-semibold text-orange-500 transition hover:bg-orange-50"
+      className="ct-in-btn rounded-lg border border-orange-500 px-4 py-2 text-sm font-semibold text-orange-500 transition hover:bg-orange-50"
     >
       العودة للتسوق
     </Link>
@@ -767,6 +782,8 @@ export default function Cart({
       };
       if (errors.name || errors.phone || errors.address) {
         setCustomerErrors(errors);
+        // Take the customer to the first field to fix
+        document.getElementById(errors.name ? "customer-name" : errors.phone ? "customer-phone" : "customer-address")?.focus();
         toast.error(
           isPlusOrder || paysFirst
             ? "برجاء إدخال اسم العميل ورقم هاتف صحيح والعنوان"
@@ -1036,7 +1053,7 @@ export default function Cart({
   };
 
   return (
-    <div className="mx-auto my-10 min-h-[800px] max-w-7xl px-4 py-8">
+    <div className="ct-in ct-cart mx-auto my-10 min-h-[800px] max-w-7xl px-4 py-8">
       {/* Off-screen order image captured to PNG for the WhatsApp attachment. */}
       <OrderReceipt
         ref={receiptRef}
@@ -1064,8 +1081,8 @@ export default function Cart({
         يمكنك تعديل الكمية أو إزالة المنتجات قبل إتمام الطلب.
       </p>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="max-h-[520px] overflow-y-auto rounded-2xl bg-slate-50 p-4 lg:p-6">
+      <div className="ct-cart__grid grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="ct-cart__list max-h-[520px] overflow-y-auto rounded-2xl bg-slate-50 p-4 lg:p-6">
           {cartResponse.cart_items.map((item) => (
             <CartItem
               key={item.cart_item_id}
@@ -1077,8 +1094,15 @@ export default function Cart({
               onProductClick={handleProductClick}
             />
           ))}
+          {/* Long carts on a phone: the total and a way to the order button stay in reach (themes only, pages.css) */}
+          {cartResponse.cart_items.length > 1 && (
+            <div className="ct-cart__jump">
+              <span>الإجمالي <strong>{totals.total.toFixed(2)} ج.م</strong></span>
+              <a className="ct-in-btn" href="#cart-details">متابعة الطلب</a>
+            </div>
+          )}
         </div>
-        <div className="lg:self-start">
+        <div id="cart-details" className="ct-cart__side lg:self-start">
           {(isPlusOrder || (storeConfig.checkoutMode === "whatsapp" && (whatsappAvailable || paysFirst) && !orderingBlocked)) && (
             <CustomerInfoFields
               contactOnly={!isPlusOrder && !paysFirst}

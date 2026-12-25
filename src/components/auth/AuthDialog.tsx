@@ -99,7 +99,7 @@ export default function AuthDialog({
       footer={null}
       dismissableMask
       closable
-      className="w-[90%] max-w-[400px] !rounded-2xl overflow-hidden"
+      className="ct-in ct-dialog w-[90%] max-w-[400px] !rounded-2xl overflow-hidden"
       contentClassName="!rounded-2xl"
       showHeader={false}
       maskClassName="!bg-black/50"

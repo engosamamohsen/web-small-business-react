@@ -16,7 +16,7 @@ export const OrderItems: React.FC<OrderItemsProps> = ({ order }) => {
   }, [order.order_products]);
 
   return (
-    <div className="mb-4 min-w-[500px] rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
+    <div className="ct-in-panel ct-in-fit mb-4 min-w-[500px] rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between border-b pb-2">
         <h3 className="text-lg font-semibold text-slate-900">
@@ -33,7 +33,7 @@ export const OrderItems: React.FC<OrderItemsProps> = ({ order }) => {
       </div>
 
       {/* Items table */}
-      <table className="w-full border-separate border-spacing-0 text-sm">
+      <table className="ct-od__table w-full border-separate border-spacing-0 text-sm">
         <colgroup>
           <col className="w-[40%]" />
           <col className="w-[10%]" />
@@ -124,7 +124,7 @@ export const OrderItems: React.FC<OrderItemsProps> = ({ order }) => {
 
                         {/* Product note */}
                         {item.product_note && (
-                          <div className="mt-1 rounded-md bg-amber-50 px-2 py-1 text-[11px] text-amber-800">
+                          <div className="ct-in-note ct-in-note--small mt-1 rounded-md bg-amber-50 px-2 py-1 text-[11px] text-amber-800">
                             <span className="font-medium">ملاحظة:</span>
                             <span>{item.product_note}</span>
                           </div>
@@ -134,12 +134,12 @@ export const OrderItems: React.FC<OrderItemsProps> = ({ order }) => {
                   </td>
 
                   {/* الكمية */}
-                  <td className="py-3 px-4 text-center align-top text-sm text-slate-800 tabular-nums">
+                  <td data-label="الكمية" className="py-3 px-4 text-center align-top text-sm text-slate-800 tabular-nums">
                     {item?.qty ?? "0"}
                   </td>
 
                   {/* سعر الوحدة */}
-                  <td className="py-3 px-4 text-center align-top text-sm text-slate-800">
+                  <td data-label="سعر الوحدة" className="py-3 px-4 text-center align-top text-sm text-slate-800">
                     <div className="flex flex-col items-center gap-0.5">
                       <span className="font-semibold tabular-nums">
                         {unitPrice} ج.م
@@ -155,7 +155,7 @@ export const OrderItems: React.FC<OrderItemsProps> = ({ order }) => {
                   </td>
 
                   {/* الإجمالي */}
-                  <td className="py-3 px-4 text-center align-top text-sm text-slate-900">
+                  <td data-label="الإجمالي" className="py-3 px-4 text-center align-top text-sm text-slate-900">
                     <div className="flex flex-col items-center gap-0.5">
                       <span className="font-semibold tabular-nums">
                         {lineTotal} ج.م
@@ -189,7 +189,7 @@ export const OrderItems: React.FC<OrderItemsProps> = ({ order }) => {
           </p>
         </div>
 
-        <div className="space-y-1 border-t pt-3 text-sm text-slate-700">
+        <div className="ct-sum__rows space-y-1 border-t pt-3 text-sm text-slate-700">
           <div className="flex justify-between">
             <span>إجمالي المنتجات</span>
             <span className="font-semibold tabular-nums">
@@ -208,7 +208,7 @@ export const OrderItems: React.FC<OrderItemsProps> = ({ order }) => {
               {Number(order?.shipping || 0).toFixed(2)} ج.م
             </span>
           </div>
-          <div className="mt-2 flex justify-between text-base font-semibold text-slate-900">
+          <div className="ct-sum__total mt-2 flex justify-between text-base font-semibold text-slate-900">
             <span>الإجمالي النهائي</span>
             <span className="tabular-nums">
               {Number(order?.total || 0).toFixed(2)} ج.م

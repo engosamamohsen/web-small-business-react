@@ -25,7 +25,7 @@
 }
 
 .sl-section {
-  padding-block: 3rem;
+  padding-block: 2.5rem;
   scroll-margin-top: 4.5rem;
 }
 @media (min-width: 900px) {
@@ -50,7 +50,7 @@
 }
 .sl-eyebrow--light { color: var(--t-highlight); }
 
-.sl-head { max-width: 38rem; margin-bottom: 2.25rem; }
+.sl-head { max-width: 38rem; margin-bottom: 1.5rem; }
 .sl-head__title {
   margin: 0;
   font: 600 clamp(2rem, 6.5vw, 3.25rem)/1.1 var(--t-display);
@@ -125,9 +125,9 @@
   gap: 2.5rem;
   align-items: center;
 }
-@media (min-width: 900px) {
+@media (min-width: 640px) {
   .sl-hero { padding-block: 3rem 3.5rem; }
-  .sl-hero__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 4rem; }
+  .sl-hero__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(2rem, 5vw, 4rem); }
 }
 .sl-hero__title {
   margin: 0;
@@ -149,10 +149,6 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 2rem;
-}
-@media (max-width: 420px) {
-  .sl-hero__actions .sl-btn { flex: 1 1 100%; justify-content: space-between; }
-  .sl-hero__actions .sl-btn--ghost { justify-content: center; }
 }
 .sl-hero__facts {
   display: flex;
@@ -224,21 +220,38 @@
   object-fit: cover;
   border-radius: 999px;
 }
-.sl-hero__ornament {
-  position: absolute;
-  inset-inline-end: -1.5rem;
-  top: -1.5rem;
-  width: 7rem;
-  color: var(--t-highlight);
-  z-index: -1;
-  animation: sl-turn 40s linear infinite;
-}
-@keyframes sl-turn { to { transform: rotate(360deg); } }
 @media (min-width: 900px) {
   .sl-hero__accent { inset-inline-start: -2.5rem; transform: rotate(-4deg); }
 }
 
+/* Phones: the arch stands beside the name and the buttons sit right under both, so the first screen already reaches
+   the services. The copy's own children join the grid (display: contents). */
+@media (max-width: 639px) {
+  .sl-hero { padding-block: 1.25rem 1.75rem; }
+  .sl-hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 40%); gap: 0 1rem; align-items: start; }
+  .sl-hero__copy { display: contents; }
+  .sl-hero__media { grid-area: 1 / 2 / 5 / 3; margin: 0; }
+  .sl-hero__copy > * { grid-column: 1; }
+  .sl-hero__copy > .sl-eyebrow { margin-top: 1rem; }
+  .sl-hero__title { font-size: clamp(2.125rem, 9.5vw, 4.25rem); }
+  .sl-hero__lead { margin-top: 0.75rem; font-size: 1rem; font-weight: 400; line-height: 1.8; }
+  .sl-hero__copy > :is(.sl-hero__actions, .sl-hero__facts) { grid-column: 1 / -1; }
+  .sl-hero__actions { flex-wrap: nowrap; margin-top: 1.5rem; }
+  .sl-hero__actions .sl-btn { flex: 1 1 0; min-width: 0; padding-inline: 1rem; }
+  .sl-hero__actions .sl-btn--primary { flex-grow: 1.6; padding-inline: 1.125rem 0.4rem; justify-content: space-between; gap: 0.25rem; white-space: nowrap; }
+  .sl-hero__facts { margin-top: 1.25rem; padding-top: 1rem; }
+  .sl-hero__accent { bottom: -0.75rem; width: 42%; }
+}
+
 /* ── Services: the shared list (ServicesList), drawn as a price list ────── */
+/* Phones: a line per service with a small arched photo, instead of a screen-wide photo each */
+@media (max-width: 639px) {
+  .sl-services .ct-bk-service.has-photo { grid-template-columns: clamp(3.5rem, 20vw, 5rem) minmax(0, 1fr) auto; column-gap: 0.875rem; padding: 0.75rem; }
+  .sl-services .ct-bk-service.has-photo > :not(.ct-bk-actions, .ct-bk-service__photo) { grid-column: 2; }
+  .sl-services .ct-bk-service.has-photo > .ct-bk-service__photo { grid-column: 1; grid-row: 1 / span 4; align-self: center; aspect-ratio: 5 / 6; border-radius: 999px 999px 0.75rem 0.75rem; }
+  .sl-services .ct-bk-service.has-photo > .ct-bk-actions { grid-column: 3; grid-row: 1 / span 4; align-self: center; }
+  .sl-services .ct-bk-service.has-photo .ct-bk-btn { padding-inline: clamp(0.75rem, 4.5vw, 1.35rem); }
+}
 .sl-services { background: var(--t-surface); }
 .sl-services__list { font-family: var(--t-font); }
 
@@ -471,6 +484,5 @@
 .sl-contact__social a { color: var(--t-highlight); font-weight: 500; text-underline-offset: 6px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .sl-hero__ornament { animation: none; }
   .sl * { transition: none !important; }
 }

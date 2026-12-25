@@ -30,7 +30,7 @@ describe("CategoryNav", () => {
     const html = renderToString(
       <CategoryNav
         categories={categories}
-        variant="tiles"
+        variant="rail"
         title="الأقسام"
         initialCategory="2-watches"
       />,
@@ -40,7 +40,7 @@ describe("CategoryNav", () => {
 
   it("marks All when the page has no category", () => {
     const html = renderToString(
-      <CategoryNav categories={categories} variant="tiles" title="الأقسام" />,
+      <CategoryNav categories={categories} variant="rail" title="الأقسام" />,
     );
     expect(pressed(html)).toEqual(["الكل"]);
   });
@@ -54,7 +54,7 @@ describe("CategoryNav links", () => {
     { id: 5, name: "بديل الخشب", slug: null },
   ] as unknown as CategoryType[];
 
-  for (const variant of ["tiles", "rounds", "chips"] as const) {
+  for (const variant of ["rail", "chips"] as const) {
     it(`gives every category a link to its page (${variant})`, () => {
       const html = renderToString(<CategoryNav categories={withNull} variant={variant} title={null} />);
       const hrefs = [...html.matchAll(/<a[^>]*href="([^"]+)"/g)].map((m) => decodeURIComponent(m[1]));
@@ -88,7 +88,7 @@ describe("CategoryNav with the menu layout sub-category modes", () => {
     { id: 2, name: "ساعات", slug: "watches", subcategories: [] },
   ] as unknown as CategoryType[];
 
-  for (const variant of ["tiles", "rounds", "chips"] as const) {
+  for (const variant of ["rail", "chips"] as const) {
     it(`dropdown puts a chevron only on categories with sub-categories (${variant})`, () => {
       const html = renderToString(<CategoryNav categories={withSubs} variant={variant} title={null} subDisplay="dropdown" />);
       expect((html.match(/class="ct-subtoggle /g) ?? []).length).toBe(1);

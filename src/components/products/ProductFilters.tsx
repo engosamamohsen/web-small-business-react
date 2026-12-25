@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
-import { PRODUCT_SORTS, hasActiveFilters, type ProductFilters as Filters } from "@/lib/products-query";
+import { PRODUCT_SORTS, filteredPageUrl, hasActiveFilters, type ProductFilters as Filters } from "@/lib/products-query";
 
+// Classic theme; the others draw the slim Themed/ListFilters.tsx.
 // Search, price range and sort above the product list (every store since 2026-11-29; before: full e-commerce only).
 // Applying reloads the page with the filters in the URL, so results are server-rendered
 // and shareable; the category filter in the URL is kept.
@@ -22,24 +23,16 @@ export default function ProductFilters({
     const [sort, setSort] = useState(initial.sort ?? "");
     const active = hasActiveFilters(initial);
 
-    const go = (next: { q: string; min: string; max: string; sort: string }) => {
-        const params = new URLSearchParams(window.location.search);
-        const set = (key: string, value: string) => (value.trim() ? params.set(key, value.trim()) : params.delete(key));
-        set("q", next.q);
-        set("min_price", next.min);
-        set("max_price", next.max);
-        set("sort", next.sort);
-        params.delete("page");
-        const qs = params.toString();
-        window.location.href = `${window.location.pathname}${qs ? `?${qs}` : ""}#products`;
+    const go = (next: Filters) => {
+        window.location.href = filteredPageUrl(window.location, next);
     };
 
     const apply = (e: React.FormEvent) => {
         e.preventDefault();
-        go({ q, min: minPrice, max: maxPrice, sort });
+        go({ q, minPrice, maxPrice, sort });
     };
 
-    const clear = () => go({ q: "", min: "", max: "", sort: "" });
+    const clear = () => go({});
 
     const minHint = priceRange?.min != null ? String(priceRange.min) : "0";
     const maxHint = priceRange?.max != null ? String(priceRange.max) : "";

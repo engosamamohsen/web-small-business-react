@@ -3,7 +3,7 @@ import { defineMiddleware } from "astro:middleware";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { PLAN_COOKIE, planFromSettings, type StorePlan } from "@/lib/store-config";
 import { fetchSettings } from "@/hooks/fetchSettings";
-import { resolveWhatsappNumber } from "@/lib/whatsapp-order";
+import { floatingWhatsappNumber, resolveWhatsappNumber } from "@/lib/whatsapp-order";
 import { isStoreExpired } from "@/lib/subscription";
 import { decideStoreAccess } from "@/lib/store-status";
 import { devApiOrigin } from "@/lib/config";
@@ -283,6 +283,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
                     whatsapp: resolveWhatsappNumber(settings.data) ?? null,
                     phone: settings.data?.phone ?? null,
                 };
+                // The phone tab bar's WhatsApp tab (src/layouts/ShopTabBar.astro): null when the owner hid the button
+                context.locals.floatingWhatsapp = floatingWhatsappNumber(settings.data);
                 context.locals.storeColors = { font: settings.data?.main_font_color, background: settings.data?.main_bg };
                 if (context.cookies.get(PLAN_COOKIE)?.value !== context.locals.plan) {
                     context.cookies.set(PLAN_COOKIE, context.locals.plan, { path: "/", sameSite: "lax" });

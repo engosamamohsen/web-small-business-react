@@ -71,7 +71,7 @@ export default function VerifyForm({
     return (
         <form
             onSubmit={handleSubmit}
-            className="my-8 w-[350px] max-w-full space-y-6"
+            className="ct-in ct-auth my-8 w-[350px] max-w-full space-y-6"
             dir="rtl"
         >
             {/* Header */}
@@ -102,7 +102,10 @@ export default function VerifyForm({
                     onChange={(e) => setCode(e.target.value)}
                     placeholder="أدخل رمز التحقق"
                     maxLength={10}
-                    className="w-full rounded-md border border-gray-400 px-3 py-3 text-center text-lg tracking-widest"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    dir="ltr"
+                    className="ct-in-field w-full rounded-md border border-gray-400 px-3 py-3 text-center text-lg tracking-widest"
                 />
             </div>
 
@@ -110,13 +113,13 @@ export default function VerifyForm({
             <Button
                 type="submit"
                 label={loading ? "جارٍ التحقق..." : "تأكيد الرمز"}
-                className="w-full bg-[var(--main-color)] py-4 text-white"
+                className="ct-in-btn w-full bg-[var(--main-color)] py-4 text-white"
                 loading={loading}
                 disabled={loading || code.length < 4}
             />
 
             {/* Resend */}
-            <div className="text-center text-sm text-gray-500">
+            <div className="ct-auth__links text-center text-sm text-gray-500">
                 لم تستلم الرمز؟{" "}
                 <button
                     type="button"
@@ -130,7 +133,7 @@ export default function VerifyForm({
 
             {/* Back to login (dialog only) */}
             {onSwitchToLogin && (
-                <div className="text-center text-sm text-gray-500">
+                <div className="ct-auth__links text-center text-sm text-gray-500">
                     <button
                         type="button"
                         onClick={onSwitchToLogin}

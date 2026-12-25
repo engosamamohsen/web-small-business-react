@@ -40,7 +40,7 @@ export function AskPriceButton({
             <button
                 type="button"
                 onClick={onClick}
-                className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--main-color)] px-5 py-3.5 text-sm font-bold text-white shadow-md transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
+                className="ct-in-btn flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--main-color)] px-5 py-3.5 text-sm font-bold text-white shadow-md transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
             >
                 <MessageCircle size={16} aria-hidden="true" />
                 <span>{ASK_PRICE}</span>

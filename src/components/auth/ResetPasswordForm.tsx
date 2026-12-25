@@ -55,7 +55,7 @@ export default function ResetPasswordForm({
     return (
         <form
             onSubmit={handleSubmit(onSubmit)}
-            className="my-8 w-[350px] max-w-full space-y-6"
+            className="ct-in ct-auth my-8 w-[350px] max-w-full space-y-6"
             dir="rtl"
         >
             {/* Header */}
@@ -83,11 +83,12 @@ export default function ResetPasswordForm({
                     toggleMask
                     feedback={false}
                     ptOptions={{ mergeSections: true, mergeProps: true }}
-                    className="password flex w-full items-center justify-stretch rounded-md border border-gray-400"
+                    autoComplete="new-password"
+                    className="ct-in-pass password flex w-full items-center justify-stretch rounded-md border border-gray-400"
                     inputClassName="w-full px-2 py-3 min-w-full"
                 />
                 {errors.new_password && (
-                    <p className="mt-1 text-sm text-red-600">{errors.new_password.message}</p>
+                    <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">{errors.new_password.message}</p>
                 )}
             </div>
 
@@ -105,11 +106,12 @@ export default function ResetPasswordForm({
                     toggleMask
                     feedback={false}
                     ptOptions={{ mergeSections: true, mergeProps: true }}
-                    className="password flex w-full items-center justify-stretch rounded-md border border-gray-400"
+                    autoComplete="new-password"
+                    className="ct-in-pass password flex w-full items-center justify-stretch rounded-md border border-gray-400"
                     inputClassName="w-full px-2 py-3 min-w-full"
                 />
                 {errors.new_password_confirmation && (
-                    <p className="mt-1 text-sm text-red-600">
+                    <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
                         {errors.new_password_confirmation.message}
                     </p>
                 )}
@@ -119,13 +121,13 @@ export default function ResetPasswordForm({
             <Button
                 type="submit"
                 label="تغيير كلمة المرور"
-                className="w-full bg-[var(--main-color)] py-4 text-white"
+                className="ct-in-btn w-full bg-[var(--main-color)] py-4 text-white"
                 loading={resetLoading}
                 disabled={resetLoading}
             />
 
             {/* Back to login */}
-            <div className="text-center text-sm text-gray-500">
+            <div className="ct-auth__links text-center text-sm text-gray-500">
                 {onSwitchToLogin ? (
                     <button
                         type="button"

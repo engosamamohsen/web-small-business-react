@@ -33,6 +33,8 @@ declare namespace App {
         shopType?: string | null;
         // The store's WhatsApp / phone, for "اسأل عن السعر" (src/lib/price-request.ts); null when unknown.
         contact?: import("@/lib/price-request").StoreContact;
+        // Number of the floating WhatsApp button, null when hidden or missing (src/layouts/ShopTabBar.astro).
+        floatingWhatsapp?: string | null;
         // The store's own colours (Classic theme), printed on <html> so the first paint already has them.
         storeColors?: { font?: string | null; background?: string | null };
         // The tenant API says this store doesn't exist (deleted): every page is the

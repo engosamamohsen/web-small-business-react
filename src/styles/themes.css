@@ -1,21 +1,70 @@
 /*
- * Storefront themes (see src/themes/registry.ts). Layout sets data-theme on <html>.
+ * Storefront themes (keys: src/themes/registry.ts). Layout sets data-theme on <html>.
  *
- * "classic" has no rules here on purpose: it is the original look, drawn by the
- * components' own classes. Every other theme sets the tokens below and restyles the
- * shared hooks (.ct-header, .ct-footer, .ct-section-title, …). Themed home-page
- * components (src/components/Themed) read the same tokens.
+ * "classic" has no rules here on purpose: it is the original look, drawn by the components' own classes, and must
+ * stay pixel-identical. Every other theme sets the palette below; shell.css (header, footer, phone tab bar, floating
+ * buttons), Themed/themed.css (home page) and pages.css (inner pages) are drawn from these tokens.
  *
- * Tokens
- *   --main-color      accent: buttons, prices, active states (used across the app)
- *   --t-bg            page background        --t-surface   cards and panels
- *   --t-ink           text                   --t-muted     secondary text
- *   --t-line          borders                --t-accent-ink text on the accent
- *   --t-highlight     second accent (badges, stickers)
+ * ── Tokens ──────────────────────────────────────────────────────────────────────
+ * Palette, set by each theme (dark-mode.css has the dark set)
+ *   --main-color      accent: buttons, active states        --t-accent-ink   text on the accent
+ *   --t-accent-text   the accent used AS TEXT on the page (AA in light and dark; use it for prices and links)
+ *   --t-bg            page        --t-surface  cards, panels        --t-soft  quiet fill (fields, photo ground)
+ *   --t-ink           text        --t-muted    secondary text       --t-line  borders
+ *   --t-highlight     second accent (badges); --t-highlight-ink: text on it
  *   --t-header-bg / --t-header-ink / --t-footer-bg / --t-footer-ink
- *   --t-font / --t-display   body and heading families
- *   --t-radius / --t-radius-lg
+ *   --t-font / --t-display / --t-display-weight / --t-display-leading   type families
+ * Shape, set by each theme
+ *   --t-radius        small things (badges, photos)    --t-radius-lg   cards, panels
+ *   --t-radius-ctl    buttons and round controls       --t-radius-field inputs
+ *   --t-shadow-1      resting card      --t-shadow-2   raised: menus, sheets, sticky bars
+ *   --t-photo         width / height of a product photo
+ * Shared scale, the same in every theme (:where, so a theme may still change one)
+ *   --t-sp-1 … --t-sp-8     4 8 12 16 24 32 48 72 px
+ *   --t-text-xs|sm|md|lg|xl|2xl|3xl   13 14 16 18 22 px, then two fluid sizes
+ *   --t-ctl 44px · --t-ctl-lg 52px    control heights        --t-gutter   page side padding
+ *   --t-focus         focus ring colour                       --t-ease     the one easing curve
+ * ── Shared classes (loaded on every page) ───────────────────────────────────────
+ *   .ct-wrap  page width    .ct-btn  main button
+ *   .ct-field input / select / textarea (16px text, 44px)
  */
+
+/* ── Shared scale ────────────────────────────────────────────────────────────── */
+:where(html:not([data-theme="classic"])) {
+  --t-sp-1: 0.25rem;
+  --t-sp-2: 0.5rem;
+  --t-sp-3: 0.75rem;
+  --t-sp-4: 1rem;
+  --t-sp-5: 1.5rem;
+  --t-sp-6: 2rem;
+  --t-sp-7: 3rem;
+  --t-sp-8: 4.5rem;
+  --t-text-xs: 0.8125rem;
+  --t-text-sm: 0.875rem;
+  --t-text-md: 1rem;
+  --t-text-lg: 1.125rem;
+  --t-text-xl: 1.375rem;
+  --t-text-2xl: clamp(1.5rem, 1.25rem + 1.1vw, 2.125rem);
+  --t-text-3xl: clamp(1.875rem, 1.2rem + 2.9vw, 3.5rem);
+  --t-ctl: 2.75rem;
+  --t-ctl-lg: 3.25rem;
+  --t-gutter: 1rem;
+  --t-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-focus: var(--t-accent-text);
+  --t-accent-text: var(--main-color);
+  --t-soft: color-mix(in srgb, var(--t-ink) 5%, var(--t-surface));
+  --t-highlight-ink: var(--t-ink);
+  --t-display-weight: 700;
+  --t-display-leading: 1.25;
+  --t-radius-ctl: var(--t-radius);
+  --t-radius-field: var(--t-radius);
+  --t-shadow-1: none;
+  --t-shadow-2: 0 12px 32px -12px color-mix(in srgb, var(--t-ink) 35%, transparent);
+  --t-photo: 1;
+}
+/* From 1024px the side padding holds the floating buttons (shell.css), so they never sit on a product */
+@media (min-width: 640px) { :where(html:not([data-theme="classic"])) { --t-gutter: 1.5rem; } }
+@media (min-width: 1024px) { :where(html:not([data-theme="classic"])) { --t-gutter: 3.75rem; } }
 
 /* ── Salon: editorial beauty salon / barber, ivory, espresso and rosewood ────── */
 [data-theme="salon"] {
@@ -37,260 +86,6 @@
   --t-display: "Markazi Text", "Amiri", serif;
   --t-radius: 999px;
   --t-radius-lg: 20px;
-}
-
-/* ── Studio: calm catalogue, product photos lead ─────────────────────────────── */
-[data-theme="studio"] {
-  --main-color: #2f5bea;
-  --second-color: #2f5bea;
-  --main-background: #ffffff;
-  --t-bg: #f5f6f8;
-  --t-surface: #ffffff;
-  --t-ink: #16233b;
-  --t-muted: #5b6576;
-  --t-line: #dce1e8;
-  --t-accent-ink: #ffffff;
-  --t-highlight: #e8eefe;
-  --t-header-bg: #ffffff;
-  --t-header-ink: #16233b;
-  --t-footer-bg: #16233b;
-  --t-footer-ink: #e9edf5;
-  --t-font: "IBM Plex Sans Arabic", "Cairo", sans-serif;
-  --t-display: "IBM Plex Sans Arabic", "Cairo", sans-serif;
-  --t-radius: 4px;
-  --t-radius-lg: 8px;
-}
-
-/* ── Souq: boutique, Kufic headings, dark header ─────────────────────────────── */
-[data-theme="souq"] {
-  --main-color: #5e3fa8;
-  --second-color: #5e3fa8;
-  --main-background: #241b3f;
-  --t-bg: #f4f1f8;
-  --t-surface: #ffffff;
-  --t-ink: #241b3f;
-  --t-muted: #6a6285;
-  --t-line: #e3dcee;
-  --t-accent-ink: #ffffff;
-  --t-highlight: #d69a1f;
-  --t-header-bg: #241b3f;
-  --t-header-ink: #f4f1f8;
-  --t-footer-bg: #241b3f;
-  --t-footer-ink: #e3dcee;
-  --t-font: "Tajawal", "Cairo", sans-serif;
-  --t-display: "Reem Kufi", "Tajawal", sans-serif;
-  --t-radius: 14px;
-  --t-radius-lg: 22px;
-}
-
-/* ── Fashion: fashion magazine, black and white, tall photos ─────────────────── */
-[data-theme="fashion"] {
-  --main-color: #141414;
-  --second-color: #141414;
-  --main-background: #faf8f5;
-  --t-bg: #faf8f5;
-  --t-surface: #ffffff;
-  --t-ink: #141414;
-  --t-muted: #6b6560;
-  --t-line: #e4dfd8;
-  --t-accent-ink: #ffffff;
-  --t-highlight: #b8865b;
-  --t-header-bg: #faf8f5;
-  --t-header-ink: #141414;
-  --t-footer-bg: #141414;
-  --t-footer-ink: #e4dfd8;
-  --t-font: "Almarai", "Cairo", sans-serif;
-  --t-display: "Amiri", "Almarai", serif;
-  --t-radius: 0px;
-  --t-radius-lg: 0px;
-}
-
-/* ── Furniture: warm showroom, wood and linen ────────────────────────────────── */
-[data-theme="furniture"] {
-  --main-color: #8a5a3b;
-  --second-color: #8a5a3b;
-  --main-background: #ffffff;
-  --t-bg: #f3eee7;
-  --t-surface: #ffffff;
-  --t-ink: #2b2620;
-  --t-muted: #6e655a;
-  --t-line: #e2d9cc;
-  --t-accent-ink: #ffffff;
-  --t-highlight: #d9b98c;
-  --t-header-bg: #ffffff;
-  --t-header-ink: #2b2620;
-  --t-footer-bg: #2b2620;
-  --t-footer-ink: #e2d9cc;
-  --t-font: "Readex Pro", "Cairo", sans-serif;
-  --t-display: "Readex Pro", "Cairo", sans-serif;
-  --t-radius: 10px;
-  --t-radius-lg: 18px;
-}
-
-/* ── Bistro: printed-menu restaurant / café ──────────────────────────────────── */
-[data-theme="bistro"] {
-  --main-color: #2f7a4f;
-  --second-color: #2f7a4f;
-  --main-background: #1f2a24;
-  --t-bg: #f1f4ef;
-  --t-surface: #ffffff;
-  --t-ink: #1f2a24;
-  --t-muted: #5e6b63;
-  --t-line: #d9e1d6;
-  --t-accent-ink: #ffffff;
-  --t-highlight: #f2b33d;
-  --t-header-bg: #1f2a24;
-  --t-header-ink: #f1f4ef;
-  --t-footer-bg: #1f2a24;
-  --t-footer-ink: #d9e1d6;
-  --t-font: "Cairo", sans-serif;
-  --t-display: "El Messiri", "Cairo", sans-serif;
-  --t-radius: 12px;
-  --t-radius-lg: 18px;
-}
-
-/* ── Street: loud fast food, sticker prices ──────────────────────────────────── */
-[data-theme="street"] {
-  --main-color: #e63946;
-  --second-color: #e63946;
-  --main-background: #ffb703;
-  --t-bg: #fff9ec;
-  --t-surface: #ffffff;
-  --t-ink: #1b1b3a;
-  --t-muted: #55557a;
-  --t-line: #1b1b3a;
-  --t-accent-ink: #ffffff;
-  --t-highlight: #ffb703;
-  --t-header-bg: #ffb703;
-  --t-header-ink: #1b1b3a;
-  --t-footer-bg: #1b1b3a;
-  --t-footer-ink: #fff9ec;
-  --t-font: "Cairo", sans-serif;
-  --t-display: "Lalezar", "Cairo", sans-serif;
-  --t-radius: 10px;
-  --t-radius-lg: 16px;
-}
-
-/* ── Shared hooks for every non-classic theme ────────────────────────────────── */
-[data-theme]:not([data-theme="classic"]) body {
-  background: var(--t-bg);
-  color: var(--t-ink);
-  font-family: var(--t-font);
-}
-
-[data-theme]:not([data-theme="classic"]) :is(h1, h2, h3, .ct-display) {
-  font-family: var(--t-display);
-}
-
-[data-theme]:not([data-theme="classic"]) .ct-header {
-  background: var(--t-header-bg);
-  color: var(--t-header-ink);
-  border-color: var(--t-line);
-}
-[data-theme]:not([data-theme="classic"]) .ct-header__name {
-  color: var(--t-header-ink);
-  font-family: var(--t-display);
-}
-
-[data-theme]:not([data-theme="classic"]) .ct-footer {
-  background: var(--t-footer-bg);
-  color: var(--t-footer-ink);
-}
-
-[data-theme]:not([data-theme="classic"]) .ct-section-title {
-  color: var(--t-ink);
-}
-
-/* Studio: hairline header, square controls */
-[data-theme="studio"] .ct-header {
-  border-bottom: 1px solid var(--t-line);
-}
-[data-theme="studio"] .ct-header__icon {
-  border-radius: var(--t-radius);
-  box-shadow: none;
-  border: 1px solid var(--t-line);
-}
-
-/* Souq: gold rule under the dark header */
-[data-theme="souq"] .ct-header {
-  border-bottom: 3px solid var(--t-highlight);
-}
-
-/* Fashion: hairline ink rule, square icons */
-[data-theme="fashion"] .ct-header {
-  border-bottom: 1px solid var(--t-ink);
-}
-[data-theme="fashion"] .ct-header__icon {
-  border-radius: 0;
-  box-shadow: none;
-  border: 1px solid var(--t-ink);
-}
-[data-theme="fashion"] .ct-header__name {
-  font-size: 1.35rem;
-  font-weight: 700;
-}
-
-/* Furniture: soft shadow under a white header */
-[data-theme="furniture"] .ct-header {
-  border-bottom: 1px solid var(--t-line);
-  box-shadow: 0 6px 24px -18px rgba(43, 38, 32, 0.45);
-}
-[data-theme="furniture"] .ct-header__icon {
-  box-shadow: none;
-  background: var(--t-bg);
-}
-
-/* Bistro: thin herb-green rule under the dark header */
-[data-theme="bistro"] .ct-header {
-  border-bottom: 3px solid var(--main-color);
-}
-
-/* Street: heavy ink outline under the mustard header */
-[data-theme="street"] .ct-header {
-  border-bottom: 3px solid var(--t-ink);
-}
-[data-theme="street"] .ct-header__icon {
-  border: 2px solid var(--t-ink);
-  box-shadow: 2px 2px 0 var(--t-ink);
-}
-[data-theme="street"] .ct-header__name {
-  font-size: 1.5rem;
-  letter-spacing: 0.01em;
-}
-
-/* Salon: a soft ivory header with a hairline, serif name, round icons; paper grain on the page */
-[data-theme="salon"] .ct-header {
-  background: color-mix(in srgb, var(--t-header-bg) 88%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--t-ink) 10%, transparent);
-  box-shadow: none;
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
-  backdrop-filter: saturate(1.4) blur(12px);
-}
-[data-theme="salon"] .ct-header__icon {
-  border-radius: 999px;
-  box-shadow: none;
-  background: var(--t-surface);
-  border: 1px solid color-mix(in srgb, var(--t-ink) 10%, transparent);
-}
-[data-theme="salon"] .ct-header__name {
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1;
-}
-[data-theme="salon"] body {
-  -webkit-font-smoothing: antialiased;
-}
-[data-theme="salon"] body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-[data-theme="salon"] .ct-footer {
-  margin-top: 0;
 }
 
 /* ── Glow: beauty center, petal pink and raspberry lacquer ───────────────────── */
@@ -316,10 +111,6 @@
   --gl-petal: #ffe6ec;
   --gl-accent-text: #a8174f;
 }
-[data-theme="glow"] .ct-header { border-bottom: 0; box-shadow: none; }
-[data-theme="glow"] .ct-header__icon { border: 0; border-radius: 14px; box-shadow: none; background: var(--t-surface); }
-[data-theme="glow"] .ct-header__name { font-size: 1.5rem; font-weight: 700; }
-[data-theme="glow"] .ct-footer { margin-top: 0; }
 
 /* ── Barber: men's barbershop, navy shop sign, disinfectant blue, striped pole ── */
 [data-theme="barber"] {
@@ -345,16 +136,212 @@
   --br-sign: #14263a;
   --br-accent-text: #0b5f7e;
 }
-[data-theme="barber"] .ct-header { border-bottom: 0; box-shadow: none; }
-[data-theme="barber"] .ct-header__icon { border: 0; border-radius: 4px; box-shadow: none; }
-[data-theme="barber"] .ct-header__name { font-size: 1.4rem; font-weight: 700; }
-[data-theme="barber"] .ct-footer { margin-top: 0; --t-highlight: #ff9d94; }
 
-/* Visible keyboard focus in every theme */
-[data-theme]:not([data-theme="classic"]) :is(a, button):focus-visible {
-  outline: 2px solid var(--main-color);
+/* ── Studio: electronics and general goods. A white product catalogue: hairlines, whole-product photos ── */
+[data-theme="studio"] {
+  --main-color: #2f5bea;
+  --second-color: #2f5bea;
+  --main-background: #ffffff;
+  --t-bg: #ffffff;
+  --t-surface: #ffffff;
+  --t-soft: #f3f5f9;
+  --t-ink: #101c33;
+  --t-muted: #566176;
+  --t-line: #dce1e8;
+  --t-accent-ink: #ffffff;
+  --t-highlight: #dfe7ff;
+  --t-highlight-ink: #1c3da6;
+  --t-header-bg: #ffffff;
+  --t-header-ink: #101c33;
+  --t-footer-bg: #101c33;
+  --t-footer-ink: #e9edf5;
+  --t-font: "IBM Plex Sans Arabic", "Cairo", sans-serif;
+  --t-display: "IBM Plex Sans Arabic", "Cairo", sans-serif;
+  --t-radius: 6px;
+  --t-radius-lg: 10px;
+}
+
+/* ── Souq: gifts and handmade. A market stall: awning edge, pointed arches, gift-tag prices ── */
+[data-theme="souq"] {
+  --main-color: #5e3fa8;
+  --second-color: #5e3fa8;
+  --main-background: #241b3f;
+  --t-bg: #f4f1f8;
+  --t-surface: #ffffff;
+  --t-ink: #241b3f;
+  --t-muted: #645c80;
+  --t-line: #ddd4ea;
+  --t-accent-ink: #ffffff;
+  --t-highlight: #f0b43c;
+  --t-header-bg: #241b3f;
+  --t-header-ink: #f4f1f8;
+  --t-footer-bg: #241b3f;
+  --t-footer-ink: #e3dcee;
+  --t-font: "Tajawal", "Cairo", sans-serif;
+  --t-display: "Baloo Bhaijaan 2", "Tajawal", sans-serif;
+  --t-radius: 12px;
+  --t-radius-lg: 20px;
+  --t-radius-ctl: 999px;
+  --t-radius-field: 999px;
+  --t-photo: 4 / 5;
+}
+
+/* ── Fashion: clothing. Black on white, heavy wordmark, edge-to-edge tall photos, no frames ── */
+[data-theme="fashion"] {
+  --main-color: #111111;
+  --second-color: #111111;
+  --main-background: #ffffff;
+  --t-bg: #ffffff;
+  --t-surface: #ffffff;
+  --t-soft: #f2f2f0;
+  --t-ink: #111111;
+  --t-muted: #626262;
+  --t-line: #dededb;
+  --t-accent-ink: #ffffff;
+  --t-highlight: #ffffff;
+  --t-highlight-ink: #111111;
+  --t-header-bg: #ffffff;
+  --t-header-ink: #111111;
+  --t-footer-bg: #111111;
+  --t-footer-ink: #dededb;
+  --t-font: "Almarai", "Cairo", sans-serif;
+  --t-display: "Almarai", "Cairo", sans-serif;
+  --t-display-weight: 800;
+  --t-display-leading: 1.2;
+  --t-radius: 0px;
+  --t-radius-lg: 0px;
+  --t-photo: 3 / 4;
+}
+
+/* ── Furniture: furniture and decor. A showroom: plaster walls, walnut, wide rooms, light large type ── */
+[data-theme="furniture"] {
+  --main-color: #7a4b2e;
+  --second-color: #7a4b2e;
+  --main-background: #ebebe7;
+  --t-bg: #ebebe7;
+  --t-surface: #ffffff;
+  --t-soft: #dfdfd9;
+  --t-ink: #26231f;
+  --t-muted: #5c584f;
+  --t-line: #d3d2ca;
+  --t-accent-ink: #ffffff;
+  --t-highlight: #e3bd8a;
+  --t-header-bg: #ebebe7;
+  --t-header-ink: #26231f;
+  --t-footer-bg: #26231f;
+  --t-footer-ink: #dcdad2;
+  --t-font: "Readex Pro", "Cairo", sans-serif;
+  --t-display: "Readex Pro", "Cairo", sans-serif;
+  --t-display-weight: 300;
+  --t-display-leading: 1.4;
+  --t-radius: 3px;
+  --t-radius-lg: 4px;
+  --t-radius-ctl: 999px;
+  --t-photo: 4 / 3;
+}
+
+/* ── Bistro: bakery, café, restaurant. The printed menu: names, dotted leaders, prices ── */
+[data-theme="bistro"] {
+  --main-color: #2f7a4f;
+  --second-color: #2f7a4f;
+  --main-background: #1f2a24;
+  --t-bg: #f1f4ef;
+  --t-surface: #ffffff;
+  --t-ink: #1f2a24;
+  --t-muted: #55625a;
+  --t-line: #cfd9cc;
+  --t-accent-ink: #ffffff;
+  --t-highlight: #f2b33d;
+  --t-header-bg: #1f2a24;
+  --t-header-ink: #f1f4ef;
+  --t-footer-bg: #1f2a24;
+  --t-footer-ink: #d9e1d6;
+  --t-font: "Cairo", sans-serif;
+  --t-display: "El Messiri", "Cairo", sans-serif;
+  --t-radius: 12px;
+  --t-radius-lg: 18px;
+  --t-radius-ctl: 999px;
+}
+
+/* ── Street: fast food. The loud poster: outlines, checker band, sticker prices ── */
+[data-theme="street"] {
+  --main-color: #d62839;
+  --second-color: #d62839;
+  --main-background: #ffb703;
+  --t-bg: #fff9ec;
+  --t-surface: #ffffff;
+  --t-ink: #1b1b3a;
+  --t-muted: #55557a;
+  --t-line: #1b1b3a;
+  --t-accent-ink: #ffffff;
+  --t-highlight: #ffb703;
+  --t-header-bg: #ffb703;
+  --t-header-ink: #1b1b3a;
+  --t-footer-bg: #1b1b3a;
+  --t-footer-ink: #fff9ec;
+  --t-font: "Cairo", sans-serif;
+  --t-display: "Lalezar", "Cairo", sans-serif;
+  --t-display-weight: 400;
+  --t-display-leading: 1.1;
+  --t-radius: 10px;
+  --t-radius-lg: 14px;
+  --t-photo: 4 / 3;
+}
+
+/* ── Every page of every theme ───────────────────────────────────────────────── */
+html:not([data-theme="classic"]) body {
+  background: var(--t-bg);
+  color: var(--t-ink);
+  font-family: var(--t-font);
+  -webkit-font-smoothing: antialiased;
+}
+html:not([data-theme="classic"]) :is(h1, h2, h3) { font-family: var(--t-display); }
+html:not([data-theme="classic"]) :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--t-focus);
   outline-offset: 2px;
 }
+
+.ct-wrap {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: var(--t-gutter, 1rem);
+}
+
+.ct-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--t-sp-2);
+  min-height: var(--t-ctl);
+  padding: 0.5rem 1.5rem;
+  border: 2px solid var(--main-color);
+  border-radius: var(--t-radius-ctl);
+  background: var(--main-color);
+  color: var(--t-accent-ink);
+  font-weight: 700;
+  font-size: var(--t-text-md);
+  line-height: 1.4;
+  text-align: center;
+  cursor: pointer;
+  transition: filter 150ms ease, transform 150ms var(--t-ease), background-color 150ms ease, color 150ms ease;
+}
+.ct-btn:hover { filter: brightness(0.92); }
+.ct-btn:active { transform: scale(0.98); }
+.ct-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.ct-field {
+  width: 100%;
+  min-height: var(--t-ctl);
+  padding: 0.5rem 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--t-ink) 45%, var(--t-surface));
+  border-radius: var(--t-radius-field);
+  background-color: var(--t-surface);
+  color: var(--t-ink);
+  font: inherit;
+  font-size: 1rem; /* below 16px iPhones zoom the page when the field is tapped */
+}
+.ct-field::placeholder { color: var(--t-muted); opacity: 1; }
 
 /* ── Theme preview bar (owner only, from the dashboard) ──────────────────────── */
 .ct-preview-bar {
@@ -461,14 +448,4 @@ html.ct-motion [data-reveal][data-revealed="in"] {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
-}
-
-/* Footer store name: the accent is too dark on the dark footers, use the highlight */
-[data-theme]:not([data-theme="classic"]) .ct-footer__name {
-  color: var(--t-highlight);
-  font-family: var(--t-display);
-  font-size: 1rem;
-}
-@media (max-width: 639px) {
-  .ct-preview-bar__more { display: none; }
 }

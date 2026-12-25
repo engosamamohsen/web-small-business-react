@@ -9,7 +9,8 @@ import SubCategories from "@/components/Categories/SubCategoriesLazy";
 import { revealProps } from "@/components/motion/scroll-reveal";
 import type { ThemeLayout } from "@/themes/registry";
 import "./themed.css";
-import { storeImageProps } from "@/lib/responsive-image";
+import { isBrokenImage, storeImageProps } from "@/lib/responsive-image";
+import { isPlaceholderImage } from "@/lib/placeholder-image";
 import { categoryPagePath, categoryParam, inPlaceClick, isSelectedCategory } from "@/lib/category/category-param";
 import { selectSubCategory, subCategoryHref, subcategoriesOf, type SubcategoryDisplay } from "@/lib/category/menu-layout";
 import { SubMenuPopover, SubToggle, useSubMenu, useSubMenuId } from "@/components/Categories/SubMenu";
@@ -36,8 +37,26 @@ export function selectCategory(category: CategoryType | null) {
   scrollToProducts({ elementId: "products", top: 140 });
 }
 
+/** A category's photo; without one (or when it fails to load) its first letter on the theme's quiet ground. */
+function CategoryPhoto({ category }: { category: CategoryType }) {
+  const [broken, setBroken] = useState(false);
+  if (broken || isPlaceholderImage(category.icon)) {
+    return <span className="ct-nophoto">{category.name?.trim().charAt(0)}</span>;
+  }
+  return (
+    <img
+      {...storeImageProps(category.icon, "auto, (min-width: 1024px) 320px, 65vw", 400)} // auto: the drawn width, 48px to 320px by theme
+      alt=""
+      loading="lazy"
+      decoding="async"
+      ref={(node) => { if (isBrokenImage(node)) setBroken(true); }}
+      onError={(e) => { if (isBrokenImage(e.currentTarget)) setBroken(true); }}
+    />
+  );
+}
+
 /**
- * Sideways scrolling for a category row (chips, rounds): which ends still have hidden categories, and
+ * Sideways scrolling for a category row (chips, rail): which ends still have hidden categories, and
  * a step to scroll there. Works in RTL (Chrome reports scrollLeft from 0 down to a negative number).
  * The server and the first browser render show no arrows, so hydration matches; they appear once
  * the row is measured.
@@ -90,7 +109,7 @@ const linkProps = (category: CategoryType | null) => ({
   onClick: inPlaceClick(() => selectCategory(category)),
 });
 
-/** Category navigation for the non-classic themes: photo tiles, round photos or a chip bar. */
+/** Category navigation for the non-classic themes: a rail of photos (each theme frames them its way) or a chip bar. */
 export default function CategoryNav({
   categories,
   variant,
@@ -206,43 +225,25 @@ export default function CategoryNav({
       </div>
     ) : (
       <div
-        className={variant === "tiles" ? "ct-tiles" : "ct-rounds"}
-        ref={variant === "tiles" ? undefined : row.ref}
+        className="ct-rail"
+        ref={row.ref}
         role="group"
         aria-label="الأقسام"
         data-reveal-group=""
       >
         {[null, ...categories].map((category, i) => {
-          const base = variant === "tiles" ? "ct-tile" : "ct-round";
           const item = (
             <a
               key={category?.id ?? "all"}
-              className={base}
+              className="ct-cat"
               aria-current={isActive(category) ? "true" : undefined}
               {...cascade(i)}
               {...linkProps(category)}
             >
-              <span className={`${base}__img`}>
-                {category?.icon ? (
-                  <img
-                    {...storeImageProps(
-                      category.icon,
-                      variant === "tiles" ? "(min-width: 1024px) 200px, 45vw" : "96px",
-                      variant === "tiles" ? 400 : 96,
-                    )}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ) : category ? (
-                  <span className="text-xl font-bold">
-                    {category.name?.charAt(0)}
-                  </span>
-                ) : (
-                  <LayoutGrid className="h-6 w-6" aria-hidden="true" />
-                )}
+              <span className="ct-cat__img" aria-hidden="true">
+                {category ? <CategoryPhoto category={category} /> : <LayoutGrid />}
               </span>
-              <span className={`${base}__name`}>
+              <span className="ct-cat__name">
                 {category ? category.name : "الكل"}
               </span>
             </a>
@@ -254,15 +255,11 @@ export default function CategoryNav({
               {toggleFor(category)}
             </span>,
             ...subsAfter(category).map((sub) => (
-              <a key={`${category.id}-${sub.id}`} className={`${base} ct-subitem`} aria-current={subActive(category, sub)} {...subLink(category, sub)}>
-                <span className={`${base}__img`}>
-                  {sub.icon ? (
-                    <img {...storeImageProps(sub.icon, "96px", 96)} alt="" loading="lazy" decoding="async" />
-                  ) : (
-                    <span className="text-lg font-bold">{sub.name?.charAt(0)}</span>
-                  )}
+              <a key={`${category.id}-${sub.id}`} className="ct-cat ct-subitem" aria-current={subActive(category, sub)} {...subLink(category, sub)}>
+                <span className="ct-cat__img" aria-hidden="true">
+                  <CategoryPhoto category={sub} />
                 </span>
-                <span className={`${base}__name`}>{sub.name}</span>
+                <span className="ct-cat__name">{sub.name}</span>
               </a>
             )),
           ];
@@ -272,6 +269,7 @@ export default function CategoryNav({
 
   return (
     <section
+      id="categories"
       className={variant === "chips" ? "ct-chipbar" : "ct-cats"}
       aria-label={title ?? "الأقسام"}
     >
@@ -281,14 +279,11 @@ export default function CategoryNav({
         style={subDisplay === "dropdown" ? { position: "relative" } : undefined}
       >
         {title && (
-          <h2 className="ct-cats__title" {...revealProps()}>
+          <h2 className="ct-title" {...revealProps()}>
             {title}
           </h2>
         )}
-        {variant === "tiles" ? (
-          list
-        ) : (
-          // Sideways row: arrows at the ends that still hide categories, plus a soft fade there
+        {/* Sideways row: arrows at the ends that still hide categories, plus a soft fade there */}
           <div
             className="ct-catrow"
             data-more-start={row.ends.start ? "" : undefined}
@@ -316,7 +311,6 @@ export default function CategoryNav({
               </button>
             )}
           </div>
-        )}
         {subDisplay === "dropdown" && (
           <SubMenuPopover
             id={subMenuId}

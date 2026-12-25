@@ -1,8 +1,8 @@
 "use client";
 
-import { ShoppingCart, ClipboardList, CalendarDays, Menu as MenuIcon } from "lucide-react";
+import { ShoppingCart, ClipboardList, CalendarDays, Menu as MenuIcon, Search } from "lucide-react";
 import Link from "@/components/common/Link";
-import { useState, useCallback, useEffect, lazy, Suspense } from "react";
+import { useState, useCallback, useEffect, useRef, lazy, Suspense } from "react";
 import { useRouter } from "@/lib/navigation";
 import Cookies from "js-cookie";
 
@@ -18,6 +18,8 @@ import { loadPrimeTheme } from "@/styles/primereact-theme-lazy";
 import { bookingEnabled } from "@/lib/booking/enabled";
 import { t as bookingText } from "@/lib/booking/strings";
 import { MENU_OPEN_EVENT, MENU_PANEL_ID, MENU_STATE_EVENT } from "@/lib/category/menu-events";
+import { isPlaceholderImage } from "@/lib/placeholder-image";
+import { isBrokenImage } from "@/lib/responsive-image";
 
 // Lazy-loaded: AuthDialog pulls in the Firebase SDK (~287 KB). Loading it only
 // when the user actually opens the login dialog keeps it out of every page's
@@ -50,6 +52,13 @@ export default function Header({ initialIsLoggedIn = false, settingsData, hideSh
     window.addEventListener(MENU_STATE_EVENT, onState);
     return () => window.removeEventListener(MENU_STATE_EVENT, onState);
   }, [menuButton]);
+  // Phones, every theme but Classic: the search field sits behind the header's search button (shell.css hides the
+  // row until then; Classic always shows it, and Studio, a search-led shop, does too).
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchRow = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (searchOpen) searchRow.current?.querySelector("input")?.focus();
+  }, [searchOpen]);
   // Stays true once the dialog is first opened so the Firebase chunk is fetched
   // on demand (not at page load) and the dialog keeps its open/close animation.
   const [authMounted, setAuthMounted] = useState(false);
@@ -110,10 +119,20 @@ export default function Header({ initialIsLoggedIn = false, settingsData, hideSh
     setShowAuthDialog(true);
   };
 
+  // No logo yet (the platform's "no image" picture), or it failed to load: the themes draw the store's initial
+  // (shell.css); Classic keeps the picture as it is.
+  const [logoFailed, setLogoFailed] = useState(false);
+  const noLogo = Boolean(settings?.logo) && (logoFailed || isPlaceholderImage(settings?.logo));
+
   // The logo link; with the vertical menu its button sits beside it (start side)
   const logoLink = (
-    <Link href="/" aria-label="الذهاب للصفحة الرئيسية" className="flex items-center gap-3">
-      <div className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm">
+    <Link href="/" aria-label="الذهاب للصفحة الرئيسية" className="ct-header__brand flex items-center gap-3">
+      <div
+        className="ct-header__logo relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm"
+        data-initial={noLogo ? settings?.name?.trim().charAt(0) || "S" : undefined}
+        onErrorCapture={(e) => { if (isBrokenImage(e.target as HTMLImageElement)) setLogoFailed(true); }}
+        ref={(node) => { if (isBrokenImage(node?.querySelector("img") ?? null)) setLogoFailed(true); }}
+      >
         {settings?.logo ? (
           <CircleLogo src={settings.logo} size={36} />
         ) : (
@@ -121,7 +140,10 @@ export default function Header({ initialIsLoggedIn = false, settingsData, hideSh
         )}
       </div>
       {settings?.name && (
-        <span className="ct-header__name hidden text-lg font-semibold text-[var(--main-font-color)] sm:block">
+        <span
+          data-long={settings.name.trim().length > 9 || undefined}
+          className="ct-header__name hidden text-lg font-semibold text-[var(--main-font-color)] sm:block"
+        >
           {settings.name}
         </span>
       )}
@@ -131,12 +153,12 @@ export default function Header({ initialIsLoggedIn = false, settingsData, hideSh
   return (
     <>
       <header className="ct-header sticky top-0 z-40 border-b border-black/5 bg-[var(--main-background)]/90 backdrop-blur supports-[backdrop-filter]:backdrop-blur">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between gap-4">
+        <div className="ct-header__inner mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="ct-header__bar flex h-16 items-center justify-between gap-4">
             {menuButton ? (
               // Vertical menu: its button on the start side, before the logo (right in Arabic, left in English),
               // the same side the panel slides in from (menu.css, inset-inline-start)
-              <div className="flex items-center gap-3">
+              <div className="ct-header__start flex items-center gap-3">
                 <button
                   type="button"
                   className="ct-header__menu"
@@ -158,7 +180,7 @@ export default function Header({ initialIsLoggedIn = false, settingsData, hideSh
 
             {/* Search */}
             {!hideShop && (
-              <div className="hidden flex-1 md:flex md:justify-center">
+              <div className="ct-header__search hidden flex-1 md:flex md:justify-center">
                 <div className="w-full max-w-md">
                   <SearchBar />
                 </div>
@@ -166,7 +188,18 @@ export default function Header({ initialIsLoggedIn = false, settingsData, hideSh
             )}
 
             {/* Right side */}
-            <div className="flex items-center gap-3">
+            <div className="ct-header__actions flex items-center gap-3">
+              {!hideShop && (
+                <button
+                  type="button"
+                  className="ct-header__icon ct-header__searchbtn hidden"
+                  aria-label={searchOpen ? "إغلاق البحث" : "ابحث عن منتج"}
+                  aria-expanded={searchOpen}
+                  onClick={() => setSearchOpen((open) => !open)}
+                >
+                  <Search className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
               {/* Dark mode for visitors: only when the store owner turned it on (src/lib/color-mode) */}
               <ModeToggle />
               {showBooking && (
@@ -193,13 +226,13 @@ export default function Header({ initialIsLoggedIn = false, settingsData, hideSh
               {!hideShop && (
                 <Link
                   href={!storeConfig.canAuthenticate || isLoggedIn ? "/shop/cart" : "#"}
-                  className="ct-header__icon relative flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm transition hover:shadow-md"
+                  className="ct-header__icon ct-header__cart relative flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm transition hover:shadow-md"
                   aria-label="سلة المشتريات"
                   onClick={handleCartClick}
                 >
                   <ShoppingCart className="h-4 w-4 text-[var(--second-font-color)]" />
                   {cartCount > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-[var(--main-color)] px-[3px] text-[10px] font-semibold text-white">
+                    <span className="ct-header__count absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-[var(--main-color)] px-[3px] text-[10px] font-semibold text-white">
                       {cartCount > 99 ? "99+" : cartCount}
                     </span>
                   )}
@@ -214,7 +247,7 @@ export default function Header({ initialIsLoggedIn = false, settingsData, hideSh
 
           {/* Mobile search */}
           {!hideShop && (
-            <div className="pb-3 pt-1 md:hidden">
+            <div ref={searchRow} className="ct-header__searchrow pb-3 pt-1 md:hidden" data-open={searchOpen ? "" : undefined}>
               <SearchBar />
             </div>
           )}

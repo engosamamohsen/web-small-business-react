@@ -73,7 +73,7 @@ export default function RegisterForm({
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="my-8 w-[350px] max-w-full space-y-6"
+      className="ct-in ct-auth my-8 w-[350px] max-w-full space-y-6"
       dir="rtl"
     >
       <div className="flex w-full flex-col items-center justify-center gap-2 text-center">
@@ -104,11 +104,12 @@ export default function RegisterForm({
           <div className="mt-1">
             <InputText
               id="name"
+              autoComplete="name"
               {...register("name")}
-              className="w-full rounded-md border border-gray-400 px-2 py-3"
+              className="ct-in-field w-full rounded-md border border-gray-400 px-2 py-3"
             />
             {errors.name && (
-              <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
+              <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">{errors.name.message}</p>
             )}
           </div>
         </div>
@@ -124,11 +125,13 @@ export default function RegisterForm({
             <InputText
               id="email"
               type="email"
+              inputMode="email"
+              autoComplete="email"
               {...register("email")}
-              className="w-full rounded-md border border-gray-400 px-2 py-3"
+              className="ct-in-field w-full rounded-md border border-gray-400 px-2 py-3"
             />
             {errors.email && (
-              <p className="mt-1 text-sm text-red-600">
+              <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
                 {errors.email.message}
               </p>
             )}
@@ -144,12 +147,14 @@ export default function RegisterForm({
           <div className="mt-1">
             <InputText
               id="phone"
-              type="text"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
               {...register("phone")}
-              className="w-full rounded-md border border-gray-400 px-2 py-3"
+              className="ct-in-field w-full rounded-md border border-gray-400 px-2 py-3"
             />
             {errors.phone && (
-              <p className="mt-1 text-sm text-red-600">
+              <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
                 {errors.phone.message}
               </p>
             )}
@@ -174,12 +179,13 @@ export default function RegisterForm({
               ptOptions={{ mergeSections: true, mergeProps: true }}
               toggleMask
               feedback={false}
-              className="password flex w-full items-center justify-stretch"
+              autoComplete="new-password"
+              className="ct-in-pass password flex w-full items-center justify-stretch"
               inputClassName="w-full px-2 py-3 rounded-md border border-gray-400 min-w-full rounded-md border border-gray-400"
             />
 
             {errors.password && (
-              <p className="mt-1 text-sm text-red-600">
+              <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
                 {errors.password.message}
               </p>
             )}
@@ -202,11 +208,12 @@ export default function RegisterForm({
               toggleMask
               onChange={(e) => setValue("confirmPassword", e.target.value)}
               feedback={false}
-              className="password w-full"
+              autoComplete="new-password"
+              className="ct-in-pass password w-full"
               inputClassName="w-full px-2 py-3 rounded-md border border-gray-400 min-w-full rounded-md border border-gray-400"
             />
             {errors.confirmPassword && (
-              <p className="mt-1 text-sm text-red-600">
+              <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
                 {errors.confirmPassword.message}
               </p>
             )}
@@ -218,13 +225,13 @@ export default function RegisterForm({
         <Button
           type="submit"
           label="إنشاء حساب"
-          className="w-full bg-[var(--main-color)] py-4 text-white"
+          className="ct-in-btn w-full bg-[var(--main-color)] py-4 text-white"
           loading={loading}
           disabled={loading}
         />
       </div>
 
-      <div className="text-center">
+      <div className="ct-auth__links text-center">
         <div className="flex w-full justify-center gap-1 text-sm text-black">
           <span> هل لديك حساب بالفعل ؟</span>
           {onSwitchToLogin ? (

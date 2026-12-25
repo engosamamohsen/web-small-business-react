@@ -1,0 +1,352 @@
+/*
+ * The frame around every page in every theme but Classic: header, phone tab bar, floating buttons, footer.
+ * Tokens: themes.css. The same components draw Classic with their own Tailwind classes, so every rule here is scoped
+ * with html:not([data-theme="classic"]) or a theme's own html[data-theme="…"]. 768 to 1023px (tablets) keep the
+ * phone tab bar; from 1024px the floating buttons sit in the page's side padding (--t-gutter).
+ */
+
+/* ── Header ──────────────────────────────────────────────────────────────────── */
+html:not([data-theme="classic"]) {
+  --t-header-h: 3.75rem;
+  /* Jumping to a section (#products, #categories) stops under the sticky header */
+  scroll-padding-top: calc(var(--t-header-h) + 1rem);
+}
+@media (min-width: 1024px) { html:not([data-theme="classic"]) { --t-header-h: 4.5rem; } }
+
+html:not([data-theme="classic"]) .ct-header {
+  background: var(--t-header-bg);
+  color: var(--t-header-ink);
+  border-bottom: 1px solid color-mix(in srgb, var(--t-header-ink) 14%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html:not([data-theme="classic"]) .ct-header__inner { max-width: 1400px; padding-inline: var(--t-gutter); }
+html:not([data-theme="classic"]) .ct-header__bar { height: var(--t-header-h); gap: var(--t-sp-3); }
+html:not([data-theme="classic"]) :is(.ct-header__start, .ct-header__brand) { min-width: 0; gap: 0.625rem; }
+html:not([data-theme="classic"]) .ct-header__brand { min-height: var(--t-ctl); }
+html:not([data-theme="classic"]) .ct-header__name {
+  unicode-bidi: plaintext; /* a long English name is cut at its end, not its start */
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--t-header-ink);
+  font-family: var(--t-display);
+  font-size: 1.125rem;
+  font-weight: var(--t-display-weight);
+  line-height: 1.6;
+}
+@media (min-width: 1024px) { html:not([data-theme="classic"]) .ct-header__name { font-size: 1.375rem; } }
+/* A name too long for one line beside three buttons takes two small lines on phones instead of being cut */
+@media (max-width: 639.98px) {
+  html[data-theme]:not([data-theme="classic"]) .ct-header__name[data-long] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 1rem;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  html[data-theme]:is([data-theme="salon"], [data-theme="glow"]) .ct-header__name[data-long] { font-size: 1.1875rem; line-height: 1.15; }
+}
+
+/* The logo; a store without one gets its initial on the accent */
+html:not([data-theme="classic"]) .ct-header__logo { flex: none; width: 2.5rem; height: 2.5rem; border-radius: var(--t-radius); box-shadow: none; }
+html:not([data-theme="classic"]) .ct-header__logo > div { width: 100% !important; height: 100% !important; border-radius: inherit; }
+html:not([data-theme="classic"]) .ct-header__logo[data-initial] { background: var(--main-color); color: var(--t-accent-ink); }
+html:not([data-theme="classic"]) .ct-header__logo[data-initial] > * { display: none; }
+html:not([data-theme="classic"]) .ct-header__logo[data-initial]::before { content: attr(data-initial); font: 700 1.25rem/1 var(--t-display); }
+
+/* Every control in the header: 44px, drawn in the header's own ink */
+html:not([data-theme="classic"]) .ct-header__actions { flex: none; gap: 0.125rem; }
+html:not([data-theme="classic"]) :is(.ct-header__icon, .ct-header__menu, .ct-header__login) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--t-ctl);
+  height: var(--t-ctl);
+  border: 0;
+  border-radius: var(--t-radius-ctl);
+  background: transparent;
+  color: var(--t-header-ink);
+  box-shadow: none;
+  transition: background-color 150ms ease;
+}
+html:not([data-theme="classic"]) :is(.ct-header__icon, .ct-header__menu, .ct-header__login):hover {
+  background: color-mix(in srgb, var(--t-header-ink) 10%, transparent);
+  opacity: 1;
+}
+html:not([data-theme="classic"]) .ct-header :focus-visible { outline-color: var(--t-header-ink); }
+html:not([data-theme="classic"]) :is(.ct-header__icon, .ct-header__menu, .ct-header__login) > svg { width: 1.375rem; height: 1.375rem; color: inherit; stroke-width: 1.75; }
+html:not([data-theme="classic"]) .ct-header__menu { margin-inline-start: -0.625rem; }
+html:not([data-theme="classic"]) .ct-header__book { padding-inline: 0.75rem; }
+html:not([data-theme="classic"]) .ct-header__count {
+  top: 0.125rem;
+  right: auto;
+  inset-inline-end: 0.125rem;
+  height: 1.125rem;
+  min-width: 1.125rem;
+  background: var(--main-color);
+  color: var(--t-accent-ink);
+  font-size: 0.6875rem;
+  box-shadow: 0 0 0 2px var(--t-header-bg);
+}
+html:not([data-theme="classic"]) .ct-header__usermenu { background: var(--t-surface); color: var(--t-ink); border-radius: var(--t-radius-lg); box-shadow: var(--t-shadow-2); }
+html:not([data-theme="classic"]) .ct-header__usermenu :is(a, button) { min-height: var(--t-ctl); font-size: var(--t-text-md); }
+
+/* Search */
+html:not([data-theme="classic"]) .ct-search { max-width: none; }
+html:not([data-theme="classic"]) .ct-search__box {
+  min-height: var(--t-ctl);
+  padding-block: 0;
+  border-radius: var(--t-radius-field);
+  background: var(--t-surface);
+  color: var(--t-ink);
+  box-shadow: none;
+}
+html:not([data-theme="classic"]) .ct-search__box > svg { width: 1.125rem; height: 1.125rem; color: var(--t-muted); }
+html:not([data-theme="classic"]) .ct-search__box:focus-within { box-shadow: 0 0 0 2px var(--t-focus); }
+html:not([data-theme="classic"]) .ct-search input { min-height: var(--t-ctl); background: transparent; color: var(--t-ink); font-size: 1rem; outline: none; }
+html:not([data-theme="classic"]) .ct-search input::placeholder { color: var(--t-muted); opacity: 1; }
+html:not([data-theme="classic"]) .ct-search input::-webkit-search-cancel-button { display: none; }
+html:not([data-theme="classic"]) .ct-search__clear { display: grid; place-items: center; width: var(--t-ctl); height: var(--t-ctl); margin-inline-end: -0.75rem; color: var(--t-muted); }
+html:not([data-theme="classic"]) .ct-search__x { display: block; }
+html:not([data-theme="classic"]) .ct-search__panel {
+  inset-inline: 0;
+  width: auto;
+  overflow: hidden;
+  border-radius: var(--t-radius-lg);
+  background: var(--t-surface);
+  color: var(--t-ink);
+  box-shadow: 0 0 0 1px var(--t-line), var(--t-shadow-2);
+}
+html:not([data-theme="classic"]) .ct-search__panel ul { max-height: min(24rem, 60vh); }
+html:not([data-theme="classic"]) .ct-search__panel :is(p, span) { font-size: var(--t-text-sm); }
+@media (min-width: 768px) {
+  html:not([data-theme="classic"]) .ct-header__searchbtn { display: none; }
+}
+@media (max-width: 767px) {
+  html:not([data-theme="classic"]) .ct-header__searchrow { padding: 0 0 0.625rem; }
+  html:not([data-theme="classic"]):not([data-theme="studio"]) .ct-header__searchrow:not([data-open]) { display: none; }
+  html[data-theme="studio"] .ct-header__searchbtn { display: none; }
+}
+
+/* The owner's preview bar is sticky too: the header stops under it, not behind it */
+@media (max-width: 639px) { .ct-preview-bar__more { display: none; } }
+html:not([data-theme="classic"]) body:has(.ct-preview-bar) .ct-header { top: 2.25rem; }
+
+/* ── Phone and tablet tab bar (src/layouts/ShopTabBar.astro) ─────────────────── */
+.ct-tabbar { display: none; }
+@media (max-width: 1023px) {
+  .ct-tabbar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 45;
+    display: flex;
+    justify-content: center;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--t-line);
+    background: var(--t-surface);
+    color: var(--t-ink);
+  }
+  .ct-tab {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    min-width: 0;
+    max-width: 8rem;
+    height: 3.5rem;
+    color: var(--t-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .ct-tab__icon { position: relative; display: block; }
+  .ct-tab[aria-current="page"] { color: var(--t-accent-text); }
+  .ct-tab[aria-current="page"]::before { content: ""; position: absolute; top: -1px; inset-inline: 25%; height: 3px; background: var(--t-accent-text); }
+  html:not([data-theme="classic"]) .ct-tab:focus-visible { outline-offset: -3px; }
+  .ct-tab__count {
+    position: absolute;
+    top: -0.375rem;
+    inset-inline-start: 60%;
+    min-width: 1.125rem;
+    padding-inline: 0.25rem;
+    border-radius: 999px;
+    background: var(--main-color);
+    color: var(--t-accent-ink);
+    font-size: 0.6875rem;
+    line-height: 1.125rem;
+    text-align: center;
+  }
+  /* What the bar already offers is not repeated in the header or floating over the products */
+  /* The product page has its buy bar there; a round button above it covered the description */
+  html:not([data-theme="classic"]) body:has(.ct-buybar-space) [data-floating-helper] { display: none; }
+  html:not([data-theme="classic"]) body:has(.ct-buybar-space) .ct-buybar-space { height: 120px; }
+  body:has(.ct-tabbar) :is(.ct-header__cart, [data-floating-helper], [data-floating-whatsapp]) { display: none; }
+  html:not([data-theme="classic"]) body:has(.ct-tabbar):not(:has(.gl-bar[data-on], .br-bar[data-on])) footer.ct-footer { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px)); }
+  /* Glow and Barber: their own "book" bar takes its place once a service is picked */
+  body:has(.gl-bar[data-on], .br-bar[data-on]) .ct-tabbar { display: none; }
+  /* Out of the way while the phone's keyboard is up */
+  body:has(.ct-tabbar):has(:is(input, textarea):not([type="checkbox"], [type="radio"]):focus) .ct-tabbar { display: none; }
+}
+
+/* ── Floating buttons ────────────────────────────────────────────────────────────
+ * Where there is no tab bar. From 1024px they are 44px rounds standing one above the other in the page's side
+ * padding, so they never cover a product; the helper's words appear beside it on hover and focus. */
+@media (min-width: 1024px) {
+  html:not([data-theme="classic"]) :is([data-floating-helper], [data-floating-whatsapp]) {
+    left: 0.5rem;
+    right: auto;
+    width: var(--t-ctl);
+    height: var(--t-ctl);
+    padding: 0;
+    justify-content: center;
+    box-shadow: 0 4px 14px -4px rgb(0 0 0 / 0.4);
+    transform: none;
+  }
+  html:not([data-theme="classic"]) [data-floating-whatsapp] { bottom: 1rem; }
+  html:not([data-theme="classic"]) [data-floating-helper] { bottom: 1rem; }
+  html:not([data-theme="classic"]) body:has([data-floating-whatsapp]) [data-floating-helper] { bottom: 4.25rem; }
+  html:not([data-theme="classic"]) [data-floating-helper] > span {
+    position: absolute;
+    left: calc(100% + 0.5rem);
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--t-radius);
+    background: var(--t-ink);
+    color: var(--t-bg);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease;
+  }
+  html:not([data-theme="classic"]) [data-floating-helper]:is(:hover, :focus-visible) > span { opacity: 1; }
+  html:not([data-theme="classic"]) body:has([data-floating-helper], [data-floating-whatsapp]) footer.ct-footer { padding-bottom: 0; }
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────────────── */
+html:not([data-theme="classic"]) .ct-footer {
+  margin-top: var(--t-sp-7);
+  border: 0;
+  background: var(--t-footer-bg);
+  color: var(--t-footer-ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html:not([data-theme="classic"]) .ct-footer__inner { max-width: 1400px; padding: var(--t-sp-6) var(--t-gutter) var(--t-sp-5); }
+html:not([data-theme="classic"]) .ct-footer__brand { align-items: flex-start; gap: var(--t-sp-4); }
+html:not([data-theme="classic"]) .ct-footer__logo { flex: none; width: 3rem; height: 3rem; border-radius: var(--t-radius); background: #fff; }
+html:not([data-theme="classic"]) .ct-footer__logo[data-placeholder] { display: none; }
+html:not([data-theme="classic"]) .ct-footer__name { color: var(--t-footer-ink); font-family: var(--t-display); font-size: 1.5rem; font-weight: var(--t-display-weight); line-height: 1.4; }
+html:not([data-theme="classic"]) .ct-footer :is(p, span, a, .ct-footer__contact, .ct-footer__row) { color: inherit; font-size: var(--t-text-sm); }
+html:not([data-theme="classic"]) .ct-footer__about { max-width: 34rem; line-height: 1.8; opacity: 0.85; }
+html:not([data-theme="classic"]) .ct-footer__contact { align-items: center; }
+html:not([data-theme="classic"]) .ct-footer__contact svg { width: 1rem; height: 1rem; margin: 0; }
+html:not([data-theme="classic"]) .ct-footer :is(.ct-footer__contact, .ct-footer__links) a { display: inline-flex; align-items: center; min-height: var(--t-ctl); }
+html:not([data-theme="classic"]) .ct-footer a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+html:not([data-theme="classic"]) .ct-footer a:focus-visible { outline-color: currentColor; }
+html:not([data-theme="classic"]) .ct-footer__social a { width: var(--t-ctl); height: var(--t-ctl); border-radius: var(--t-radius-ctl); border-color: color-mix(in srgb, currentColor 35%, transparent); }
+html:not([data-theme="classic"]) .ct-footer__bottom { margin-top: var(--t-sp-5); border-color: color-mix(in srgb, currentColor 18%, transparent); }
+html:not([data-theme="classic"]) .ct-footer__links { gap: 0 var(--t-sp-5); }
+/* The app's version number is for us, not for shoppers */
+html:not([data-theme="classic"]) .ct-footer__version { display: none; }
+html:not([data-theme="classic"]) .ct-footer__powered { margin-top: var(--t-sp-2); }
+html:not([data-theme="classic"]) .ct-footer__powered :is(a, span) { font-size: var(--t-text-xs); }
+@media (max-width: 767px) {
+  html:not([data-theme="classic"]) .ct-footer__row { align-items: stretch; flex-direction: column-reverse; }
+  html:not([data-theme="classic"]) .ct-footer__links { display: grid; grid-template-columns: 1fr 1fr; justify-items: start; }
+}
+
+/* ── Each theme's own frame ──────────────────────────────────────────────────── */
+/* Studio: search leads, as in a large catalogue; the field is part of the page, not a floating pill */
+html[data-theme="studio"] .ct-search__box { background: var(--t-soft); }
+html[data-theme="studio"] .ct-header__search > div { max-width: 40rem; }
+
+/* Souq: the header is the stall's awning, with a scalloped edge hanging over the page */
+html[data-theme="souq"] .ct-header { border-bottom: 0; }
+html[data-theme="souq"] .ct-header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% - 1px);
+  height: 0.75rem;
+  background: radial-gradient(circle at 50% 0, var(--t-header-bg) 0.6875rem, transparent 0.75rem) 50% 0 / 1.5rem 100% repeat-x;
+  pointer-events: none;
+}
+html[data-theme="souq"] .ct-header__count { background: var(--t-highlight); color: #241b3f; }
+html[data-theme="souq"] .ct-header__logo[data-initial] { background: var(--t-highlight); color: #241b3f; }
+
+/* Fashion: the shop's name in the middle, like a wordmark; search and menu on one side, bag on the other */
+html[data-theme="fashion"] .ct-header__bar { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); }
+html[data-theme="fashion"] .ct-header__start { display: contents; }
+html[data-theme="fashion"] .ct-header__menu { grid-area: 1 / 1; justify-self: start; }
+html[data-theme="fashion"] .ct-header__brand { grid-area: 1 / 2; }
+html[data-theme="fashion"] .ct-header__search { grid-area: 1 / 1; justify-self: start; width: 15rem; }
+html[data-theme="fashion"] .ct-header__menu ~ .ct-header__search, html[data-theme="fashion"] .ct-header__start ~ .ct-header__search { margin-inline-start: 3rem; }
+html[data-theme="fashion"] .ct-header__actions { grid-area: 1 / 3; justify-self: end; }
+html[data-theme="fashion"] .ct-header__logo[data-initial] { display: none; }
+html[data-theme="fashion"] .ct-header__name { font-size: 1.375rem; }
+@media (min-width: 1024px) { html[data-theme="fashion"] .ct-header__name { font-size: 1.875rem; } }
+html[data-theme="fashion"] .ct-search__box { padding-inline: 0; border-bottom: 1px solid var(--t-ink); background: transparent; box-shadow: none; }
+html[data-theme="fashion"] .ct-search__box:focus-within { box-shadow: 0 2px 0 var(--t-ink); }
+html[data-theme="fashion"] .ct-header__search .ct-search__panel { width: 24rem; inset-inline-end: auto; }
+
+/* Furniture: no bar at all, the wall simply continues; a light, wide name */
+html[data-theme="furniture"] .ct-header { border-bottom-color: transparent; }
+html[data-theme="furniture"] .ct-header__name { font-size: 1.375rem; }
+@media (min-width: 1024px) { html[data-theme="furniture"] .ct-header__name { font-size: 1.75rem; } }
+html[data-theme="furniture"] .ct-search__box { border-radius: 999px; background: color-mix(in srgb, var(--t-surface) 65%, transparent); }
+
+/* Bistro: a menu's double rule under the dark cover */
+html[data-theme="bistro"] .ct-header { border-bottom: 0; box-shadow: inset 0 -5px 0 var(--t-header-bg), inset 0 -6px 0 color-mix(in srgb, var(--t-highlight) 70%, transparent); }
+html[data-theme="bistro"] .ct-header__name { font-size: 1.375rem; line-height: 1.8; }
+html[data-theme="bistro"] .ct-header__count { background: var(--t-highlight); color: #1f2a24; }
+html[data-theme="bistro"] .ct-footer__name { color: var(--t-highlight); }
+
+/* Street: checker band under the mustard header, like a diner counter */
+html[data-theme="street"] .ct-header { border-bottom: 0; }
+html[data-theme="street"] .ct-header::after {
+  content: "";
+  display: block;
+  height: 0.75rem;
+  background: repeating-conic-gradient(#1b1b3a 0 25%, #fff9ec 0 50%) 50% 0 / 0.75rem 0.75rem;
+}
+html[data-theme="street"] .ct-header__name { font-size: 1.625rem; line-height: 1.3; }
+@media (min-width: 1024px) { html[data-theme="street"] .ct-header__name { font-size: 2rem; } }
+html[data-theme="street"] .ct-search__box { border: 2px solid #1b1b3a; }
+html[data-theme="street"] .ct-tabbar { border-top: 3px solid var(--t-ink); }
+html[data-theme="street"] .ct-footer__name { color: var(--t-highlight); font-size: 2rem; }
+
+/* Salon: ivory glass, serif name; paper grain over the page */
+html[data-theme="salon"] .ct-header {
+  background: color-mix(in srgb, var(--t-header-bg) 92%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
+}
+html[data-theme="salon"] .ct-header__name { font-size: 1.625rem; line-height: 1.2; }
+html[data-theme="salon"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Glow and Barber (approved 2026-12-24): their header keeps its look */
+html:is([data-theme="glow"], [data-theme="barber"]) .ct-header { border-bottom: 0; }
+html[data-theme="glow"] .ct-header__icon { background: var(--t-surface); color: var(--t-ink); }
+html[data-theme="barber"] .ct-header__icon { background: #fff; color: #14263a; }
+html:is([data-theme="glow"], [data-theme="barber"]) .ct-header__actions { gap: 0.5rem; }
+html[data-theme="glow"] .ct-header__name { font-size: 1.5rem; }
+html[data-theme="barber"] .ct-header__name { font-size: 1.4rem; }
+html:is([data-theme="salon"], [data-theme="glow"], [data-theme="barber"]) .ct-footer { margin-top: 0; }
+html[data-theme="glow"] .ct-footer__name { color: var(--t-highlight); }
+html[data-theme="barber"] .ct-footer__name { color: #ff9d94; }

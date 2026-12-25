@@ -2,7 +2,7 @@
 // products that scroll sideways. Title on the start side (right in Arabic), "More" on the end side. Rendered on the
 // server (crawlable links), hydrated for the add-to-cart buttons. Classic uses its own card, the themes the themed one.
 import { Product } from "@/components/Product/Product";
-import { ThemedCard } from "@/components/Themed/ThemedProducts";
+import { ThemedCard, ThemedMenuRow } from "@/components/Themed/ThemedProducts";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -14,6 +14,7 @@ import {
     type HomeSectionsData,
 } from "@/lib/home-sections";
 import type { ProductType } from "@/lib/types";
+import type { ThemeLayout } from "@/themes/registry";
 
 function Row({
     id,
@@ -23,6 +24,8 @@ function Row({
     classic,
     defaultImage,
     offers = false,
+    layout = "grid",
+    eagerCards = 0,
 }: {
     id: string;
     title: string;
@@ -31,7 +34,12 @@ function Row({
     classic: boolean;
     defaultImage?: string;
     offers?: boolean;
+    /** "menu" (Bistro): the row is a printed menu section, not a strip of cards that scrolls sideways. */
+    layout?: ThemeLayout["products"];
+    /** The first row: its first cards are on a phone's first screen, so their photos don't wait. */
+    eagerCards?: number;
 }) {
+    const menu = !classic && layout === "menu";
     const headingId = `${id}-title`;
     const strip = useRef<HTMLUListElement>(null);
     // Arrows for a mouse (touch screens swipe): shown only once the row is wider than the page, each one
@@ -85,13 +93,15 @@ function Row({
                     <ChevronLeft size={18} aria-hidden="true" />
                 </a>
             </div>
-            <ul className="ct-homesec__strip" role="list" id={`${id}-strip`} ref={strip}>
-                {row.products.map((product: ProductType) => (
+            <ul className={menu ? "ct-menu__list" : "ct-homesec__strip"} role="list" id={`${id}-strip`} ref={strip}>
+                {row.products.map((product: ProductType, i) => (
                     <li className="ct-homesec__item" key={product.id}>
                         {classic ? (
                             <Product product={product} defaultImage={defaultImage} />
+                        ) : menu ? (
+                            <ThemedMenuRow product={product} defaultImage={defaultImage} cascade={null} />
                         ) : (
-                            <ThemedCard product={product} defaultImage={defaultImage} cascade={null} />
+                            <ThemedCard product={product} defaultImage={defaultImage} cascade={null} eager={i < eagerCards} />
                         )}
                     </li>
                 ))}

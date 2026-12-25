@@ -1,0 +1,503 @@
+/*
+ * Inner pages of every theme but Classic: product, cart, checkout, orders, account, sign-in and their dialogs.
+ * (Booking, reviews and policy pages have their own files: booking.css, reviews.css, policy-pages.css.)
+ *
+ * The components keep their original Tailwind classes, because those ARE the Classic theme, which must stay
+ * pixel-identical. They also carry `ct-…` hooks; everything here restyles the hooks from the theme tokens
+ * (themes.css), scoped to html[data-theme]:not([data-theme="classic"]). The extra attribute lets these rules win over
+ * dark-mode.css in whatever order the files load. Loaded by Layout.astro and by the sign-in pages.
+ *
+ *   .ct-in            root of an inner page or dialog: section 1 turns the neutral and orange classes inside it into tokens
+ *   .ct-in-panel      card            .ct-in-btn  button (--line, --quiet, --danger, --whatsapp)
+ *   .ct-in-field      input, select, textarea      .ct-in-err  error under a field
+ *   .ct-in-choice     radio card      .ct-in-pill  small choice or tab      .ct-in-qty  quantity stepper
+ *   .ct-in-note       message box (--bad, --small)      .ct-in-empty  empty page
+ */
+
+/* Parts that only the themes show */
+.ct-cart__jump,
+.ct-co__toggle,
+.ct-co-line__unit { display: none; }
+
+/* ── 1. Tokens and the neutral classes ───────────────────────────────────────── */
+html[data-theme]:not([data-theme="classic"]) :is(.ct-in, .ct-bk, .ct-rv, .ct-pp) {
+  --in-rule: var(--t-line);
+  --in-edge: color-mix(in srgb, var(--t-ink) 45%, var(--t-surface));
+  --in-tint: color-mix(in srgb, var(--main-color) 9%, var(--t-surface));
+  --in-bad: #b3261e;
+  --in-good: #1b6e3c;
+  /* Small boxes and text areas: a pill radius would cut into their text */
+  --in-radius: min(var(--t-radius), 14px);
+}
+html[data-theme]:not([data-theme="classic"])[data-theme="street"] :is(.ct-in, .ct-bk, .ct-rv, .ct-pp) { --in-rule: color-mix(in srgb, var(--t-ink) 22%, var(--t-surface)); }
+html[data-theme]:not([data-theme="classic"])[data-mode="dark"] :is(.ct-in, .ct-bk, .ct-rv, .ct-pp) {
+  --in-bad: #ff9d93;
+  --in-good: #86d9a6;
+  --in-tint: color-mix(in srgb, var(--main-color) 24%, var(--t-surface));
+}
+html[data-theme]:not([data-theme="classic"]) .ct-in { color: var(--t-ink); font-family: var(--t-font); }
+/* :where keeps these as light as one class, so the component rules below win */
+html[data-theme]:not([data-theme="classic"]) :where(.ct-in) :is(.text-black, .text-slate-900, .text-slate-800, .text-slate-700, .text-gray-900, .text-gray-800, .text-gray-700) { color: var(--t-ink); }
+html[data-theme]:not([data-theme="classic"]) :where(.ct-in) :is(.text-slate-600, .text-slate-500, .text-slate-400, .text-gray-600, .text-gray-500, .text-gray-400) { color: var(--t-muted); }
+html[data-theme]:not([data-theme="classic"]) :where(.ct-in) :is(.bg-slate-50, .bg-slate-100, .bg-gray-50, .bg-gray-100) { background-color: var(--t-soft); }
+html[data-theme]:not([data-theme="classic"]) :where(.ct-in) .bg-white { background-color: var(--t-surface); }
+html[data-theme]:not([data-theme="classic"]) :where(.ct-in) :is(.border-t, .border-b, .border-slate-100, .border-slate-200, .border-gray-100, .border-gray-200, .divide-y > *) { border-color: var(--in-rule); }
+html[data-theme]:not([data-theme="classic"]) :where(.ct-in) :is(.text-orange-500, .text-orange-600, [class~="text-[var(--main-color)]"], [class~="text-[var(--second-color)]"]) { color: var(--t-accent-text); }
+html[data-theme]:not([data-theme="classic"]) :where(.ct-in) :is(.text-green-600, .text-green-500) { color: var(--in-good); }
+html[data-theme]:not([data-theme="classic"]) :where(.ct-in) .text-red-500 { color: var(--in-bad); }
+/* 10-12px text is too small to read on a phone */
+html[data-theme]:not([data-theme="classic"]) :where(.ct-in) :is(.text-xs, [class*="text-[10px]"], [class*="text-[11px]"]) { font-size: var(--t-text-xs); line-height: 1.6; }
+
+html[data-theme]:not([data-theme="classic"]) .ct-in :is(h1, h2, h3) { color: var(--t-ink); overflow-wrap: anywhere; }
+html[data-theme]:not([data-theme="classic"]) .ct-in h1 { font-size: var(--t-text-2xl); font-weight: var(--t-display-weight); line-height: var(--t-display-leading); }
+html[data-theme]:not([data-theme="classic"]) .ct-in h2 { font-size: var(--t-text-lg); font-weight: 700; }
+
+/* ── 2. Shared parts ─────────────────────────────────────────────────────────── */
+html[data-theme]:not([data-theme="classic"]) .ct-in-panel {
+  padding: var(--t-sp-4);
+  border: 1px solid var(--t-line);
+  border-radius: var(--t-radius-lg);
+  background: var(--t-surface);
+  box-shadow: none;
+}
+@media (min-width: 640px) { html[data-theme]:not([data-theme="classic"]) .ct-in-panel { padding: var(--t-sp-5); } }
+
+html[data-theme]:not([data-theme="classic"]) .ct-in-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--t-sp-2);
+  min-height: var(--t-ctl);
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--main-color);
+  border-radius: var(--t-radius-ctl);
+  background: var(--main-color);
+  color: var(--t-accent-ink);
+  font: 700 var(--t-text-md) / 1.4 var(--t-font);
+  text-align: center;
+  text-wrap: balance;
+  box-shadow: none;
+}
+html[data-theme]:not([data-theme="classic"]) .ct-in-btn.w-full { display: flex; min-height: var(--t-ctl-lg); }
+html[data-theme]:not([data-theme="classic"]) .ct-in-btn:hover { background: var(--main-color); color: var(--t-accent-ink); opacity: 1; filter: brightness(0.92); }
+html[data-theme]:not([data-theme="classic"]) :is(.ct-in-btn--line, .ct-in-btn--line:hover) { background: transparent; border-color: currentColor; color: var(--t-accent-text); filter: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-btn--line:hover { background: color-mix(in srgb, var(--t-accent-text) 4%, transparent); }
+html[data-theme]:not([data-theme="classic"]) :is(.ct-in-btn--quiet, .ct-in-btn--quiet:hover) { border: 1px solid var(--in-edge); background: transparent; color: var(--t-ink); font-weight: 600; filter: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-btn--quiet:hover { background: var(--t-soft); }
+html[data-theme]:not([data-theme="classic"]) :is(.ct-in-btn--danger, .ct-in-btn--danger:hover) { border: 1px solid currentColor; background: transparent; color: var(--in-bad); font-weight: 600; filter: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-btn--danger:hover { background: color-mix(in srgb, var(--in-bad) 8%, transparent); }
+/* WhatsApp's own green fails contrast under white text; this one passes AA */
+html[data-theme]:not([data-theme="classic"]) :is(.ct-in-btn--whatsapp, .ct-in-btn--whatsapp:hover) { border-color: #11773f; background: #11773f; color: #fff; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-btn:disabled { border-color: transparent; background: color-mix(in srgb, var(--t-ink) 12%, var(--t-surface)); color: var(--t-muted); opacity: 1; filter: none; cursor: not-allowed; }
+
+html[data-theme]:not([data-theme="classic"]) .ct-in-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--t-ctl);
+  height: var(--t-ctl);
+  padding: 0;
+  border-radius: 999px;
+  background: var(--t-soft);
+  color: var(--t-ink);
+}
+html[data-theme]:not([data-theme="classic"]) .ct-in-link { min-height: var(--t-ctl); padding-inline: 0.75rem; color: var(--t-accent-text); font-weight: 700; }
+
+html[data-theme]:not([data-theme="classic"]) :is(.ct-in-field, .ct-in-pass input) {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--in-edge);
+  border-radius: var(--t-radius-field);
+  background: var(--t-surface);
+  color: var(--t-ink);
+  font: inherit;
+  font-size: 1rem; /* below 16px iPhones zoom the page when the field is tapped */
+  box-shadow: none;
+}
+html[data-theme]:not([data-theme="classic"]) textarea.ct-in-field { border-radius: var(--in-radius); }
+html[data-theme]:not([data-theme="classic"]) .ct-in-field::placeholder { color: var(--t-muted); opacity: 1; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-field[aria-invalid="true"] { border-color: var(--in-bad); box-shadow: 0 0 0 1px var(--in-bad); }
+/* dark-mode.css draws every field with the faint hairline colour, by a longer selector */
+html[data-theme]:not([data-theme="classic"])[data-mode="dark"] :is(.ct-in, .ct-bk, .ct-rv) :is(input:not([type="checkbox"], [type="radio"]), textarea, select) { border-color: var(--in-edge) !important; }
+html[data-theme]:not([data-theme="classic"])[data-mode="dark"] :is(.ct-in, .ct-bk, .ct-rv) :is(input, textarea, select)[aria-invalid="true"] { border-color: var(--in-bad) !important; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-field:focus { --tw-ring-shadow: 0 0 #0000; border-color: var(--t-focus); }
+html[data-theme]:not([data-theme="classic"]) .ct-in-pass { border: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-pass input { padding-inline-end: 3rem; }
+/* The select (PrimeReact): the field is the box, its label must not add a second one */
+html[data-theme]:not([data-theme="classic"]) .ct-in-field.p-dropdown { display: flex; align-items: center; padding-block: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-field.p-dropdown .p-dropdown-label { padding: 0.5rem 0; color: var(--t-ink); font: inherit; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-field.p-dropdown .p-placeholder { color: var(--t-muted); }
+html[data-theme]:not([data-theme="classic"]) .ct-in-field.p-dropdown.p-focus { outline: 2px solid var(--t-focus); outline-offset: 2px; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-err { margin-top: 0.375rem; color: var(--in-bad); font-size: var(--t-text-sm); font-weight: 600; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-err:empty { display: none; }
+
+html[data-theme]:not([data-theme="classic"]) .ct-in-choice {
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--in-edge);
+  border-radius: var(--in-radius);
+  background: var(--t-surface);
+  color: var(--t-ink);
+}
+html[data-theme]:not([data-theme="classic"]) .ct-in-choice input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--main-color); flex-shrink: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-choice:is(:has(input:checked), [aria-checked="true"]) {
+  border-color: var(--t-accent-text);
+  background: var(--in-tint);
+  box-shadow: inset 0 0 0 1px var(--t-accent-text);
+}
+html[data-theme]:not([data-theme="classic"]) .ct-in-choice:is(:has(input:focus-visible), :focus-visible) { outline: 2px solid var(--t-focus); outline-offset: 2px; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-choice input:focus-visible { outline: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-choice[aria-disabled] { border-style: dashed; background: transparent; color: var(--t-muted); }
+html[data-theme]:not([data-theme="classic"]) .ct-in-choice .rounded-full.ms-2 { color: var(--t-ink); } /* the "default address" tag, on the tint */
+html[data-theme]:not([data-theme="classic"]) .ct-in-choice__price { color: var(--t-ink); white-space: nowrap; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-choice__tick { color: var(--t-accent-text); }
+html[data-theme]:not([data-theme="classic"]) [aria-checked="true"] > .ct-in-choice__dot { border-color: var(--main-color); background: var(--main-color); }
+html[data-theme]:not([data-theme="classic"]) .ct-in-choices { gap: var(--t-sp-2); }
+
+html[data-theme]:not([data-theme="classic"]) .ct-in-pills { flex-wrap: wrap; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-pill {
+  min-width: var(--t-ctl);
+  min-height: var(--t-ctl);
+  padding: 0.375rem 1rem;
+  border: 1px solid var(--in-edge);
+  border-radius: var(--t-radius-ctl);
+  background: var(--t-surface);
+  color: var(--t-ink);
+}
+html[data-theme]:not([data-theme="classic"]) .ct-in-pill:is([aria-pressed="true"], [aria-selected="true"]) { border-color: var(--main-color); background: var(--main-color); color: var(--t-accent-ink); }
+html[data-theme]:not([data-theme="classic"]) .ct-in-pill span { color: inherit; }
+
+html[data-theme]:not([data-theme="classic"]) .ct-in-qty { gap: 0; padding: 0; border: 1px solid var(--in-edge); border-radius: var(--t-radius-ctl); background: var(--t-surface); overflow: hidden; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-qty button { width: var(--t-ctl); height: var(--t-ctl); border-radius: 0; color: var(--t-ink); }
+html[data-theme]:not([data-theme="classic"]) .ct-in-qty button:hover:enabled { background: var(--t-soft); }
+html[data-theme]:not([data-theme="classic"]) .ct-in-qty button:focus-visible { outline-offset: -3px; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-qty > span { min-width: 2.25rem; margin: 0; padding: 0; background: none; color: var(--t-ink); font-size: var(--t-text-md); font-variant-numeric: tabular-nums; }
+
+html[data-theme]:not([data-theme="classic"]) .ct-in-tag { padding: 0.125rem 0.625rem; border-radius: var(--in-radius); background: var(--t-soft); color: var(--t-ink); font-size: var(--t-text-xs); font-weight: 600; }
+
+/* Its own box: otherwise its first letter joins the last letter of the word before it */
+html[data-theme]:not([data-theme="classic"]) :where(.ct-in) .ms-2.rounded-full { display: inline-block; }
+
+html[data-theme]:not([data-theme="classic"]) .ct-in-note {
+  height: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--t-highlight) 55%, var(--in-rule));
+  border-radius: var(--in-radius);
+  background: color-mix(in srgb, var(--t-highlight) 16%, var(--t-surface));
+  color: var(--t-ink);
+  font-family: var(--t-font);
+  font-size: var(--t-text-sm);
+  font-weight: 500;
+  line-height: 1.7;
+}
+html[data-theme]:not([data-theme="classic"]) .ct-in-note--bad { border-color: color-mix(in srgb, var(--in-bad) 40%, var(--t-surface)); background: color-mix(in srgb, var(--in-bad) 7%, var(--t-surface)); color: var(--in-bad); font-weight: 600; }
+html[data-theme]:not([data-theme="classic"]) .ct-in-note--small { padding: 0.25rem 0.625rem; font-size: var(--t-text-xs); }
+html[data-theme]:not([data-theme="classic"]) .ct-in-minimum { background: var(--in-tint); border-color: color-mix(in srgb, var(--main-color) 35%, var(--t-surface)); }
+
+html[data-theme]:not([data-theme="classic"]) .ct-in-empty,
+html[data-theme]:not([data-theme="classic"]) .ct-loader { min-height: min(32rem, 60vh); padding-inline: var(--t-gutter); }
+html[data-theme]:not([data-theme="classic"]) .ct-in-empty h2 { font-size: var(--t-text-xl); }
+html[data-theme]:not([data-theme="classic"]) .ct-in-empty__icon { width: 5rem; height: 5rem; background: var(--t-soft); font-size: 2rem; }
+html[data-theme]:not([data-theme="classic"]) .ct-loader h2 { color: var(--t-muted); font: 500 var(--t-text-md) / 1.6 var(--t-font); }
+html[data-theme]:not([data-theme="classic"]) .ct-loader .animate-spin { width: 2.25rem; height: 2.25rem; border: 3px solid var(--in-rule); border-top-color: var(--main-color); }
+
+/* Wide blocks of the original order page that scrolled sideways on phones */
+html[data-theme]:not([data-theme="classic"]) .ct-in-fit { min-width: 0; }
+
+/* Totals */
+html[data-theme]:not([data-theme="classic"]) .ct-sum { font-variant-numeric: tabular-nums; }
+html[data-theme]:not([data-theme="classic"]) .ct-sum__rows > * > :last-child,
+html[data-theme]:not([data-theme="classic"]) .ct-sum .justify-between > :last-child { white-space: nowrap; }
+html[data-theme]:not([data-theme="classic"]) .ct-sum .justify-between { gap: var(--t-sp-3); }
+html[data-theme]:not([data-theme="classic"]) .ct-sum__save { color: var(--in-good); }
+html[data-theme]:not([data-theme="classic"]) .ct-sum__total { margin-top: var(--t-sp-3); padding-top: var(--t-sp-3); border-top: 1px solid var(--in-rule); font-size: var(--t-text-lg); font-weight: 800; }
+
+/* ── 3. Product page ─────────────────────────────────────────────────────────── */
+html[data-theme]:not([data-theme="classic"]) .ct-pd { display: block; width: 100%; max-width: 78rem; min-height: 0; margin-inline: auto; padding: var(--t-sp-4) var(--t-gutter) var(--t-sp-7); }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__card { gap: var(--t-sp-5); padding: 0; border-radius: 0; background: none; box-shadow: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__card > * { min-width: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__info { gap: var(--t-sp-3); }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__frame { border-radius: var(--t-radius-lg); box-shadow: 0 0 0 1px var(--in-rule); }
+html[data-theme]:not([data-theme="classic"]) :is(.ct-pd__zoom, .ct-pd__share) { width: var(--t-ctl); height: var(--t-ctl); padding: 0; justify-content: center; flex-shrink: 0; border-radius: 999px; background: var(--t-surface); color: var(--t-ink); box-shadow: 0 0 0 1px var(--in-rule); }
+/* The counter is written left to right, which put it under the zoom button */
+html[data-theme]:not([data-theme="classic"]) .ct-pd__count { left: auto; right: 0.75rem; }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__share-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__cat { padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--t-muted); font-size: var(--t-text-sm); }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__cat + .ct-pd__cat::before { content: "‹"; margin-inline-end: 0.5rem; }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__desc { margin: 0; color: var(--t-muted); font-size: var(--t-text-md); line-height: 1.9; overflow-wrap: anywhere; }
+
+/* Price: the price to pay first and biggest, then the old one and what is saved. The words stay for screen readers. */
+html[data-theme]:not([data-theme="classic"]) .ct-pd-price { flex-flow: row wrap; align-items: baseline; gap: 0.25rem var(--t-sp-3); font-variant-numeric: tabular-nums; }
+html[data-theme]:not([data-theme="classic"]) .ct-pd-price > * { margin: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-pd-price__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html[data-theme]:not([data-theme="classic"]) .ct-pd-price__now { order: -1; color: var(--t-accent-text); font-size: 1.75rem; font-weight: 800; line-height: 1.3; }
+html[data-theme]:not([data-theme="classic"]) .ct-pd-price__old { color: var(--t-muted); font-size: var(--t-text-md); }
+html[data-theme]:not([data-theme="classic"]) .ct-pd-price__save { color: var(--in-good); font-size: var(--t-text-sm); font-weight: 700; }
+html[data-theme]:not([data-theme="classic"]) .ct-pd-price__save > * { margin: 0; margin-inline-end: 0.25rem; }
+html[data-theme]:not([data-theme="classic"]) .ct-pd-price__save > :last-child { margin-inline-start: 0.375rem; border-radius: var(--in-radius); background: color-mix(in srgb, var(--t-highlight) 24%, var(--t-surface)); color: var(--t-ink); font-size: var(--t-text-xs); font-weight: 700; }
+
+html[data-theme]:not([data-theme="classic"]) .ct-pd__info h3 { font-size: var(--t-text-md); font-weight: 700; }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__info .mt-6 { margin-top: var(--t-sp-3); }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__buy { gap: var(--t-sp-4); margin-top: var(--t-sp-2); }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__note { margin-top: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__note label { color: var(--t-ink); font-weight: 700; }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__note textarea { min-height: 5rem; }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__qty > span { color: var(--t-ink); font-weight: 700; }
+html[data-theme]:not([data-theme="classic"]) .ct-buybar__spacer { display: none; } /* floating-room.css keeps the room at the end of the page */
+html[data-theme]:not([data-theme="classic"]) .ct-buybar .ct-in-btn { min-width: 0; min-height: var(--t-ctl-lg); padding: 0.375rem 0.75rem; }
+html[data-theme]:not([data-theme="classic"]) .ct-buybar .ct-in-btn svg { flex-shrink: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-buybar__price { font-size: var(--t-text-sm); opacity: 1; white-space: nowrap; }
+@media (max-width: 767px) {
+  html[data-theme]:not([data-theme="classic"]) .ct-buybar {
+    gap: var(--t-sp-2);
+    padding: 0.625rem var(--t-gutter) calc(0.625rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--t-line);
+    background: var(--t-surface);
+    box-shadow: 0 -8px 24px -16px rgb(0 0 0 / 0.35);
+  }
+  /* The price sits under the words, so a big one never squeezes them */
+  html[data-theme]:not([data-theme="classic"]) .ct-buybar .ct-in-btn { flex-wrap: wrap; column-gap: 0.375rem; row-gap: 0; line-height: 1.3; font-size: 0.9375rem; }
+  html[data-theme]:not([data-theme="classic"]) .ct-buybar__price { flex-basis: 100%; }
+}
+@media (min-width: 1024px) {
+  html[data-theme]:not([data-theme="classic"]) .ct-pd { padding-top: var(--t-sp-6); }
+  html[data-theme]:not([data-theme="classic"]) .ct-pd__card { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--t-sp-7); align-items: start; }
+  html[data-theme]:not([data-theme="classic"]) .ct-pd__photo { position: sticky; top: 6.5rem; }
+}
+/* Fashion shows its photos edge to edge on phones, here as on the home page */
+@media (max-width: 767px) {
+  html[data-theme]:not([data-theme="classic"])[data-theme="fashion"] .ct-pd { padding-top: 0; }
+  html[data-theme]:not([data-theme="classic"])[data-theme="fashion"] .ct-pd__frame { width: auto; margin-inline: calc(var(--t-gutter) * -1); box-shadow: none; }
+}
+html[data-theme]:not([data-theme="classic"])[data-theme="street"] .ct-pd__frame { box-shadow: 0 0 0 2px var(--t-line); }
+
+html[data-theme]:not([data-theme="classic"]) .ct-specs { margin-block: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-specs h3 { font-size: var(--t-text-lg); font-weight: 700; }
+html[data-theme]:not([data-theme="classic"]) .ct-specs > div { border-radius: var(--in-radius); }
+html[data-theme]:not([data-theme="classic"]) .ct-specs td { padding: 0.75rem 1rem; font-size: var(--t-text-sm); overflow-wrap: anywhere; }
+html[data-theme]:not([data-theme="classic"]) .ct-specs td:first-child { width: 38%; }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__policies .rounded-2xl { border-radius: var(--t-radius-lg); box-shadow: none; }
+
+/* Floating buttons on the way to an order: in the cart and at checkout the menu helper would cover the total, so it is not
+   shown. */
+html[data-theme]:not([data-theme="classic"]) body:has(.ct-cart, .ct-co) [data-floating-helper] { display: none; }
+
+/* ── 4. "Added to cart" sheet (phones) and drawer ────────────────────────────── */
+html[data-theme]:not([data-theme="classic"]) :is(.ct-sheet, .ct-drawer) { background: var(--t-surface); }
+html[data-theme]:not([data-theme="classic"]) .ct-sheet { border-radius: var(--t-radius-lg) var(--t-radius-lg) 0 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-sheet__body { padding: 0.5rem var(--t-gutter) 1.25rem; }
+html[data-theme]:not([data-theme="classic"]) .ct-sheet__done { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--t-sp-3); text-align: start; }
+html[data-theme]:not([data-theme="classic"]) .ct-sheet__done > :first-child { grid-row: span 2; width: 3rem; height: 3rem; background: var(--in-tint); }
+html[data-theme]:not([data-theme="classic"]) .ct-sheet__done svg { width: 1.5rem; height: 1.5rem; color: var(--t-accent-text); }
+html[data-theme]:not([data-theme="classic"]) .ct-sheet__items { max-height: 38vh; padding: 0; background: none; border-radius: 0; }
+/* These rows were written price first; the themes read them in order: words, then the number */
+html[data-theme]:not([data-theme="classic"]) .ct-row-flip { flex-direction: row-reverse; }
+html[data-theme]:not([data-theme="classic"]) .ct-mini__name { text-align: start; }
+html[data-theme]:not([data-theme="classic"]) .ct-mini > :first-child { border-radius: var(--in-radius); }
+html[data-theme]:not([data-theme="classic"]) :is(.ct-mini .ct-row-flip > :first-child, .ct-mini__sum > :first-child) { color: var(--t-ink); font-weight: 700; }
+
+/* ── 5. Cart ─────────────────────────────────────────────────────────────────── */
+html[data-theme]:not([data-theme="classic"]) :is(.ct-cart, .ct-co, .ct-od) { width: 100%; max-width: 78rem; min-height: 0; margin: 0 auto; padding: var(--t-sp-5) var(--t-gutter) var(--t-sp-7); }
+html[data-theme]:not([data-theme="classic"]) .ct-cart__grid { gap: var(--t-sp-5); }
+html[data-theme]:not([data-theme="classic"]) .ct-cart__grid > * { min-width: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-cart__list { max-height: none; overflow: visible; padding: 0; border-radius: 0; background: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-line { gap: var(--t-sp-3); margin-bottom: var(--t-sp-3); padding: var(--t-sp-3); border: 1px solid var(--t-line); border-radius: var(--t-radius-lg); background: var(--t-surface); box-shadow: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-line__photo { width: 5.5rem; height: 5.5rem; border-radius: var(--in-radius); background: var(--t-soft); }
+html[data-theme]:not([data-theme="classic"]) .ct-line h3 { font: 700 var(--t-text-md) / 1.5 var(--t-font); -webkit-line-clamp: 3; }
+html[data-theme]:not([data-theme="classic"]) .ct-line__prices { gap: 0 var(--t-sp-3); font-variant-numeric: tabular-nums; }
+html[data-theme]:not([data-theme="classic"]) .ct-line__unit { color: var(--t-muted); font-size: var(--t-text-sm); }
+html[data-theme]:not([data-theme="classic"]) .ct-line__count { display: none; } /* the stepper beside it shows the same number */
+html[data-theme]:not([data-theme="classic"]) .ct-line__total { color: var(--t-ink); font-size: var(--t-text-md); }
+html[data-theme]:not([data-theme="classic"]) .ct-line__remove { width: var(--t-ctl); height: var(--t-ctl); border-radius: var(--t-radius-ctl); background: transparent; color: var(--t-muted); }
+html[data-theme]:not([data-theme="classic"]) .ct-line__remove:hover { background: color-mix(in srgb, var(--in-bad) 10%, transparent); color: var(--in-bad); }
+@media (max-width: 767px) {
+  html[data-theme]:not([data-theme="classic"]) .ct-line { flex-direction: column; }
+  html[data-theme]:not([data-theme="classic"]) .ct-line__main { flex-direction: row; gap: var(--t-sp-3); }
+}
+@media (min-width: 768px) {
+  html[data-theme]:not([data-theme="classic"]) .ct-line { padding: var(--t-sp-4); }
+  html[data-theme]:not([data-theme="classic"]) .ct-line__tools { flex-direction: row; align-items: center; gap: var(--t-sp-2); }
+}
+@media (max-width: 1023px) {
+  /* Stays at the bottom of the screen while the products are on it, then rests above the customer's details */
+  html[data-theme]:not([data-theme="classic"]) .ct-cart__jump {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--t-sp-3);
+    margin-inline: calc(var(--t-gutter) * -1);
+    padding: 0.625rem var(--t-gutter) calc(0.625rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--t-line);
+    background: var(--t-surface);
+    font-variant-numeric: tabular-nums;
+  }
+  html[data-theme]:not([data-theme="classic"]) .ct-cart__jump strong { display: block; font-size: var(--t-text-lg); }
+  html[data-theme]:not([data-theme="classic"]) .ct-cart__jump .ct-in-btn { flex-shrink: 0; }
+  html[data-theme]:not([data-theme="classic"]) .ct-cart__side { scroll-margin-top: 7rem; }
+}
+@media (min-width: 1024px) {
+  html[data-theme]:not([data-theme="classic"]) .ct-cart__grid { grid-template-columns: minmax(0, 1fr) 24rem; gap: var(--t-sp-6); align-items: start; }
+}
+
+/* ── 6. Checkout ─────────────────────────────────────────────────────────────── */
+html[data-theme]:not([data-theme="classic"]) .ct-co { counter-reset: step; }
+html[data-theme]:not([data-theme="classic"]) .ct-co h1 { margin-bottom: var(--t-sp-5); }
+html[data-theme]:not([data-theme="classic"]) .ct-co__grid { gap: var(--t-sp-4); }
+html[data-theme]:not([data-theme="classic"]) .ct-co__form { min-width: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-co__title { margin-bottom: var(--t-sp-4); font-size: var(--t-text-xl); }
+html[data-theme]:not([data-theme="classic"]) .ct-co__step { display: flex; align-items: center; gap: var(--t-sp-2); margin-bottom: var(--t-sp-3); color: var(--t-ink); font: 700 var(--t-text-md) / 1.5 var(--t-font); }
+html[data-theme]:not([data-theme="classic"]) .ct-co__step::before { counter-increment: step; content: counter(step); display: grid; place-items: center; flex-shrink: 0; width: 1.75rem; height: 1.75rem; border-radius: 999px; background: var(--in-tint); color: var(--t-accent-text); font-size: var(--t-text-sm); }
+html[data-theme]:not([data-theme="classic"]) .ct-co__head { flex-wrap: wrap; gap: var(--t-sp-3); margin: 0 0 var(--t-sp-3); }
+html[data-theme]:not([data-theme="classic"]) .ct-co__head .ct-co__step { margin: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-co__part { margin-top: var(--t-sp-5); padding-top: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-co form.ct-co__part > :not([hidden]) ~ :not([hidden]) { margin-top: var(--t-sp-5); }
+html[data-theme]:not([data-theme="classic"]) .ct-addr { margin: 0; padding: 0; border: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-addr__list { max-height: none; overflow: visible; }
+html[data-theme]:not([data-theme="classic"]) .ct-co__sum { flex: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-co__sum h2 { margin-bottom: var(--t-sp-2); }
+html[data-theme]:not([data-theme="classic"]) .ct-co__items { max-height: none; overflow: visible; margin-bottom: var(--t-sp-4); padding: 0; background: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-co__items > * { margin: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-co-line { padding-block: var(--t-sp-3); }
+html[data-theme]:not([data-theme="classic"]) .ct-co-line__body { flex-direction: row; gap: var(--t-sp-3); }
+html[data-theme]:not([data-theme="classic"]) .ct-co-line__body > :last-child { min-width: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-co-line__photo { flex-shrink: 0; width: 4rem; height: 4rem; }
+html[data-theme]:not([data-theme="classic"]) .ct-co-line__photo img { width: 100%; height: 100%; border-radius: var(--in-radius); }
+html[data-theme]:not([data-theme="classic"]) .ct-co-line h3 { font: 600 var(--t-text-sm) / 1.6 var(--t-font); }
+/* The original line multiplies the quantity by the line total; the themes show quantity × unit price */
+html[data-theme]:not([data-theme="classic"]) .ct-co-line__old { display: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-co-line__unit { display: block; color: var(--t-muted); font-size: var(--t-text-sm); font-variant-numeric: tabular-nums; }
+html[data-theme]:not([data-theme="classic"]) .ct-sum__rows { padding-top: var(--t-sp-3); font-weight: 500; }
+html[data-theme]:not([data-theme="classic"]) .ct-sum__rows > .ct-sum__total { font-weight: 800; }
+@media (max-width: 1023px) {
+  html[data-theme]:not([data-theme="classic"]) .ct-co__toggle { display: inline-flex; align-items: center; min-height: var(--t-ctl); color: var(--t-accent-text); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  html[data-theme]:not([data-theme="classic"]) .ct-co__sum:not([data-open]) .ct-co__items { display: none; }
+}
+@media (min-width: 1024px) {
+  html[data-theme]:not([data-theme="classic"]) .ct-co__grid { gap: var(--t-sp-6); align-items: flex-start; }
+  html[data-theme]:not([data-theme="classic"]) .ct-co__sum { position: sticky; top: 6.5rem; width: 25rem; }
+  /* A long list scrolls inside the box, so the total stays on the screen */
+  html[data-theme]:not([data-theme="classic"]) .ct-co__items { max-height: calc(100vh - 26rem); overflow-y: auto; }
+}
+
+/* ── 7. Dialogs: address, payment method, rating, sign-in ────────────────────── */
+html[data-theme]:not([data-theme="classic"]) .ct-dialog__scroll { width: 100%; max-width: 35rem; max-height: calc(100dvh - 2rem); margin-inline: auto; border-radius: var(--t-radius-lg); background: var(--t-surface); }
+html[data-theme]:not([data-theme="classic"]) .ct-dialog__box { max-width: none; overflow: visible; padding: 0 var(--t-sp-4) var(--t-sp-4); border-radius: 0; background: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-dialog__bar { position: sticky; top: 0; z-index: 2; padding: var(--t-sp-3) 0; background: var(--t-surface); }
+html[data-theme]:not([data-theme="classic"]) .ct-dialog__bar h4 { color: var(--t-ink); font: 700 var(--t-text-lg) / 1.4 var(--t-display); }
+html[data-theme]:not([data-theme="classic"]) .ct-dialog__box label { color: var(--t-ink); font-weight: 600; }
+html[data-theme]:not([data-theme="classic"]) .ct-dialog__three > * { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-dialog__two > * { min-width: 0; }
+@media (max-width: 639px) {
+  html[data-theme]:not([data-theme="classic"]) .ct-dialog__two { grid-template-columns: minmax(0, 1fr); }
+  html[data-theme]:not([data-theme="classic"]) .ct-dialog__three { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--t-sp-4) var(--t-sp-3); }
+  html[data-theme]:not([data-theme="classic"]) .ct-dialog__three > :first-child { grid-column: 1 / -1; }
+}
+html[data-theme]:not([data-theme="classic"]) .ct-dialog > .p-dialog-header { background: var(--t-surface); color: var(--t-ink); }
+html[data-theme]:not([data-theme="classic"]) .ct-dialog > .p-dialog-content { background: var(--t-surface); color: var(--t-ink); }
+
+/* ── 8. One order ────────────────────────────────────────────────────────────── */
+html[data-theme]:not([data-theme="classic"]) .ct-od__grid { display: grid; gap: var(--t-sp-4); margin-top: var(--t-sp-4); }
+html[data-theme]:not([data-theme="classic"]) .ct-od__grid > * { min-width: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-od__grid > :not([hidden]) ~ :not([hidden]) { margin-top: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-od :is(.ct-in-panel) { margin-bottom: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-od__pay { font-size: var(--t-text-md); }
+html[data-theme]:not([data-theme="classic"]) .ct-od__now { font: var(--t-display-weight) var(--t-text-xl) / 1.4 var(--t-display); }
+html[data-theme]:not([data-theme="classic"]) .ct-od__no { margin-inline-start: 0.25rem; }
+html[data-theme]:not([data-theme="classic"]) .ct-od__info p { overflow-wrap: anywhere; }
+html[data-theme]:not([data-theme="classic"]) .ct-od__cancelled { background: color-mix(in srgb, var(--in-bad) 6%, var(--t-surface)); border-color: color-mix(in srgb, var(--in-bad) 40%, var(--t-surface)); }
+html[data-theme]:not([data-theme="classic"]) .ct-od__cancelled * { color: var(--in-bad); }
+html[data-theme]:not([data-theme="classic"]) .ct-steps__line { background: var(--in-rule); }
+html[data-theme]:not([data-theme="classic"]) [data-state="done"] > .ct-steps__line,
+html[data-theme]:not([data-theme="classic"]) [data-state="now"] > .ct-steps__line { background: var(--main-color); }
+html[data-theme]:not([data-theme="classic"]) .ct-steps__dot { border-color: var(--in-rule); background: var(--t-surface); color: var(--t-muted); }
+html[data-theme]:not([data-theme="classic"]) [data-state="done"] > .ct-steps__dot { border-color: var(--main-color); background: var(--main-color); color: var(--t-accent-ink); }
+html[data-theme]:not([data-theme="classic"]) [data-state="now"] > .ct-steps__dot { border-color: var(--t-accent-text); color: var(--t-accent-text); box-shadow: 0 0 0 4px var(--in-tint); }
+@media (max-width: 639px) {
+  /* The steps run down the page, joined by a line */
+  html[data-theme]:not([data-theme="classic"]) .ct-steps { gap: var(--t-sp-4); }
+  html[data-theme]:not([data-theme="classic"]) .ct-steps__line { display: block; top: -1.25rem; inset-inline: auto; inset-inline-start: 1.1875rem !important; width: 2px; height: 1.5rem; }
+}
+html[data-theme]:not([data-theme="classic"]) .ct-od__table { font-size: var(--t-text-sm); }
+html[data-theme]:not([data-theme="classic"]) .ct-od__table tr { background: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-od__table thead tr { background: var(--t-soft); }
+html[data-theme]:not([data-theme="classic"]) .ct-od__table tbody td { border-bottom: 1px solid var(--in-rule); }
+@media (max-width: 639px) {
+  /* Each product becomes a card: photo and name, then quantity, unit price and total on named lines */
+  html[data-theme]:not([data-theme="classic"]) .ct-od__table,
+  html[data-theme]:not([data-theme="classic"]) .ct-od__table :is(tbody, tr, td) { display: block; width: 100%; }
+  html[data-theme]:not([data-theme="classic"]) .ct-od__table :is(thead, colgroup) { display: none; }
+  html[data-theme]:not([data-theme="classic"]) .ct-od__table tr { padding-block: var(--t-sp-3); border-bottom: 1px solid var(--in-rule); }
+  html[data-theme]:not([data-theme="classic"]) .ct-od__table tbody td { padding: 0; border: 0; }
+  html[data-theme]:not([data-theme="classic"]) .ct-od__table td[data-label] { display: flex; align-items: baseline; justify-content: space-between; gap: var(--t-sp-3); padding-top: var(--t-sp-2); text-align: end; }
+  html[data-theme]:not([data-theme="classic"]) .ct-od__table td[data-label]::before { content: attr(data-label); flex-shrink: 0; color: var(--t-muted); }
+  html[data-theme]:not([data-theme="classic"]) .ct-od__table td[data-label] > div { align-items: flex-end; }
+}
+@media (min-width: 1024px) {
+  html[data-theme]:not([data-theme="classic"]) .ct-od__grid { grid-template-columns: minmax(0, 1fr) 24rem; align-items: start; }
+  html[data-theme]:not([data-theme="classic"]) .ct-od__pay { grid-column: 1 / -1; }
+  html[data-theme]:not([data-theme="classic"]) .ct-od__items { order: 1; }
+  html[data-theme]:not([data-theme="classic"]) .ct-od__info { order: 2; }
+  html[data-theme]:not([data-theme="classic"]) .ct-od__info .md\:grid-cols-2 { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── 9. My orders ────────────────────────────────────────────────────────────── */
+html[data-theme]:not([data-theme="classic"]) .ct-ol { max-width: 78rem; min-height: 0; margin: 0 auto; padding: var(--t-sp-5) var(--t-gutter) var(--t-sp-7); }
+html[data-theme]:not([data-theme="classic"]) .ct-ol__head { margin-bottom: var(--t-sp-4); padding: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-ol__table { overflow: visible; border: 0; background: none; box-shadow: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-ol__rows { max-height: none; overflow: visible; border: 0; background: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-ol__row { margin: 0 0 var(--t-sp-3); padding: var(--t-sp-4); border: 1px solid var(--t-line); border-radius: var(--t-radius-lg); background: var(--t-surface); box-shadow: none; cursor: pointer; }
+html[data-theme]:not([data-theme="classic"]) .ct-ol__row:is(:hover, :focus-within) { border-color: var(--t-accent-text); background: var(--t-surface); }
+@media (max-width: 767px) {
+  html[data-theme]:not([data-theme="classic"]) .ct-ol__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--t-sp-3); }
+  html[data-theme]:not([data-theme="classic"]) .ct-ol__row > :nth-child(5) { grid-column: 1 / -1; }
+  html[data-theme]:not([data-theme="classic"]) .ct-ol__row > :nth-child(1) > :last-child { display: none; } /* decorative box icon */
+  html[data-theme]:not([data-theme="classic"]) .ct-ol__tabs { flex-wrap: nowrap; margin-inline: calc(var(--t-gutter) * -1); padding: 0.25rem var(--t-gutter); overflow-x: auto; scrollbar-width: none; }
+  html[data-theme]:not([data-theme="classic"]) .ct-ol__tabs > * { flex-shrink: 0; }
+}
+@media (min-width: 768px) {
+  html[data-theme]:not([data-theme="classic"]) .ct-ol__cols { display: none; } /* every row carries its own labels */
+  html[data-theme]:not([data-theme="classic"]) .ct-ol__row { padding: var(--t-sp-4) var(--t-sp-5); grid-template-columns: 1fr 1fr 1.2fr auto; }
+  html[data-theme]:not([data-theme="classic"]) .ct-ol__row > * { padding-inline: 0; }
+}
+
+/* ── 10. My account ──────────────────────────────────────────────────────────── */
+html[data-theme]:not([data-theme="classic"]) .ct-me { max-width: 60rem; margin-top: 0; padding: var(--t-sp-5) var(--t-gutter) var(--t-sp-7); }
+html[data-theme]:not([data-theme="classic"]) .ct-me__phone { text-align: right; }
+html[data-theme]:not([data-theme="classic"]) .ct-addr-card { border-color: var(--in-rule); border-radius: var(--in-radius); background: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-addr-card .ct-in-btn { padding-inline: 0.875rem; font-size: var(--t-text-sm); }
+
+/* ── 11. Sign-in, register, reset ────────────────────────────────────────────── */
+html[data-theme]:not([data-theme="classic"]) body.ct-auth-page { min-height: 100dvh; background: var(--t-bg); }
+html[data-theme]:not([data-theme="classic"]) .ct-auth { width: 100%; max-width: 26rem; margin: 0 auto; padding: var(--t-sp-5); }
+html[data-theme]:not([data-theme="classic"]) .ct-auth-page .ct-auth { margin-block: var(--t-sp-5); border: 1px solid var(--t-line); border-radius: var(--t-radius-lg); background: var(--t-surface); }
+@media (max-width: 479px) {
+  html[data-theme]:not([data-theme="classic"]) .ct-auth-page .ct-auth { margin-block: 0; border: 0; background: none; }
+}
+html[data-theme]:not([data-theme="classic"]) .ct-auth > :not([hidden]) ~ :not([hidden]) { margin-top: var(--t-sp-5); }
+html[data-theme]:not([data-theme="classic"]) .ct-auth :is(.mt-8, .mt-4) { margin-top: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-auth .mb-4 { margin-bottom: 0; }
+html[data-theme]:not([data-theme="classic"]) .ct-auth label { margin-bottom: 0.375rem; font-weight: 600; }
+html[data-theme]:not([data-theme="classic"]) .ct-auth__social { border-radius: var(--t-radius-ctl); }
+/* Facebook's blue is just under AA behind white text */
+html[data-theme]:not([data-theme="classic"]) .ct-auth__social.text-white { background: #1467d6; }
+html[data-theme]:not([data-theme="classic"]) .ct-auth__links :is(a, button) { display: inline-flex; align-items: center; min-height: var(--t-ctl); color: var(--t-accent-text); font-weight: 600; }
+html[data-theme]:not([data-theme="classic"]) .ct-auth__links .flex { flex-wrap: wrap; align-items: center; }
+
+/* ── 12. Meal helper ─────────────────────────────────────────────────────────── */
+html[data-theme]:not([data-theme="classic"]) .ct-help-page { min-height: 0; padding: var(--t-sp-6) var(--t-gutter) var(--t-sp-7); background: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-help__choice { min-height: 5rem; }
+html[data-theme]:not([data-theme="classic"]) .ct-help .ct-in-choice:hover { border-color: var(--t-accent-text); background: var(--in-tint); }
+html[data-theme]:not([data-theme="classic"]) .ct-help__dish { border: 1px solid var(--t-line); border-radius: var(--t-radius-lg); box-shadow: none; }
+html[data-theme]:not([data-theme="classic"]) .ct-help__dish > :first-child { border-radius: var(--in-radius); }
+
+/* ── 13. Error pages (404, 500, "try again", store unavailable) ──────────────── */
+/* Tailwind does not read .astro files, so these pages lay themselves out here */
+html[data-theme]:not([data-theme="classic"]) .ct-in.ct-state { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; padding: var(--t-sp-6) var(--t-gutter); background: var(--t-bg); text-align: center; }
+html[data-theme]:not([data-theme="classic"]) .ct-in.ct-state h1 { margin-block: var(--t-sp-4) var(--t-sp-2); }
+html[data-theme]:not([data-theme="classic"]) .ct-in.ct-state p { max-width: 32rem; margin-inline: auto; margin-bottom: var(--t-sp-5); color: var(--t-muted); font-size: var(--t-text-md); }
+html[data-theme]:not([data-theme="classic"]) .ct-in.ct-state .ct-state__code { color: var(--t-accent-text); font-size: clamp(4.5rem, 24vw, 8rem); line-height: 1; }
+html[data-theme]:not([data-theme="classic"]) .ct-in.ct-state .ct-in-link { display: inline-flex; align-items: center; }

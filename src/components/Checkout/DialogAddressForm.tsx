@@ -116,15 +116,15 @@ function DialogAddressForm({
       <Dialog
         visible={showDialog}
         modal
-        className="mx-4 flex w-full items-center justify-center shadow-none"
+        className="ct-in ct-dialog mx-4 flex w-full items-center justify-center shadow-none"
         onHide={() => {
           if (!showDialog) return;
           setShowDialog(false);
         }}
         content={({ hide }) => (
-          <div className="h-full w-fit overflow-y-auto rounded-md max-md:max-h-[700px] max-sm:max-h-[550px]">
-            <div className="relative flex h-fit w-full max-w-[550px] flex-col items-center justify-start gap-2 overflow-y-auto rounded-md bg-[var(--main-background)] p-6 py-10">
-              <div className="absolute top-1 flex w-full items-center justify-between gap-2 px-4 text-[var(--second-font-color)]">
+          <div className="ct-dialog__scroll h-full w-fit overflow-y-auto rounded-md max-md:max-h-[700px] max-sm:max-h-[550px]">
+            <div className="ct-dialog__box relative flex h-fit w-full max-w-[550px] flex-col items-center justify-start gap-2 overflow-y-auto rounded-md bg-[var(--main-background)] p-6 py-10">
+              <div className="ct-dialog__bar absolute top-1 flex w-full items-center justify-between gap-2 px-4 text-[var(--second-font-color)]">
                 <div className="flex w-full items-center gap-1">
                   <h4 className="text-[15px] font-semibold text-[var(--main-color)]">
                     {address ? "تعديل العنوان" : "عنوان التوصيل"}
@@ -135,7 +135,8 @@ function DialogAddressForm({
                   rounded
                   text
                   onClick={(e) => hide(e)}
-                  className="w-fit text-[var(--second-font-color)] !shadow-none !outline-none"
+                  aria-label="إغلاق"
+                  className="ct-in-icon w-fit text-[var(--second-font-color)] !shadow-none !outline-none"
                 />
               </div>
 
@@ -145,7 +146,7 @@ function DialogAddressForm({
                   className="w-full space-y-4"
                 >
                   <>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="ct-dialog__two grid grid-cols-2 gap-4">
                       <div>
                         <label
                           htmlFor="address-name"
@@ -158,11 +159,11 @@ function DialogAddressForm({
                           type="text"
                           autoComplete="name"
                           placeholder="ادخل الاسم"
-                          className="w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
+                          className="ct-in-field w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
                           {...register("name")}
                         />
                         {errors.name && (
-                          <p className="mt-1 text-sm text-red-600">
+                          <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
                             {errors.name.message}
                           </p>
                         )}
@@ -182,57 +183,59 @@ function DialogAddressForm({
                           dir="ltr"
                           autoComplete="tel"
                           placeholder="01XXXXXXXXX"
-                          className="w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
+                          className="ct-in-field w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
                           {...register("phone")}
                         />
                         {errors.phone && (
-                          <p className="mt-1 text-sm text-red-600">
+                          <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
                             {errors.phone.message}
                           </p>
                         )}
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="ct-dialog__two grid grid-cols-2 gap-4">
                       <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-700">
+                        <label htmlFor="address-governorate" className="mb-1 block text-sm font-medium text-gray-700">
                           المحافظة <span className="text-red-500">*</span>
                         </label>
                         <SelectInput
                           name="governorate"
+                          inputId="address-governorate"
                           optionLabel="name"
                           loading={governoratesLoading}
                           options={governorates || []}
-                          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-red-800 focus:border-transparent focus:ring-2 focus:ring-orange-500"
+                          className="ct-in-field w-full rounded-lg border border-gray-300 px-4 py-2 text-red-800 focus:border-transparent focus:ring-2 focus:ring-orange-500"
                           value={watch("governorate") || ""}
                           setValue={setValue}
                           placeholder="اختر المحافظة"
                           setError={setError}
                         />
                         {errors.governorate && (
-                          <p className="mt-1 text-sm text-red-600">
+                          <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
                             {errors.governorate.message as any}
                           </p>
                         )}
                       </div>
                       <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-700">
+                        <label htmlFor="address-city" className="mb-1 block text-sm font-medium text-gray-700">
                           المدينة / المنطقة{" "}
                           <span className="text-red-500">*</span>
                         </label>
                         <SelectInput
                           name="city"
+                          inputId="address-city"
                           optionLabel="name"
                           disabled={!watch("governorate")?.value}
                           loading={citiesLoading}
                           options={cities || []}
-                          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-red-800 focus:border-transparent focus:ring-2 focus:ring-orange-500"
+                          className="ct-in-field w-full rounded-lg border border-gray-300 px-4 py-2 text-red-800 focus:border-transparent focus:ring-2 focus:ring-orange-500"
                           value={watch("city") || ""}
                           setValue={setValue}
                           placeholder="اختر المدينة أو المنطقة"
                           setError={setError}
                         />
                         {errors.city && (
-                          <p className="mt-1 text-sm text-red-600">
+                          <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
                             {errors.city.message as any}
                           </p>
                         )}
@@ -251,16 +254,16 @@ function DialogAddressForm({
                         type="text"
                         autoComplete="street-address"
                         placeholder="مثال: 12 شارع التحرير، الدقي"
-                        className="w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
+                        className="ct-in-field w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
                         {...register("street")}
                       />
                       {errors.street && (
-                        <p className="mt-1 text-sm text-red-600">
+                        <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
                           {errors.street.message}
                         </p>
                       )}
                     </div>
-                    <div className="grid grid-cols-3 gap-4">
+                    <div className="ct-dialog__three grid grid-cols-3 gap-4">
                       <div>
                         <label
                           htmlFor="address-building"
@@ -275,11 +278,11 @@ function DialogAddressForm({
                           id="address-building"
                           type="text"
                           placeholder="المبنى"
-                          className="w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
+                          className="ct-in-field w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
                           {...register("building")}
                         />
                         {errors.building && (
-                          <p className="mt-1 text-sm text-red-600">
+                          <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
                             {errors.building.message}
                           </p>
                         )}
@@ -299,11 +302,11 @@ function DialogAddressForm({
                           type="text"
                           inputMode="numeric"
                           placeholder="الدور"
-                          className="w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
+                          className="ct-in-field w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
                           {...register("floor")}
                         />
                         {errors.floor && (
-                          <p className="mt-1 text-sm text-red-600">
+                          <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
                             {errors.floor.message}
                           </p>
                         )}
@@ -323,11 +326,11 @@ function DialogAddressForm({
                           type="text"
                           inputMode="numeric"
                           placeholder="الشقة"
-                          className="w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
+                          className="ct-in-field w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
                           {...register("flat")}
                         />
                         {errors.flat && (
-                          <p className="mt-1 text-sm text-red-600">
+                          <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
                             {errors.flat.message}
                           </p>
                         )}
@@ -347,11 +350,11 @@ function DialogAddressForm({
                         id="address-special_Sign"
                         type="text"
                         placeholder="مثال: بجوار البنك"
-                        className="w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
+                        className="ct-in-field w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
                         {...register("special_Sign")}
                       />
                       {errors.special_Sign && (
-                        <p className="mt-1 text-sm text-red-600">
+                        <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
                           {errors.special_Sign.message}
                         </p>
                       )}
@@ -372,11 +375,11 @@ function DialogAddressForm({
                         dir="ltr"
                         autoComplete="email"
                         placeholder="ادخل البريد الإلكتروني"
-                        className="w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
+                        className="ct-in-field w-full rounded-lg border border-gray-300 px-4 py-4 focus:border-transparent focus:ring-2 focus:ring-orange-500"
                         {...register("email")}
                       />
                       {errors.email && (
-                        <p className="mt-1 text-sm text-red-600">
+                        <p className="ct-in-err mt-1 text-sm text-red-600" role="alert">
                           {errors.email.message}
                         </p>
                       )}
@@ -386,7 +389,7 @@ function DialogAddressForm({
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full rounded-lg bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600"
+                    className="ct-in-btn w-full rounded-lg bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600"
                   >
                     تأكيد العنوان
                   </button>

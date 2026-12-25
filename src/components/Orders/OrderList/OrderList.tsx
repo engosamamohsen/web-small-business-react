@@ -58,9 +58,9 @@ function OrderList() {
 
   return (
     // section can take full width; header has its own padding
-    <section className="mt-16 min-h-[calc(100vh-300px)] w-full">
+    <section className="ct-in ct-ol mt-16 min-h-[calc(100vh-300px)] w-full">
       {/* Header row */}
-      <header className="mb-6 flex w-full flex-col gap-2 px-4 text-right sm:px-6 lg:px-8">
+      <header className="ct-ol__head mb-6 flex w-full flex-col gap-2 px-4 text-right sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold text-gray-900">الطلبات</h1>
@@ -77,7 +77,7 @@ function OrderList() {
           </div>
         </div>
         {/* Filter by status */}
-        <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="تصفية الطلبات حسب الحالة">
+        <div className="ct-ol__tabs mt-3 flex flex-wrap gap-2" role="tablist" aria-label="تصفية الطلبات حسب الحالة">
           {ORDER_TABS.map((t) => {
             const count = orders.filter((o) => t.match(Number(o.order_status_id))).length;
             const selected = t.key === activeTab;
@@ -89,7 +89,7 @@ function OrderList() {
                 aria-selected={selected}
                 onClick={() => setActiveTab(t.key)}
                 className={cn(
-                  "rounded-full border px-4 py-1.5 text-sm transition-colors",
+                  "ct-in-pill rounded-full border px-4 py-1.5 text-sm transition-colors",
                   selected
                     ? "border-[var(--main-color)] bg-[var(--main-color)] text-white"
                     : "border-gray-200 bg-white text-gray-700 hover:border-[var(--main-color)]",
@@ -103,9 +103,9 @@ function OrderList() {
       </header>
 
       {/* full-width table wrapper */}
-      <div className="w-full overflow-hidden rounded-none border-y border-gray-100 bg-gray-50 shadow-sm md:bg-white">
+      <div className="ct-ol__table w-full overflow-hidden rounded-none border-y border-gray-100 bg-gray-50 shadow-sm md:bg-white">
         {/* Table-like header row (desktop) */}
-        <div className="hidden border-b border-gray-100 bg-gray-50/80 py-3 text-[11px] text-gray-500 md:grid md:grid-cols-[1.5fr_1fr_1fr_0.5fr]">
+        <div className="ct-ol__cols hidden border-b border-gray-100 bg-gray-50/80 py-3 text-[11px] text-gray-500 md:grid md:grid-cols-[1.5fr_1fr_1fr_0.5fr]">
           {/* first column header aligned with rows */}
           <div className="flex items-center gap-2 pr-6">
             <div className="flex flex-col">
@@ -125,21 +125,19 @@ function OrderList() {
         </div>
 
         {/* Orders list – responsive */}
-        <div className="max-h-[calc(100vh-260px)] w-full overflow-y-auto border-t border-gray-50 md:border-t-0 md:bg-white" >
+        <div className="ct-ol__rows max-h-[calc(100vh-260px)] w-full overflow-y-auto border-t border-gray-50 md:border-t-0 md:bg-white" >
           {filteredOrders.length === 0 && (
             <p className="px-6 py-10 text-center text-sm text-gray-500">لا توجد طلبات في هذا القسم.</p>
           )}
           {filteredOrders.map((order) => (
             <article
               key={order.id}
-              role="button"
-              aria-label={`تفاصيل الطلب رقم ${order.id}`}
               onClick={() => {
                 router.push(`/order/${order.id}`);
               }}
               className={cn(
                 // 🔹 Mobile: card style with separation
-                "group mx-3 my-2 flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-right shadow-sm transition",
+                "ct-ol__row group mx-3 my-2 flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-right shadow-sm transition",
                 // 🔹 Desktop: behave like table row (no card look)
                 "md:mx-0 md:my-0 md:rounded-none md:border-0 md:border-b md:border-gray-50 md:px-0 md:shadow-none md:grid md:grid-cols-[1.5fr_1fr_1fr_0.5fr] md:items-center md:gap-4 md:hover:bg-gray-50/80 md:hover:shadow-[0_0_0_1px_rgba(0,0,0,0.03)]"
               )}
@@ -149,7 +147,8 @@ function OrderList() {
                 <div className="flex flex-col">
                   <span className="text-[11px] text-gray-400">رقم الطلب</span>
                   <span className="text-sm font-semibold text-gray-900">
-                    #{order.id}
+                    {/* The way in for keyboards and screen readers; the whole card is clickable too */}
+                    <a href={`/order/${order.id}`} onClick={(e) => e.stopPropagation()} aria-label={`تفاصيل الطلب رقم ${order.id}`}>#{order.id}</a>
                   </span>
                 </div>
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-500">
@@ -208,7 +207,7 @@ function OrderList() {
                     <button
                       type="button"
                       onClick={() => setRatingOrderId(order.id)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 transition hover:bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                      className="ct-in-btn ct-in-btn--quiet inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 transition hover:bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                     >
                       <RatingStars value={0} size={12} />
                       قيّم الطلب

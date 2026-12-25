@@ -65,3 +65,11 @@ export function maxWidthFromSizes(sizes?: string): number {
     const px = [...sizes.matchAll(/(\d+)px/g)].map((m) => Number(m[1]));
     return px.length ? Math.max(...px) : 1600;
 }
+
+/**
+ * True when an <img> finished with no pixels. A failed resized copy is first swapped to the original
+ * (Layout.astro), so only the original failing too counts; also catches a failure before hydration.
+ */
+export function isBrokenImage(img: HTMLImageElement | null): boolean {
+  return !!img && img.complete && img.naturalWidth === 0;
+}

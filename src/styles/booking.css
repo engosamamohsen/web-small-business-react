@@ -800,7 +800,8 @@ fieldset.ct-bk-section {
 .ct-bk-service__photo { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--t-radius, 12px) * 0.75); }
 .ct-bk-service__photo--page { margin-block: 0.75rem 1rem; }
 [data-theme="classic"] .ct-bk-service__photo { display: none; }
-[data-theme="salon"] .ct-bk-service.has-photo > .ct-bk-service__photo { grid-column: 1 / -1; }
+[data-theme="salon"] .ct-bk-service.has-photo > .ct-bk-service__photo { grid-column: 1 / -1; border-radius: 1rem; }
+[data-theme="salon"] .ct-bk-service.has-photo > .ct-bk-actions { grid-row: 2 / span 4; }
 
 /* ── Barber theme ([data-theme="barber"]): square corners, Changa titles ───────── */
 [data-theme="barber"] .ct-bk { --bk-soft: var(--br-steel); }
@@ -808,3 +809,104 @@ fieldset.ct-bk-section {
 [data-theme="barber"] .ct-bk-card { border-radius: var(--t-radius-lg); }
 [data-theme="barber"] .ct-bk-btn { border-radius: var(--t-radius); }
 [data-theme="barber"] .ct-bk-group > h2 { font: 700 1.5rem/1.4 var(--t-display); }
+
+/* ── Every theme but Classic: larger targets, clearer edges, a shorter summary bar on phones ──
+ * --in-edge and --in-good come from pages.css. */
+html:not([data-theme="classic"]) .ct-bk {
+  --bk-danger: var(--in-bad);
+}
+html:not([data-theme="classic"]) .ct-bk-title {
+  font-size: var(--t-text-2xl);
+}
+html:not([data-theme="classic"]) .ct-bk-cats {
+  scrollbar-width: none;
+}
+html:not([data-theme="classic"]) .ct-bk-cats a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+html:not([data-theme="classic"]) .ct-bk :is(.ct-bk-choice, .ct-bk-tick, .ct-bk-field :is(input, textarea, select)) {
+  border-color: var(--in-edge);
+}
+html:not([data-theme="classic"]) .ct-bk .ct-bk-field [aria-invalid="true"] {
+  border-color: var(--bk-danger);
+  box-shadow: 0 0 0 1px var(--bk-danger);
+}
+html:not([data-theme="classic"]) .ct-bk-choice {
+  min-height: 3.25rem;
+  border-radius: var(--in-radius);
+}
+html:not([data-theme="classic"]) .ct-bk .ct-bk-choice:has(input:checked) {
+  border-color: var(--t-accent-text);
+  box-shadow: inset 0 0 0 1px var(--t-accent-text);
+}
+html:not([data-theme="classic"]) .ct-bk .ct-bk-choice:has(input:checked) .ct-bk-tick {
+  border-color: var(--bk-accent);
+}
+html:not([data-theme="classic"]) .ct-bk-avatar {
+  color: var(--bk-ink);
+}
+html:not([data-theme="classic"]) .ct-bk-choice:has(input:checked) .ct-bk-avatar {
+  color: var(--bk-accent-ink);
+}
+html:not([data-theme="classic"]) :is(.ct-bk-field textarea, .ct-bk-alert) {
+  border-radius: var(--in-radius);
+}
+html:not([data-theme="classic"]) .ct-bk-field :is(input, select) {
+  min-height: 3rem;
+  border-radius: var(--t-radius-field);
+}
+html:not([data-theme="classic"]) .ct-bk-day {
+  flex-basis: 5rem;
+  min-height: 5.25rem;
+}
+html:not([data-theme="classic"]) .ct-bk-day__label {
+  font-size: 0.8125rem;
+}
+html:not([data-theme="classic"]) :is(.ct-bk-day__month, .ct-bk-week, .ct-bk-summary__note) {
+  font-size: 0.75rem;
+}
+html:not([data-theme="classic"]) .ct-bk-time {
+  min-height: 3rem;
+  font-variant-numeric: tabular-nums;
+}
+html:not([data-theme="classic"]) .ct-bk-btn {
+  border-radius: var(--t-radius-ctl);
+}
+html:not([data-theme="classic"]) .ct-bk-btn--block {
+  min-height: var(--t-ctl-lg);
+}
+html:not([data-theme="classic"]) .ct-bk-btn--ghost {
+  border-color: var(--in-edge);
+}
+/* White on the lighter green fails contrast */
+html:not([data-theme="classic"]) .ct-bk-btn--wa {
+  background: #11773f;
+}
+html:not([data-theme="classic"]) .ct-bk-lines li > :last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+html:not([data-theme="classic"]) :is(.ct-bk-dl dd, .ct-bk-lines li > :first-child) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1023px) {
+  /* The bar keeps the total and the button on the screen. The notes under the button hang below the screen edge
+     (the negative bottom) and come up when the customer reaches the end of the form. */
+  html:not([data-theme="classic"]) .ct-bk-summary {
+    bottom: -5.5rem;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0.75rem;
+  }
+  html:not([data-theme="classic"]) .ct-bk-summary > .ct-bk-btn {
+    margin-block: 0.5rem calc(0.625rem + env(safe-area-inset-bottom, 0px));
+  }
+  html:not([data-theme="classic"]) .ct-bk-summary > :is(.ct-bk-summary__note, .ct-bk-btn ~ *) {
+    order: 1;
+    min-height: 2.375rem;
+    margin-block: 0;
+  }
+}
