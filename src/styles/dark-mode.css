@@ -148,6 +148,39 @@ html[data-mode="dark"][data-theme="street"] .ct-header__icon {
 html[data-mode="dark"][data-theme="street"] .ct-header { border-bottom-color: #1b1b3a; }
 html[data-mode="dark"][data-theme="fashion"] .ct-header { border-bottom-color: var(--t-line); }
 html[data-mode="dark"][data-theme="fashion"] .ct-header__icon { border-color: var(--t-line); }
+html[data-mode="dark"][data-theme="glow"] {
+  --main-color: #b8245f;
+  --second-color: #ff9dbb !important;
+  --t-bg: #1c0b13;
+  --t-surface: #2a131e;
+  --t-ink: #fdeaf0;
+  --t-muted: #d3adbb;
+  --t-line: #4b2735;
+  --t-highlight: #ffc4a3;
+  --t-header-bg: #33151f;
+  --t-header-ink: #fdeaf0;
+  --t-footer-bg: #12060b;
+  --t-footer-ink: #f3d6df;
+  --gl-petal: #3d1827;
+  --gl-accent-text: #ff9dbb;
+}
+html[data-mode="dark"][data-theme="barber"] {
+  --main-color: #127198;
+  --second-color: #7cc7e6 !important;
+  --t-bg: #0d1722;
+  --t-surface: #162434;
+  --t-ink: #edf3f6;
+  --t-muted: #a7b8c4;
+  --t-line: #2c4053;
+  --t-highlight: #e4554d;
+  --t-header-bg: #111f2e;
+  --t-header-ink: #edf3f6;
+  --t-footer-bg: #08101a;
+  --t-footer-ink: #c9d6de;
+  --br-steel: #1e3144;
+  --br-sign: #111f2e;
+  --br-accent-text: #7cc7e6;
+}
 html[data-mode="dark"][data-theme="salon"] body::after { opacity: 0.02; }
 
 /* ── 2. The page and the shared hooks ─────────────────────────────────────── */
@@ -185,7 +218,7 @@ html[data-mode="dark"] .sl-eyebrow--light { color: var(--t-highlight); }
 /* Text on the theme's highlight (gold, camel, mustard) stays dark, as in light mode */
 html[data-mode="dark"] { --d-on-highlight: #1b1712; }
 html[data-mode="dark"]:is([data-theme="souq"], [data-theme="bistro"], [data-theme="street"]) .ct-hero .ct-btn,
-html[data-mode="dark"]:is([data-theme="souq"], [data-theme="furniture"], [data-theme="salon"]) .ct-badge,
+html[data-mode="dark"]:is([data-theme="souq"], [data-theme="furniture"], [data-theme="salon"], [data-theme="glow"]) .ct-badge,
 html[data-mode="dark"][data-theme="street"] .ct-price__now { color: var(--d-on-highlight); }
 html[data-mode="dark"][data-theme="street"] :is(.ct-hero .ct-btn, .ct-price__now) { border-color: #1b1b3a; box-shadow: 3px 3px 0 #1b1b3a; }
 html[data-mode="dark"][data-theme="street"] .ct-price__now { box-shadow: none; }

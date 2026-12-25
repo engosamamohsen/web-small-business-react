@@ -7,7 +7,7 @@ import MealHelperPrompt from "@/components/MealHelper/MealHelperPrompt";
 import ThemedHero from "@/components/Themed/ThemedHero";
 import CategoryNav from "@/components/Themed/CategoryNav";
 import ThemedProducts from "@/components/Themed/ThemedProducts";
-import { SALON_HERO_MAX, SALON_HERO_SIZES, resolveTheme } from "@/themes/registry";
+import { BARBER_HERO_MAX, BARBER_HERO_SIZES, GLOW_HERO_MAX, GLOW_HERO_SIZES, SALON_HERO_MAX, SALON_HERO_SIZES, drawsOwnHome, resolveTheme } from "@/themes/registry";
 
 export const prerender = false;
 
@@ -26,7 +26,7 @@ import { cardProducts } from "@/lib/product/card-product";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { buildStoreOrganization, normalizeKeywords } from "@/lib/seo";
 import { productReturnPolicy } from "@/lib/store-policies";
-import { resolveWhatsappNumber } from "@/lib/whatsapp-order";
+import { floatingWhatsappNumber } from "@/lib/whatsapp-order";
 import packageJson from "../../package.json";
 import { Product } from "@/lib/product/product";
 import { productsUrl as buildProductsUrl, filtersFromParams } from "@/lib/products-query";
@@ -38,6 +38,8 @@ import { BookingApiError, getCatalog } from "@/lib/booking/api";
 import type { BookingCatalog } from "@/lib/booking/types";
 import { buildSalonBusinessJsonLd, salonHomeMeta, servicesFirstHome, storeHasProducts } from "@/lib/booking/salon-home";
 import SalonThemeHome from "@/components/Themed/Salon/SalonThemeHome.astro";
+import GlowThemeHome from "@/components/Themed/Glow/GlowThemeHome.astro";
+import BarberThemeHome from "@/components/Themed/Barber/BarberThemeHome.astro";
 import { parseBranches, parseGallery } from "@/lib/showcase";
 import StoreGallery from "@/components/Showcase/StoreGallery.astro";
 import StoreReviews from "@/components/Showcase/StoreReviews.astro";
@@ -95,7 +97,8 @@ const apiBase = Astro.locals.apiBase;
 const salonCandidate = servicesFirstHome(Astro.locals.shopType, Astro.locals.booking?.enabled);
 // The Salon theme draws its own home page (gallery, branches, and the services when booking is on).
 // Every theme shows the store's photo gallery: Salon in its own page, the others after the products.
-const salonTheme = resolveTheme(Astro.locals.theme).layout.hero === "salon";
+// Glow (women's beauty centers) and Barber (men's salons) do the same with their own page; "salonTheme" below means any of them.
+const salonTheme = drawsOwnHome(resolveTheme(Astro.locals.theme));
 const wantsCatalog = salonCandidate || (salonTheme && Astro.locals.booking?.enabled === true);
 // SEO round 3, phase 4: the sections home's rows load WITH the rest, not after it. The middleware has just loaded
 // the settings (server cache), so reading the home layout here costs no extra call. The value is checked again
@@ -306,10 +309,18 @@ const bannerSrcSet = storeSrcSet(firstBanner, 1600);
 const salonHeroPhoto: string | undefined = salonPage
     ? (bannerData.find((b: any) => b?.image)?.image ?? gallery[0]?.url ?? salonShowcase[0]) || undefined
     : undefined;
-const salonHeroSrcSet = salonHeroPhoto ? storeSrcSet(salonHeroPhoto, SALON_HERO_MAX) : undefined;
+const salonLook =
+    theme.key === "glow"
+        ? { page: GlowThemeHome, max: GLOW_HERO_MAX, sizes: GLOW_HERO_SIZES }
+        : theme.key === "barber"
+          ? { page: BarberThemeHome, max: BARBER_HERO_MAX, sizes: BARBER_HERO_SIZES }
+          : { page: SalonThemeHome, max: SALON_HERO_MAX, sizes: SALON_HERO_SIZES };
+const SalonPage = salonLook.page;
+const salonHeroMax = salonLook.max;
+const salonHeroSrcSet = salonHeroPhoto ? storeSrcSet(salonHeroPhoto, salonHeroMax) : undefined;
 const preloadImage = salonHeroPhoto
     ? salonHeroSrcSet
-        ? { href: resizedUrl(salonHeroPhoto, SALON_HERO_MAX), srcset: salonHeroSrcSet, sizes: SALON_HERO_SIZES }
+        ? { href: resizedUrl(salonHeroPhoto, Math.min(salonHeroMax, 640)), srcset: salonHeroSrcSet, sizes: salonLook.sizes }
         : { href: salonHeroPhoto }
     : firstBanner && !salonTheme
       ? bannerSrcSet
@@ -449,7 +460,7 @@ const homeJsonLd = [
     <main class="min-h-screen">
         {
             salonPage && (
-                <SalonThemeHome
+                <SalonPage
                     settings={settingsData}
                     storeName={storeName}
                     banners={bannerData}
@@ -513,7 +524,7 @@ const homeJsonLd = [
                             />
                         </section>
                     )}
-                </SalonThemeHome>
+                </SalonPage>
             )
         }
         {!salonPage && <Fragment>
@@ -664,7 +675,7 @@ const homeJsonLd = [
         {homeReviews.length > 0 && <StoreReviews reviews={homeReviews} lang={reviewsLang} />}
     </main>
 
-    <WhatsAppButton phone={resolveWhatsappNumber(settingsData)} client:idle />
+    <WhatsAppButton phone={floatingWhatsappNumber(settingsData)} client:idle />
     <SettingsCookieSync settings={settingsData} client:idle />
 
     <Footer

@@ -293,6 +293,63 @@
   margin-top: 0;
 }
 
+/* ── Glow: beauty center, petal pink and raspberry lacquer ───────────────────── */
+[data-theme="glow"] {
+  --main-color: #a8174f;
+  --second-color: #a8174f;
+  --main-background: #33101f;
+  --t-bg: #ffffff;
+  --t-surface: #ffffff;
+  --t-ink: #33101f;
+  --t-muted: #75505f;
+  --t-line: #f0d3dc;
+  --t-accent-ink: #ffffff;
+  --t-highlight: #ffc4a3;
+  --t-header-bg: #ffe6ec;
+  --t-header-ink: #33101f;
+  --t-footer-bg: #33101f;
+  --t-footer-ink: #ffe6ec;
+  --t-font: "Readex Pro", "Cairo", sans-serif;
+  --t-display: "El Messiri", "Cairo", sans-serif;
+  --t-radius: 14px;
+  --t-radius-lg: 28px;
+  --gl-petal: #ffe6ec;
+  --gl-accent-text: #a8174f;
+}
+[data-theme="glow"] .ct-header { border-bottom: 0; box-shadow: none; }
+[data-theme="glow"] .ct-header__icon { border: 0; border-radius: 14px; box-shadow: none; background: var(--t-surface); }
+[data-theme="glow"] .ct-header__name { font-size: 1.5rem; font-weight: 700; }
+[data-theme="glow"] .ct-footer { margin-top: 0; }
+
+/* ── Barber: men's barbershop, navy shop sign, disinfectant blue, striped pole ── */
+[data-theme="barber"] {
+  --main-color: #0b5f7e;
+  --second-color: #0b5f7e;
+  --main-background: #14263a;
+  --t-bg: #f3f6f7;
+  --t-surface: #ffffff;
+  --t-ink: #14263a;
+  --t-muted: #4f606c;
+  --t-line: #cfd9de;
+  --t-accent-ink: #ffffff;
+  --t-highlight: #c8322b;
+  --t-header-bg: #14263a;
+  --t-header-ink: #f3f6f7;
+  --t-footer-bg: #14263a;
+  --t-footer-ink: #dce5ea;
+  --t-font: "Alexandria", "Cairo", sans-serif;
+  --t-display: "Changa", "Cairo", sans-serif;
+  --t-radius: 4px;
+  --t-radius-lg: 6px;
+  --br-steel: #e3eaee;
+  --br-sign: #14263a;
+  --br-accent-text: #0b5f7e;
+}
+[data-theme="barber"] .ct-header { border-bottom: 0; box-shadow: none; }
+[data-theme="barber"] .ct-header__icon { border: 0; border-radius: 4px; box-shadow: none; }
+[data-theme="barber"] .ct-header__name { font-size: 1.4rem; font-weight: 700; }
+[data-theme="barber"] .ct-footer { margin-top: 0; --t-highlight: #ff9d94; }
+
 /* Visible keyboard focus in every theme */
 [data-theme]:not([data-theme="classic"]) :is(a, button):focus-visible {
   outline: 2px solid var(--main-color);

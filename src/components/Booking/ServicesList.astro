@@ -7,6 +7,7 @@ import { effectivePrice, formatDuration, formatMoney, groupByCategory } from "@/
 import { t } from "@/lib/booking/strings";
 import type { BookingCatalog } from "@/lib/booking/types";
 import { encodedServicePath } from "@/lib/booking/seo";
+import { storeImageProps } from "@/lib/responsive-image";
 
 interface Props {
     catalog: BookingCatalog;
@@ -38,8 +39,11 @@ const showChips = groups.length > 1 && groups.every((g) => g.name);
         <ul class="ct-bk-grid" role="list">
             {g.services.map((s) => {
                 const price = effectivePrice(s);
+                // Hidden in Classic, which keeps its original look (booking.css)
+                const photo = s.image ? storeImageProps(s.image, "(min-width: 640px) 360px, 100vw", 400) : null;
                 return (
-                    <li class="ct-bk-card ct-bk-service">
+                    <li class:list={["ct-bk-card ct-bk-service", photo && "has-photo"]}>
+                        {photo && <img class="ct-bk-service__photo" src={photo.src} srcset={photo.srcSet} sizes={photo.sizes} data-orig={photo["data-orig"]} alt="" loading="lazy" decoding="async" width="360" height="270" />}
                         <ServiceHeading>{s.slug ? <a href={encodedServicePath(s.slug)} class="hover:underline">{s.name}</a> : s.name}</ServiceHeading>
                         {s.description && <p>{s.description}</p>}
                         {s.at_home && catalog.settings.home?.offered && <span class="ct-bk-badge" style="align-self: flex-start; font-size: 0.8rem">{t.homeBadge}</span>}

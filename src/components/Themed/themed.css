@@ -717,3 +717,17 @@ html[data-theme="fashion"] h3.ct-card__name { font-family: var(--t-font); font-w
 [data-theme="salon"] .ct-price__now { color: var(--main-color); font-weight: 600; }
 [data-theme="salon"] .ct-badge { background: var(--t-highlight); color: var(--t-ink); border-radius: 999px; }
 [data-theme="salon"] .ct-add > button { border-radius: 999px !important; }
+
+/* ── Glow: square photos with one petal corner, raspberry prices ─────────────── */
+[data-theme="glow"] .ct-products__title { font-weight: 700; }
+[data-theme="glow"] .ct-card { background: transparent; }
+[data-theme="glow"] .ct-card__img { aspect-ratio: 1; overflow: hidden; border-radius: 4rem 1rem 1rem 1rem; background: var(--gl-petal); }
+[data-theme="glow"] .ct-price__now { color: var(--gl-accent-text); font-weight: 600; }
+[data-theme="glow"] .ct-badge { background: var(--t-highlight); color: #33101f; }
+
+/* ── Barber: square corners, heavy names ─────────────────────────────────────── */
+[data-theme="barber"] .ct-products__title { font-weight: 700; }
+[data-theme="barber"] .ct-card { background: var(--t-surface); border-radius: var(--t-radius-lg); overflow: hidden; }
+[data-theme="barber"] .ct-card__img { aspect-ratio: 1; overflow: hidden; border-radius: 0; background: var(--br-steel); }
+[data-theme="barber"] .ct-price__now { color: var(--br-accent-text); font-weight: 600; }
+[data-theme="barber"] .ct-badge { background: #b52720; color: #fff; }

@@ -10,6 +10,8 @@ export interface BookingService {
   category_id: number | null;
   name: string;
   description?: string | null;
+  /** The service's photo (dashboard → Services), or null. */
+  image?: string | null;
   price: number;
   sale_price: number | null;
   duration_minutes: number;
@@ -53,6 +55,7 @@ export interface BookingServiceDetail {
   name: string;
   description?: string | null;
   category?: string | null;
+  image?: string | null;
   price: number;
   sale_price: number | null;
   duration_minutes: number;

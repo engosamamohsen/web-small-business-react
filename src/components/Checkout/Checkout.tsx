@@ -26,7 +26,9 @@ import { useCartServices } from "@/hooks/cart/cart";
 import PageLoader from "../PageLoader/PageLoader";
 import SelectInput from "../SelectInput/SelectInput";
 import { useStoreHours } from "@/hooks/useStoreHours";
-import { closedRefusal } from "@/lib/guest-order";
+import { closedRefusal, paymentStep } from "@/lib/guest-order";
+import OnlineMinimumNote from "@/components/common/OnlineMinimumNote";
+import { minimumDue, money, storeMinimum, type OnlineMinimum } from "@/lib/online-minimum";
 import { useSettings } from "@/providers";
 import { fetchSettings } from "@/hooks/fetchSettings";
 import { computeOrderTotals } from "@/lib/cart/order-totals";
@@ -114,8 +116,9 @@ export default function CheckoutPage() {
     }
     if (res?.status === 200) {
       // Pay online: go to the payment page; the order waits for the payment meanwhile.
-      if (res?.data?.redirect && res?.data?.payment_url) {
-        window.location.href = res.data.payment_url;
+      const payFirst = paymentStep(res.data);
+      if (payFirst) {
+        window.location.href = payFirst;
         return;
       }
       const orderId = res?.data?.order?.id ?? res?.data?.data?.id;
@@ -137,6 +140,9 @@ export default function CheckoutPage() {
 
   const total = cartResponse?.total_price || 0;
   const totals = computeOrderTotals({ subtotal: total, vatRate: vatSetting as any, shipping: shippingFees });
+  // Cash on delivery where the store asks for part of the order online first; "pay online" pays all of it
+  const minimum = storeMinimum();
+  const minimumNow = String(watch("paymentMethod") || "1") === "1" && selectedAddress?.id ? minimumDue(minimum, totals.total, shippingFees) : 0;
 
   return (
     <>
@@ -164,6 +170,9 @@ export default function CheckoutPage() {
                 branches={branches || []}
                 branchesLoading={branchesLoading}
                 hasAddressSelected={!!selectedAddress?.id}
+                minimum={minimum}
+                minimumNow={minimumNow}
+                grandTotal={totals.total}
               />
             )}
           </div>
@@ -241,6 +250,10 @@ type BillingFormProps = {
   branches: any[];
   branchesLoading: boolean;
   hasAddressSelected: boolean;
+  /** Part of the order paid online first, for the chosen address and payment method (0 = nothing). */
+  minimum: OnlineMinimum | null;
+  minimumNow: number;
+  grandTotal: number;
 };
 
 const BillingForm = ({
@@ -258,6 +271,9 @@ const BillingForm = ({
   branches,
   branchesLoading,
   hasAddressSelected,
+  minimum,
+  minimumNow,
+  grandTotal,
 }: BillingFormProps) => (
   <div className="mb-6 rounded-lg bg-white px-4 py-6">
     <h2 className="mb-4 text-xl font-bold">معلومات الفاتورة</h2>
@@ -331,7 +347,7 @@ const BillingForm = ({
         <div className="grid gap-2 sm:grid-cols-2">
           <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-300 px-4 py-3 has-[:checked]:border-[var(--main-color)] has-[:checked]:bg-[var(--main-color)]/5">
             <input type="radio" value="1" {...register("paymentMethod")} className="accent-[var(--main-color)]" />
-            <span>الدفع عند الاستلام</span>
+            <span>{minimum ? "جزء أونلاين الآن والباقي عند الاستلام" : "الدفع عند الاستلام"}</span>
           </label>
           {onlinePaymentEnabled() && (
             <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-300 px-4 py-3 has-[:checked]:border-[var(--main-color)] has-[:checked]:bg-[var(--main-color)]/5">
@@ -370,13 +386,14 @@ const BillingForm = ({
           {closedMessage}
         </p>
       )}
+      {minimum && minimumNow > 0 && <OnlineMinimumNote minimum={minimum} due={minimumNow} total={grandTotal} />}
       <Button
         type="submit"
         loading={loading}
         disabled={Boolean(closedMessage)}
         className="flex w-full items-center justify-center gap-4 rounded-lg bg-orange-500 py-3 text-center font-semibold text-white transition-colors hover:bg-orange-600"
       >
-        تأكيد الطلب
+        {minimumNow > 0 ? `ادفع ${money(minimumNow)} ج.م وأكّد الطلب` : "تأكيد الطلب"}
       </Button>
       {/* Order line (T3): text and links only; the order request is unchanged */}
       <PolicyNotice className="!mt-2" />

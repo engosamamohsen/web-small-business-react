@@ -1,0 +1,160 @@
+---
+// Home page of the Glow theme (registry.ts → glow, layout.hero "glow"), for women's beauty centers (men's salons: Barber).
+// The customer starts booking in the first screen: tick services, see the total price and time, then
+// "احجز موعد" opens /book with them chosen. The picker is a plain GET form (/book?service=1&service=2), so it also
+// works before (or without) the script, which only adds the category tabs and the running total.
+// Each service shows its own photo (dashboard → Services); ticking it puts that photo in the big petal.
+//   photo + name + picker → photo strip → products (slot) → home visits → about and branches → contact.
+// With booking off: the same page without the picker, and the products come right after the opening.
+// Styles: ./glow.css (this page) + src/styles/themes.css, booking.css, dark-mode.css ([data-theme="glow"]).
+import StoreGallery from "@/components/Showcase/StoreGallery.astro";
+import { PER_GROUP, ownHome, type OwnHomeProps } from "@/components/Themed/ownHome";
+import { t } from "@/lib/booking/strings";
+import { effectivePrice, formatDuration, formatMoney } from "@/lib/booking/totals";
+import { isResizable, resizedUrl, storeImageProps } from "@/lib/responsive-image";
+import { GLOW_HERO_MAX, GLOW_HERO_SIZES } from "@/themes/registry";
+import "./glow.css";
+
+type Props = OwnHomeProps;
+
+const { storeName, gallery, booking } = Astro.props;
+const { productsFirst, groups, hasMore, tabs, homeOffered, areas, about, lead, showAbout, whatsapp, social, phones, places, banner, photo, action } =
+    ownHome(Astro.props);
+// index.astro preloads this photo with the same sizes.
+const photoProps = photo ? storeImageProps(photo, GLOW_HERO_SIZES, GLOW_HERO_MAX) : null;
+const initial = Array.from(storeName.trim())[0] ?? "";
+const large = (src: string) => (isResizable(src) ? resizedUrl(src, GLOW_HERO_MAX) : src);
+---
+
+<div class="gl">
+    <section class="gl-open" aria-labelledby="gl-title">
+        <div class="gl-wrap gl-open__grid">
+            <div class="gl-open__photo" data-sp-stage>
+                {photoProps ? (
+                    <img src={photoProps.src} srcset={photoProps.srcSet} sizes={photoProps.sizes} data-orig={photoProps["data-orig"]} alt={banner?.title || storeName} fetchpriority="high" decoding="async" width="520" height="640" />
+                ) : (
+                    <span aria-hidden="true">{initial}</span>
+                )}
+            </div>
+            <div class="gl-open__words">
+                <h1 class="gl-title" id="gl-title">{storeName}</h1>
+                {lead && <p class="gl-lead">{lead}</p>}
+                {groups.length === 0 && action && (
+                    <a class="gl-btn" href={action.href} {...(action.external ? { target: "_blank", rel: "noopener" } : {})}>{action.label}</a>
+                )}
+            </div>
+
+            {groups.length > 0 && (
+                <form class="gl-pick" id="services" action="/book" method="get" aria-labelledby="gl-pick-title" data-sp>
+                    <h2 class="gl-pick__title" id="gl-pick-title">تحب تعمل إيه النهارده؟</h2>
+                    {tabs && (
+                        <div class="gl-tabs" role="group" aria-label={t.servicesTitle} data-sp-tabs hidden>
+                            {groups.map((g, i) => (
+                                <button type="button" class="gl-tab" aria-pressed={i === 0 ? "true" : "false"} data-sp-tab={i}>{g.name}</button>
+                            ))}
+                        </div>
+                    )}
+                    {groups.map((g, i) => (
+                        <fieldset class="gl-group" data-sp-group={i}>
+                            {tabs ? <legend>{g.name}</legend> : <legend class="gl-sr">{t.servicesTitle}</legend>}
+                            {g.services.slice(0, PER_GROUP).map((s) => {
+                                const price = effectivePrice(s);
+                                const thumb = s.image ? storeImageProps(s.image, "64px", 64) : null;
+                                return (
+                                    <label class:list={["gl-row", thumb && "gl-row--photo"]}>
+                                        <input type="checkbox" name="service" value={s.id} data-price={price} data-minutes={s.duration_minutes} data-photo={s.image ? large(s.image) : undefined} />
+                                        <span class="gl-row__tick" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                        </span>
+                                        {thumb && <img class="gl-row__photo" src={thumb.src} srcset={thumb.srcSet} sizes={thumb.sizes} data-orig={thumb["data-orig"]} alt="" loading="lazy" decoding="async" width="64" height="64" />}
+                                        <span class="gl-row__name">
+                                            {s.name}
+                                            <small>{formatDuration(s.duration_minutes)}{homeOffered && s.at_home && <span class="gl-row__home">{t.homeBadge}</span>}</small>
+                                        </span>
+                                        <span class="gl-row__price">
+                                            {formatMoney(price)}
+                                            {price < s.price && <del><span class="gl-sr">{t.priceWas}: </span>{formatMoney(s.price)}</del>}
+                                        </span>
+                                    </label>
+                                );
+                            })}
+                        </fieldset>
+                    ))}
+                    {hasMore && <a class="gl-link" href="/services">{t.backToServices}</a>}
+                    <div class="gl-bar" data-sp-bar>
+                        <p class="gl-bar__sum" aria-live="polite" data-sp-sum>اختار خدمة أو أكتر</p>
+                        <button class="gl-btn" type="submit">{t.navBook}</button>
+                    </div>
+                </form>
+            )}
+        </div>
+    </section>
+
+    {productsFirst && <slot />}
+
+    {gallery.length > 0 && <StoreGallery photos={gallery} storeName={storeName} />}
+
+    {!productsFirst && <slot />}
+
+    {areas.length > 0 && (
+        <section class="gl-home" aria-labelledby="gl-home-title">
+            <div class="gl-wrap gl-home__grid">
+                <div>
+                    <h2 class="gl-h2" id="gl-home-title">بنوصلك لحد البيت</h2>
+                    <p>اختار «{t.atHome}» وانت بتحجز، والمحل هيأكد ويبعتلك حد في الميعاد.</p>
+                </div>
+                <ul class="gl-areas" role="list">
+                    {areas.map((a) => <li><span>{a.name}</span> <strong>{a.fee > 0 ? formatMoney(a.fee) : t.free}</strong></li>)}
+                </ul>
+            </div>
+        </section>
+    )}
+
+    {(showAbout || places.length > 0) && (
+        <section class="gl-wrap gl-about" aria-label={`عن ${storeName}`}>
+            {showAbout && (
+                <div>
+                    <h2 class="gl-h2">{`عن ${storeName}`}</h2>
+                    <p class="gl-about__text">{about}</p>
+                </div>
+            )}
+            {places.length > 0 && (
+                <div id="branches">
+                    <h2 class="gl-h2">{places.length > 1 ? "فروعنا" : "مكاننا"}</h2>
+                    <ul class="gl-places" role="list">
+                        {places.map((b) => (
+                            <li>
+                                <p>{b.address}</p>
+                                {b.mapUrl && <a class="gl-link" href={b.mapUrl} target="_blank" rel="noopener" aria-label={`افتح على الخريطة: ${b.address}`}>افتح على الخريطة</a>}
+                                {b.whatsappUrl && <a class="gl-link" href={b.whatsappUrl} target="_blank" rel="noopener" aria-label={`واتساب: ${b.address}`}>واتساب</a>}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </section>
+    )}
+
+    <section class="gl-contact" id="contact" aria-labelledby="gl-contact-title">
+        <div class="gl-wrap">
+            <h2 class="gl-h2" id="gl-contact-title">{booking ? "مستنيينك" : "كلّمنا"}</h2>
+            <div class="gl-contact__row">
+                {booking && <a class="gl-btn gl-btn--light" href="/book">{t.navBook}</a>}
+                {whatsapp && <a class="gl-btn gl-btn--line" href={whatsapp} target="_blank" rel="noopener">واتساب</a>}
+                {phones.map((p) => <a class="gl-btn gl-btn--line" href={`tel:${p}`}><bdi dir="ltr">{p}</bdi></a>)}
+            </div>
+            {(social.instagram || social.facebook || social.tiktok) && (
+                <ul class="gl-social" role="list">
+                    {social.instagram && <li><a href={social.instagram} target="_blank" rel="noopener">Instagram</a></li>}
+                    {social.facebook && <li><a href={social.facebook} target="_blank" rel="noopener">Facebook</a></li>}
+                    {social.tiktok && <li><a href={social.tiktok} target="_blank" rel="noopener">TikTok</a></li>}
+                </ul>
+            )}
+        </div>
+    </section>
+</div>
+
+<script>
+    import { initServicePicker } from "@/components/Themed/servicePicker";
+    initServicePicker();
+</script>

@@ -1,7 +1,12 @@
 ---
 // /track and /track/<number> on a shipping company's site (phase 3, design 2.7). The timeline and the
 // governorates come with the number; first names and the COD due need the last 4 phone digits
-// (TrackDetails island). Never indexed. A store's host gets the normal 404.
+// (TrackDetails island). Never indexed.
+// On a store: /track/<token> is the order's own page (StoreTrack): where paying online returns to. Other paths: 404.
+import BookingShell from "@/components/Booking/BookingShell.astro";
+import StoreTrack from "@/components/Orders/Track/StoreTrack";
+import { fetchSettings } from "@/hooks/fetchSettings";
+import { isTrackToken } from "@/lib/order-tracking";
 import CarrierLayout from "@/components/Carrier/CarrierLayout.astro";
 import TrackBox from "@/components/Carrier/TrackBox.astro";
 import TrackDetails from "@/components/Carrier/TrackDetails";
@@ -13,9 +18,15 @@ import type { CarrierProfile, CarrierTracking } from "@/lib/shipping/types";
 
 export const prerender = false;
 
-if (Astro.locals.siteKind !== "shipping") {
+const isStore = Astro.locals.siteKind !== "shipping";
+const storeToken = isStore ? Astro.params.number : undefined;
+if (isStore && !isTrackToken(storeToken)) {
     return Astro.redirect("/404");
 }
+const appToken = Astro.cookies.get("app_token")?.value;
+const store = isStore ? await fetchSettings(appToken, false, Astro.locals.apiBase) : null;
+// The link is the key to the order: never sent to other sites
+if (isStore) Astro.response.headers.set("Referrer-Policy", "no-referrer");
 
 const profile = Astro.locals.carrier as CarrierProfile;
 const lang = Astro.locals.carrierLang ?? "ar";
@@ -24,13 +35,13 @@ Astro.response.headers.set("X-Robots-Tag", "noindex");
 Astro.response.headers.set("Cache-Control", "private, no-store");
 
 // The plain form sends ?number=…: go to the page of that number
-const typed = Astro.url.searchParams.get("number");
+const typed = isStore ? null : Astro.url.searchParams.get("number");
 if (typed !== null) {
     const clean = normalizeTrackingNo(typed);
     if (clean) return Astro.redirect(`/track/${encodeURIComponent(clean)}`, 303);
 }
 
-const raw = Astro.params.number ?? "";
+const raw = isStore ? "" : Astro.params.number ?? "";
 let error: string | null = typed !== null ? t.trackBadNumber : null;
 let tracking: CarrierTracking | null = null;
 
@@ -57,10 +68,26 @@ if (raw) {
     }
 }
 
-const tz = countryTimeZone(profile.country);
+const tz = countryTimeZone(profile?.country);
 const steps = tracking ? [...tracking.timeline].reverse() : [];
 ---
 
+{isStore && (
+<BookingShell
+    title={`متابعة الطلب - ${store?.data?.name || "المتجر"}`}
+    settingsData={store?.data ?? null}
+    isLogin={Boolean(store?.is_login)}
+    cartCount={store?.cart_count ?? 0}
+    token={appToken}
+    noindex
+>
+    <div class="ct-bk-wrap" style="max-width: 40rem">
+        <StoreTrack client:load token={storeToken as string} returned={Astro.url.searchParams.has("payment")} />
+    </div>
+</BookingShell>
+)}
+
+{!isStore && (
 <CarrierLayout title={tracking ? `${t.trackPageTitle} ${tracking.tracking_no}` : t.trackPageTitle} current="track" noindex>
     <div class="cr-wrap" style="display:grid;gap:16px">
         {!tracking && <TrackBox value={raw ? decodeURIComponent(raw) : typed ?? ""} error={error} headingLevel={1} />}
@@ -100,3 +127,4 @@ const steps = tracking ? [...tracking.timeline].reverse() : [];
         )}
     </div>
 </CarrierLayout>
+)}

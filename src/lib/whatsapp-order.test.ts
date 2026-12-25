@@ -3,6 +3,7 @@ import {
   normalizeWhatsappNumber,
   isUsableWhatsappNumber,
   resolveWhatsappNumber,
+  floatingWhatsappNumber,
   buildWhatsAppLink,
   buildWhatsAppOrderMessage,
   buildWhatsAppOrderUrl,
@@ -27,6 +28,26 @@ const item = (over: Partial<CartItemType> = {}): CartItemType =>
     variations: [],
     ...over,
   }) as CartItemType;
+
+describe("floatingWhatsappNumber", () => {
+  const shop = { whatsapp_phone: "01093341796", phone: null };
+
+  it("shows the button unless the owner hid it (older API: no field)", () => {
+    expect(floatingWhatsappNumber(shop)).toBe("01093341796");
+    expect(floatingWhatsappNumber({ ...shop, hide_whatsapp_button: false })).toBe("01093341796");
+    expect(floatingWhatsappNumber({ ...shop, hide_whatsapp_button: null })).toBe("01093341796");
+  });
+
+  it("hides only the button: the number for orders stays", () => {
+    const hidden = { ...shop, hide_whatsapp_button: true };
+    expect(floatingWhatsappNumber(hidden)).toBeNull();
+    expect(resolveWhatsappNumber(hidden)).toBe("01093341796");
+  });
+
+  it("has no button without settings", () => {
+    expect(floatingWhatsappNumber(null)).toBeNull();
+  });
+});
 
 describe("normalizeWhatsappNumber", () => {
   it("prepends the country code to a local number", () => {

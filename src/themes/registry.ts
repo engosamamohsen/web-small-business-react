@@ -13,7 +13,7 @@
 // Adding a store type later (e.g. real estate): add its themes here and in the backend,
 // plus any new layout variants its pages need. Existing themes are unaffected.
 
-export const THEME_KEYS = ["classic", "salon", "studio", "souq", "fashion", "furniture", "bistro", "street"] as const;
+export const THEME_KEYS = ["classic", "salon", "glow", "barber", "studio", "souq", "fashion", "furniture", "bistro", "street"] as const;
 export type ThemeKey = (typeof THEME_KEYS)[number];
 
 export const DEFAULT_THEME: ThemeKey = "classic";
@@ -23,13 +23,14 @@ export interface ThemeLayout {
    * How banners are drawn: text over the photo, photo beside a text panel, or a loud poster.
    * "salon": the theme draws its whole home page itself (src/components/Themed/Salon/SalonThemeHome.astro):
    * hero, services, gallery, about, branches and contact, then the products if the store sells any.
+   * "glow": the same idea, opening with a service picker (src/components/Themed/Glow/GlowThemeHome.astro).
    */
-  hero: "overlay" | "split" | "poster" | "salon";
+  hero: "overlay" | "split" | "poster" | "salon" | "glow" | "barber";
   /** Category navigation: the original swiper, photo tiles, round photos, or a sticky chip bar. */
   categories: "swiper" | "tiles" | "rounds" | "chips";
   /** Products as a card grid or as menu rows. */
   products: "grid" | "menu";
-  card: "classic" | "studio" | "souq" | "fashion" | "furniture" | "street" | "salon" | "menu";
+  card: "classic" | "studio" | "souq" | "fashion" | "furniture" | "street" | "salon" | "glow" | "barber" | "menu";
   /** Heading above the categories (null: the chip bar needs none). */
   categoriesTitle: string | null;
   productsTitle: string;
@@ -83,6 +84,39 @@ export const THEMES: Record<ThemeKey, ThemeDefinition> = {
       categories: "chips",
       products: "grid",
       card: "salon",
+      categoriesTitle: null,
+      productsTitle: "منتجاتنا",
+      intro: true,
+      introCta: "احجز موعد",
+    },
+  },
+  glow: {
+    key: "glow",
+    name: "إشراقة",
+    fonts: "family=El+Messiri:wght@600;700&family=Readex+Pro:wght@300;400;500;600",
+    motion: "fade",
+    layout: {
+      hero: "glow",
+      categories: "chips",
+      products: "grid",
+      card: "glow",
+      categoriesTitle: null,
+      productsTitle: "منتجاتنا",
+      intro: true,
+      introCta: "احجز موعد",
+    },
+  },
+  // Men's barbershops (Glow is the women's beauty center one)
+  barber: {
+    key: "barber",
+    name: "باربر",
+    fonts: "family=Changa:wght@500;600;700;800&family=Alexandria:wght@300;400;500;600",
+    motion: "fade",
+    layout: {
+      hero: "barber",
+      categories: "chips",
+      products: "grid",
+      card: "barber",
       categoriesTitle: null,
       productsTitle: "منتجاتنا",
       intro: true,
@@ -199,6 +233,17 @@ export function resolveTheme(value: unknown): ThemeDefinition {
 /** Salon's hero photo: index.astro preloads it with the same sizes the page draws it with. */
 export const SALON_HERO_SIZES = "(min-width: 900px) 460px, 78vw";
 export const SALON_HERO_MAX = 520;
+/** Themes that draw their whole home page themselves (Salon, Glow, Barber): services, gallery, branches and contact. */
+export function drawsOwnHome(theme: ThemeDefinition): boolean {
+  return ["salon", "glow", "barber"].includes(theme.layout.hero);
+}
+
+/** Glow's opening photo: index.astro preloads it with the same sizes the page draws it with. */
+export const GLOW_HERO_SIZES = "(min-width: 900px) 520px, 100vw";
+export const GLOW_HERO_MAX = 800;
+/** The same for Barber (the photo beside the shop sign). */
+export const BARBER_HERO_SIZES = "(min-width: 900px) 60vw, 100vw";
+export const BARBER_HERO_MAX = 1280;
 
 // Preview: the dashboard opens the store with ?theme_preview=<key>. The choice is kept
 // in a session cookie so the owner can browse the store in that theme; customers never

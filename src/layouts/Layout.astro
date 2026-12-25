@@ -89,6 +89,8 @@ const storeBoot = JSON.stringify({
     plan: Astro.locals.plan === "premium" ? "premium" : "basic",
     socialLogin: Astro.locals.socialLogin ?? [],
     onlinePayment: Boolean(Astro.locals.onlinePayment),
+    // The minimum paid online to place an order (src/lib/online-minimum.ts), only when the store asks for one
+    ...(Astro.locals.onlineMinimum ? { onlineMinimum: Astro.locals.onlineMinimum } : {}),
     // Opening hours: the cart / checkout read them to hold the order buttons while closed.
     hours: storeHours,
     // Online booking: the header shows "احجز موعد" when on (src/lib/booking/enabled.ts).

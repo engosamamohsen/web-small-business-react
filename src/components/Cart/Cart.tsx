@@ -30,6 +30,7 @@ import {
   buildGuestOrderItems,
   checkCartStock,
   closedRefusal,
+  paymentStep,
   stockRefusal,
   submitGuestOrder,
   type CartStockCheck,
@@ -37,6 +38,8 @@ import {
 import { captureElementToFile, shareImageFile } from "@/lib/cart-screenshot";
 import { trackWhatsAppOrder } from "@/lib/firebase-tracker";
 import { trackStore } from "@/lib/visitors/stats";
+import OnlineMinimumNote from "@/components/common/OnlineMinimumNote";
+import { minimumDue, money, storeMinimum, type OnlineMinimum } from "@/lib/online-minimum";
 import { useStoreHours } from "@/hooks/useStoreHours";
 import { toast } from "react-toastify";
 import PageLoader from "../PageLoader/PageLoader";
@@ -226,6 +229,9 @@ const OrderSummary = ({
   orderingBlocked = false,
   stockMessage = null,
   closedMessage = null,
+  minimum = null,
+  minimumNow = 0,
+  onPayOrder,
 }: {
   subtotal: number;
   originalSubtotal?: number;
@@ -241,6 +247,10 @@ const OrderSummary = ({
   stockMessage?: string | null;
   /** Set while the store is outside its opening hours: the order button waits (add to cart still works). */
   closedMessage?: string | null;
+  /** The store asks for part of the order online first (src/lib/online-minimum.ts), and how much for this order. */
+  minimum?: OnlineMinimum | null;
+  minimumNow?: number;
+  onPayOrder?: () => void;
 }) => {
   const total = subtotal + shipping + tax;
   const hasDiscount = discountAmount > 0;
@@ -297,6 +307,23 @@ const OrderSummary = ({
         <p className="rounded-lg bg-slate-100 py-3 text-center text-sm font-medium text-slate-500">
           المتجر لا يستقبل طلبات جديدة حالياً
         </p>
+      ) : storeConfig.checkoutMode === "whatsapp" && minimum && minimumNow > 0 ? (
+        // Part of the order is paid online first: the order goes to the store by itself, not through WhatsApp
+        <>
+          <OnlineMinimumNote minimum={minimum} due={minimumNow} total={total} />
+          <button
+            type="button"
+            onClick={onPayOrder}
+            disabled={processing || Boolean(closedMessage)}
+            className={cn(
+              "flex w-full items-center justify-center rounded-lg bg-orange-700 px-3 py-3 text-center font-semibold text-white transition-colors hover:bg-orange-800",
+              (processing || closedMessage) && "cursor-not-allowed opacity-70 hover:bg-orange-700",
+            )}
+          >
+            {processing ? "جارٍ فتح صفحة الدفع..." : `ادفع ${money(minimumNow)} ج.م وأكّد الطلب`}
+          </button>
+          <PolicyNotice />
+        </>
       ) : storeConfig.checkoutMode === "whatsapp" ? (
         // Both tiers order via WhatsApp: the order image is shared straight into
         // WhatsApp (native share sheet, no download), falling back to a wa.me
@@ -640,12 +667,57 @@ export default function Cart({
   const totals = computeOrderTotals({ subtotal, vatRate: settings?.vat });
   const taxRate = totals.vatRate;
   const taxAmount = totals.vat;
+  // Part of the order paid online first (cart orders carry no area, so no delivery fee: the store's amount is used)
+  const [minimum] = useState(storeMinimum);
+  const minimumNow = minimumDue(minimum, totals.total);
+  const paysFirst = storeConfig.checkoutMode === "whatsapp" && minimumNow > 0;
   // The VAT line for the WhatsApp text, from the computed or the stored totals.
   const taxLine = (t: OrderTotals) => (t.vat > 0 ? { rate: t.vatRate, amount: t.vat } : null);
 
   // Before/after-discount products totals (shown in the summary, receipt and
   // WhatsApp message). Derived from the cart items' original_unit_price.
   const discountSummary = getCartDiscountSummary(cartResponse?.cart_items ?? []);
+
+  // The order is saved, then the customer goes to the payment page (or the order's page, if that couldn't be opened).
+  const goToPayment = (url: string) => {
+    clearLocalCart();
+    setCartCount(0);
+    window.location.href = url;
+  };
+
+  const placeAndPay = async (items: CartItemType[]) => {
+    setProcessing(true);
+    try {
+      const address = customerAddress.trim();
+      const placed = await submitGuestOrder({
+        items: buildGuestOrderItems(items),
+        payment_method: 1, // the rest is paid on delivery
+        order_type: isPlusOrder ? "delivery" : "takeaway",
+        full_name: customerName.trim(),
+        full_address: isPlusOrder ? address : "",
+        phone: customerPhone.trim(),
+        // Basic orders have no address of their own, and no WhatsApp message carries it here
+        notes: isPlusOrder ? orderNotes.trim() : [`العنوان: ${address}`, orderNotes.trim()].filter(Boolean).join("\n"),
+      });
+      const next = paymentStep(placed);
+      if (next) {
+        goToPayment(next);
+        return; // stays "processing" until the page changes
+      }
+      // The store turned it off a moment ago: a normal order
+      clearLocalCart();
+      setCartCount(0);
+      retry();
+      toast.success("تم استلام طلبك", { rtl: true });
+    } catch (error: any) {
+      if (!refuseClosed(error)) {
+        const refused = stockRefusal(error);
+        if (refused) setStock(refused);
+        toast.error(error?.response?.data?.message || "تعذر تأكيد الطلب، حاول مرة أخرى", { rtl: true });
+      }
+    }
+    setProcessing(false);
+  };
 
   // WhatsApp order — the two tiers deliberately differ:
   //   • Plus: validate name/phone/address → POST basket/guest-buy
@@ -691,12 +763,12 @@ export default function Cart({
       const errors = {
         name: !name,
         phone: phoneDigits.length < 7 || phoneDigits.length > 15,
-        address: isPlusOrder && !address,
+        address: (isPlusOrder || paysFirst) && !address,
       };
       if (errors.name || errors.phone || errors.address) {
         setCustomerErrors(errors);
         toast.error(
-          isPlusOrder
+          isPlusOrder || paysFirst
             ? "برجاء إدخال اسم العميل ورقم هاتف صحيح والعنوان"
             : "برجاء إدخال اسمك ورقم هاتف صحيح",
           { rtl: true },
@@ -709,6 +781,11 @@ export default function Cart({
       } catch {
         // storage unavailable — nothing to remember
       }
+    }
+
+    if (paysFirst) {
+      await placeAndPay(items);
+      return;
     }
 
     // Fail closed on a missing/placeholder number BEFORE placing a Plus order we
@@ -759,6 +836,13 @@ export default function Cart({
               // Waits for the store to accept it once the WhatsApp message arrives
               channel: "whatsapp",
             });
+            // The store started asking for an online payment after this page opened
+            const payFirst = paymentStep(placed);
+            if (payFirst) {
+              win.close();
+              goToPayment(payFirst);
+              return;
+            }
             // Word the WhatsApp text from the total the store actually saved.
             const stored = totalsFromServerOrder(placed?.order);
             if (stored) {
@@ -815,7 +899,7 @@ export default function Cart({
         phone: customerPhone.trim(),
         notes: orderNotes.trim(),
       }).then(
-        (data: any) => ({ ok: true as const, stored: totalsFromServerOrder(data?.order) }),
+        (data: any) => ({ ok: true as const, stored: totalsFromServerOrder(data?.order), payFirst: paymentStep(data) }),
         (error: any) => ({ ok: false as const, error }),
       );
 
@@ -832,6 +916,10 @@ export default function Cart({
         new Promise<null>((resolve) => setTimeout(() => resolve(null), 800)),
       ]);
       if (early && !early.ok && refuseClosed(early.error)) return;
+      if (early?.ok && early.payFirst) {
+        goToPayment(early.payFirst);
+        return;
+      }
 
       // Push the order image straight into WhatsApp (native share sheet) with
       // the greeting as the caption. No download, ever.
@@ -849,6 +937,11 @@ export default function Cart({
           order.error?.response?.data?.message ||
           "تعذر تأكيد الطلب، حاول مرة أخرى";
         toast.error(message, { rtl: true });
+        return;
+      }
+
+      if (order.payFirst) {
+        goToPayment(order.payFirst);
         return;
       }
 
@@ -986,9 +1079,9 @@ export default function Cart({
           ))}
         </div>
         <div className="lg:self-start">
-          {(isPlusOrder || (storeConfig.checkoutMode === "whatsapp" && whatsappAvailable && !orderingBlocked)) && (
+          {(isPlusOrder || (storeConfig.checkoutMode === "whatsapp" && (whatsappAvailable || paysFirst) && !orderingBlocked)) && (
             <CustomerInfoFields
-              contactOnly={!isPlusOrder}
+              contactOnly={!isPlusOrder && !paysFirst}
               name={customerName}
               phone={customerPhone}
               address={customerAddress}
@@ -1027,6 +1120,9 @@ export default function Cart({
             closedMessage={closedMessage}
             processing={processing}
             whatsappAvailable={whatsappAvailable}
+            minimum={minimum}
+            minimumNow={minimumNow}
+            onPayOrder={handleWhatsAppOrder}
           />
         </div>
       </div>

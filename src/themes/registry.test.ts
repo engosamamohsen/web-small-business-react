@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_THEME, THEMES, THEME_KEYS, fontsHref, isThemeKey, resolveTheme } from "./registry";
+import { DEFAULT_THEME, THEMES, THEME_KEYS, drawsOwnHome, fontsHref, isThemeKey, resolveTheme } from "./registry";
 
 describe("storefront themes", () => {
   it("matches the dashboard's theme keys", () => {
     // Keep in sync with App\Support\Storefront\StorefrontThemes in the Laravel repo.
-    expect([...THEME_KEYS]).toEqual(["classic", "salon", "studio", "souq", "fashion", "furniture", "bistro", "street"]);
+    expect([...THEME_KEYS]).toEqual(["classic", "salon", "glow", "barber", "studio", "souq", "fashion", "furniture", "bistro", "street"]);
     for (const key of THEME_KEYS) expect(THEMES[key].key).toBe(key);
   });
 
@@ -37,6 +37,12 @@ describe("storefront themes", () => {
     expect(fontsHref(THEMES.salon)).toBe(
       "https://fonts.googleapis.com/css2?family=Markazi+Text:wght@500;600;700&family=Alexandria:wght@300;400;500;600&display=swap",
     );
+  });
+
+  it("only the salon themes draw their own home page", () => {
+    expect(THEME_KEYS.filter((key) => drawsOwnHome(THEMES[key]))).toEqual(["salon", "glow", "barber"]);
+    expect(THEMES.glow.layout).toMatchObject({ hero: "glow", products: "grid", card: "glow", intro: true });
+    expect(THEMES.barber.layout).toMatchObject({ hero: "barber", products: "grid", card: "barber", intro: true });
   });
 
   it("uses menu rows only in the menu layout", () => {

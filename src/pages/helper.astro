@@ -10,7 +10,7 @@ import MealHelperPage from "@/components/MealHelper/MealHelperPage";
 import { ToastContainer } from "react-toastify";
 import { fetchSettings } from "@/hooks/fetchSettings";
 import { fetchMenu } from "@/lib/menu";
-import { resolveWhatsappNumber } from "@/lib/whatsapp-order";
+import { floatingWhatsappNumber } from "@/lib/whatsapp-order";
 import packageJson from "../../package.json";
 import type { MenuDish } from "@/lib/meal-helper/engine";
 import { isFoodStore } from "@/lib/shop-type";
@@ -64,6 +64,6 @@ const storeName = settingsData?.name || "المتجر";
         <MealHelperPage storeName={storeName} dishes={dishes} defaultImage={settingsData?.product_default_image} client:load />
     </main>
 
-    <WhatsAppButton phone={resolveWhatsappNumber(settingsData)} client:idle />
+    <WhatsAppButton phone={floatingWhatsappNumber(settingsData)} client:idle />
     <Footer settingsData={settingsData} appVersion={packageJson.version} client:visible />
 </Layout>

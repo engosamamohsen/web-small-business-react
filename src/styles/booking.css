@@ -788,3 +788,23 @@ fieldset.ct-bk-section {
     border-radius: 1.5rem;
   }
 }
+
+/* ── Glow theme ([data-theme="glow"]): petal surfaces, El Messiri titles ─────────── */
+[data-theme="glow"] .ct-bk { --bk-soft: var(--gl-petal); }
+[data-theme="glow"] .ct-bk-title { font: 700 clamp(2rem, 6vw, 2.75rem)/1.3 var(--t-display); }
+[data-theme="glow"] .ct-bk-card { border-radius: 20px; }
+[data-theme="glow"] .ct-bk-group > h2 { font: 700 1.5rem/1.4 var(--t-display); }
+[data-theme="glow"] .ct-bk-service .ct-bk-price { font-weight: 600; }
+
+/* ── Service photos (dashboard → Services), every theme except Classic ─────────── */
+.ct-bk-service__photo { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--t-radius, 12px) * 0.75); }
+.ct-bk-service__photo--page { margin-block: 0.75rem 1rem; }
+[data-theme="classic"] .ct-bk-service__photo { display: none; }
+[data-theme="salon"] .ct-bk-service.has-photo > .ct-bk-service__photo { grid-column: 1 / -1; }
+
+/* ── Barber theme ([data-theme="barber"]): square corners, Changa titles ───────── */
+[data-theme="barber"] .ct-bk { --bk-soft: var(--br-steel); }
+[data-theme="barber"] .ct-bk-title { font: 700 clamp(2rem, 6vw, 2.75rem)/1.3 var(--t-display); }
+[data-theme="barber"] .ct-bk-card { border-radius: var(--t-radius-lg); }
+[data-theme="barber"] .ct-bk-btn { border-radius: var(--t-radius); }
+[data-theme="barber"] .ct-bk-group > h2 { font: 700 1.5rem/1.4 var(--t-display); }

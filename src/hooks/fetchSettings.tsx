@@ -18,6 +18,8 @@ export interface SettingsData {
   seo_description?: string | null;
   phone?: string;
   whatsapp_phone?: string;
+  /** The owner hid the floating WhatsApp button (Website settings → Orders & WhatsApp). Missing or false = it shows. */
+  hide_whatsapp_button?: boolean;
   logo?: string;
   main_color?: string;
   main_bg?: string;
@@ -55,7 +57,12 @@ export type SocialLoginOption = { provider: "google" | "facebook"; url: string }
 
 export type StoreFeatures = { full_ecommerce?: boolean };
 
-export type OnlinePaymentSetting = { enabled?: boolean; payment_method?: number };
+export type OnlinePaymentSetting = {
+  enabled?: boolean;
+  payment_method?: number;
+  // The minimum paid online to place an order; null when off. Read with src/lib/online-minimum.ts.
+  minimum?: { type: string; amount: number; refund_days?: number; hint?: { ar?: string; en?: string } } | null;
+};
 
 // Opening hours (setting-profile `hours`, a sibling of `data`); worked out by src/lib/store-hours.ts.
 export type { StoreHoursSetting };

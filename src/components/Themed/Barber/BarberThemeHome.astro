@@ -1,0 +1,170 @@
+---
+// Home page of the Barber theme (registry.ts → barber, layout.hero "barber"), for men's barbershops (Glow is the
+// women's beauty center one). The shop sign, a striped barber pole and the shop's photo open the page; then the
+// services as photo cards the customer ticks. A category without any photo is drawn as a price board instead.
+// The picker is a plain GET form (/book?service=1&service=2): it works without the script (servicePicker.ts), which
+// adds the tabs and the running total. Then: large gallery → products (slot) → home visits → about, branches → contact.
+// With booking off: no picker, and the products come right after the opening.
+// Styles: ./barber.css (this page) + src/styles/themes.css, booking.css, dark-mode.css ([data-theme="barber"]).
+import StoreGallery from "@/components/Showcase/StoreGallery.astro";
+import { PER_GROUP, ownHome, type OwnHomeProps } from "@/components/Themed/ownHome";
+import { t } from "@/lib/booking/strings";
+import { effectivePrice, formatDuration, formatMoney } from "@/lib/booking/totals";
+import { storeImageProps } from "@/lib/responsive-image";
+import { BARBER_HERO_MAX, BARBER_HERO_SIZES } from "@/themes/registry";
+import "./barber.css";
+
+type Props = OwnHomeProps;
+
+const { storeName, gallery, booking } = Astro.props;
+const { productsFirst, groups, hasMore, tabs, homeOffered, areas, about, lead, showAbout, whatsapp, social, phones, places, banner, photo, action } =
+    ownHome(Astro.props);
+// index.astro preloads this photo with the same sizes.
+const photoProps = photo ? storeImageProps(photo, BARBER_HERO_SIZES, BARBER_HERO_MAX) : null;
+const start = groups.length > 0 ? { href: "#services", label: "اختار خدمتك", external: false } : action;
+---
+
+<div class="br">
+    <section class:list={["br-open", !photoProps && "br-open--plain"]} aria-labelledby="br-title">
+        <div class="br-sign">
+            <div class="br-sign__in">
+                <h1 class="br-title" id="br-title">{storeName}</h1>
+                {lead && <p class="br-lead">{lead}</p>}
+                <div class="br-sign__go">
+                    {start && <a class="br-btn" href={start.href} {...(start.external ? { target: "_blank", rel: "noopener" } : {})}>{start.label}</a>}
+                    {phones[0] && <a class="br-btn br-btn--line" href={`tel:${phones[0]}`}><bdi dir="ltr">{phones[0]}</bdi></a>}
+                </div>
+            </div>
+        </div>
+        <div class="br-pole" aria-hidden="true"></div>
+        {photoProps && (
+            <div class="br-open__photo">
+                <img src={photoProps.src} srcset={photoProps.srcSet} sizes={photoProps.sizes} data-orig={photoProps["data-orig"]} alt={banner?.title || storeName} fetchpriority="high" decoding="async" width="800" height="640" />
+            </div>
+        )}
+    </section>
+
+    {groups.length > 0 && (
+        <form class="br-pick" id="services" action="/book" method="get" aria-labelledby="br-pick-title" data-sp>
+            <div class="br-wrap">
+                <h2 class="br-h2" id="br-pick-title">الخدمات والأسعار</h2>
+                {tabs && (
+                    <div class="br-tabs" role="group" aria-label={t.servicesTitle} data-sp-tabs hidden>
+                        {groups.map((g, i) => (
+                            <button type="button" class="br-tab" aria-pressed={i === 0 ? "true" : "false"} data-sp-tab={i}>{g.name}</button>
+                        ))}
+                    </div>
+                )}
+                {groups.map((g, i) => {
+                    const photos = g.services.slice(0, PER_GROUP).some((s) => s.image);
+                    return (
+                        <fieldset class="br-group" data-sp-group={i}>
+                            {tabs ? <legend>{g.name}</legend> : <legend class="br-sr">{t.servicesTitle}</legend>}
+                            <div class={photos ? "br-cards" : "br-board"}>
+                                {g.services.slice(0, PER_GROUP).map((s) => {
+                                    const price = effectivePrice(s);
+                                    const img = s.image ? storeImageProps(s.image, "(min-width: 1024px) 270px, (min-width: 700px) 33vw, 50vw", 320) : null;
+                                    return (
+                                        <label class="br-item">
+                                            <input type="checkbox" name="service" value={s.id} data-price={price} data-minutes={s.duration_minutes} />
+                                            {photos && (
+                                                <span class="br-item__photo">
+                                                    {img && <img src={img.src} srcset={img.srcSet} sizes={img.sizes} data-orig={img["data-orig"]} alt="" loading="lazy" decoding="async" width="270" height="338" />}
+                                                </span>
+                                            )}
+                                            <span class="br-item__tick" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" /></svg>
+                                            </span>
+                                            <span class="br-item__name">
+                                                {s.name}
+                                                <small>{formatDuration(s.duration_minutes)}{homeOffered && s.at_home && <span>{t.homeBadge}</span>}</small>
+                                            </span>
+                                            <span class="br-item__dots" aria-hidden="true"></span>
+                                            <span class="br-item__price">
+                                                {formatMoney(price)}
+                                                {price < s.price && <del><span class="br-sr">{t.priceWas}: </span>{formatMoney(s.price)}</del>}
+                                            </span>
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                        </fieldset>
+                    );
+                })}
+                {hasMore && <a class="br-link" href="/services">{t.backToServices}</a>}
+            </div>
+            <div class="br-bar" data-sp-bar>
+                <div class="br-wrap br-bar__in">
+                    <p class="br-bar__sum" aria-live="polite" data-sp-sum>علّم على خدمة أو أكتر</p>
+                    <button class="br-btn" type="submit">{t.navBook}</button>
+                </div>
+            </div>
+        </form>
+    )}
+
+    {productsFirst && <slot />}
+
+    {gallery.length > 0 && <StoreGallery photos={gallery} storeName={storeName} bigFirst={gallery.length > 4} />}
+
+    {!productsFirst && <slot />}
+
+    {areas.length > 0 && (
+        <section class="br-wrap br-two" aria-labelledby="br-home-title">
+            <div>
+                <h2 class="br-h2" id="br-home-title">الحلاق يجيلك البيت</h2>
+                <p>اختار «{t.atHome}» وانت بتحجز، والمحل هيأكد ويبعتلك حد في الميعاد.</p>
+            </div>
+            <ul class="br-list" role="list">
+                {areas.map((a) => <li><span>{a.name}</span> <strong>{a.fee > 0 ? formatMoney(a.fee) : t.free}</strong></li>)}
+            </ul>
+        </section>
+    )}
+
+    {(showAbout || places.length > 0) && (
+        <section class="br-wrap br-two" aria-label={`عن ${storeName}`}>
+            {showAbout && (
+                <div>
+                    <h2 class="br-h2">{`عن ${storeName}`}</h2>
+                    <p class="br-about">{about}</p>
+                </div>
+            )}
+            {places.length > 0 && (
+                <div id="branches">
+                    <h2 class="br-h2">{places.length > 1 ? "فروعنا" : "مكاننا"}</h2>
+                    <ul class="br-places" role="list">
+                        {places.map((b) => (
+                            <li>
+                                <p>{b.address}</p>
+                                {b.mapUrl && <a class="br-link" href={b.mapUrl} target="_blank" rel="noopener" aria-label={`افتح على الخريطة: ${b.address}`}>افتح على الخريطة</a>}
+                                {b.whatsappUrl && <a class="br-link" href={b.whatsappUrl} target="_blank" rel="noopener" aria-label={`واتساب: ${b.address}`}>واتساب</a>}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </section>
+    )}
+
+    <section class="br-contact" id="contact" aria-labelledby="br-contact-title">
+        <div class="br-wrap">
+            <h2 class="br-h2" id="br-contact-title">{booking ? "الكرسي جاهز" : "كلّمنا"}</h2>
+            <div class="br-sign__go">
+                {booking && <a class="br-btn" href="/book">{t.navBook}</a>}
+                {whatsapp && <a class="br-btn br-btn--line" href={whatsapp} target="_blank" rel="noopener">واتساب</a>}
+                {phones.map((p) => <a class="br-btn br-btn--line" href={`tel:${p}`}><bdi dir="ltr">{p}</bdi></a>)}
+            </div>
+            {(social.instagram || social.facebook || social.tiktok) && (
+                <ul class="br-social" role="list">
+                    {social.instagram && <li><a href={social.instagram} target="_blank" rel="noopener">Instagram</a></li>}
+                    {social.facebook && <li><a href={social.facebook} target="_blank" rel="noopener">Facebook</a></li>}
+                    {social.tiktok && <li><a href={social.tiktok} target="_blank" rel="noopener">TikTok</a></li>}
+                </ul>
+            )}
+        </div>
+    </section>
+</div>
+
+<script>
+    import { initServicePicker } from "@/components/Themed/servicePicker";
+    initServicePicker();
+</script>

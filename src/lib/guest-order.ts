@@ -16,7 +16,7 @@
 import { $api } from "@/client";
 import type { CartItemType } from "@/types/types";
 import { orderSource } from "@/lib/visitors/source";
-import { trackPurchase } from "@/lib/visitors/stats";
+import { orderPlaced } from "@/lib/visitors/online-purchase";
 
 /** 1 = cash on delivery, 2 = online payment. */
 export type GuestPaymentMethod = 1 | 2;
@@ -89,8 +89,21 @@ export function buildGuestOrderItems(items: CartItemType[]): GuestOrderItem[] {
  */
 export async function submitGuestOrder(payload: GuestOrderPayload) {
     const { data } = await $api.post("v1/basket/guest-buy", { ...payload, ...orderSource() });
-    trackPurchase(data?.order);
+    orderPlaced(data?.order, paymentStep(data), data?.track_url);
     return data;
+}
+
+/**
+ * Where to send the customer when the order must be paid online first: the payment page, or the order's own page when
+ * the payment page couldn't be opened. Null when nothing is due (the order went through as usual).
+ */
+export function paymentStep(response: unknown): string | null {
+    const body = response as { redirect?: unknown; track_url?: unknown } | null | undefined;
+    if (body?.redirect === true) {
+        const url = extractPaymentUrl(response);
+        if (url) return url;
+    }
+    return typeof body?.track_url === "string" && /^https?:\/\//i.test(body.track_url) ? body.track_url : null;
 }
 
 /** Products in the cart that can't be ordered now, and the store's message about them. */

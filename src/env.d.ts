@@ -23,6 +23,8 @@ declare namespace App {
         plan: import("@/lib/store-config").StorePlan;
         socialLogin?: import("@/hooks/fetchSettings").SocialLoginOption[];
         onlinePayment?: boolean;
+        // The minimum paid online to place an order (src/lib/online-minimum.ts); null when off.
+        onlineMinimum?: import("@/lib/online-minimum").OnlineMinimum | null;
         // Opening hours (setting-profile `hours`); {enabled:false} when off. See src/lib/store-hours.ts.
         hours: import("@/lib/store-hours").StoreHoursSetting;
         // Online booking (setting-profile `booking`); {enabled:false} when off. See src/lib/booking/.

@@ -16,6 +16,7 @@ export const OrderStatusTracker: React.FC<OrderStatusTrackerProps> = ({
   createdAt,
   updatedAt,
   canCancel,
+  hidePay = false,
   onCancelled,
 }) => {
   const statusId = Number(rawStatus);
@@ -96,7 +97,7 @@ export const OrderStatusTracker: React.FC<OrderStatusTrackerProps> = ({
       <p className="mt-5 text-center text-sm text-gray-600">{current?.hint}</p>
 
       <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-        {statusId === 2 && (
+        {statusId === 2 && !hidePay && (
           <>
             <button
               onClick={() => setShowDialogPaymentMethods(true)}

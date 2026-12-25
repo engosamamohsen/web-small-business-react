@@ -15,13 +15,15 @@ import { isResizable, resizedUrl, storeImageProps } from "@/lib/responsive-image
 interface Props {
     photos: GalleryPhoto[];
     storeName: string;
+    /** The first photo is drawn about twice as large (Barber): ask for a larger copy of it. */
+    bigFirst?: boolean;
 }
 
-const { photos, storeName } = Astro.props;
+const { photos, storeName, bigFirst = false } = Astro.props;
 const total = photos.length;
-const img = (src: string) => {
+const img = (src: string, big = false) => {
     // 2 columns on phones, 3 from 640 px, 4 from 1024 px (max 1280 px wide).
-    const p = storeImageProps(src, "(min-width: 1024px) 300px, (min-width: 640px) 33vw, 50vw", 320);
+    const p = big ? storeImageProps(src, "(min-width: 900px) 620px, 100vw", 640) : storeImageProps(src, "(min-width: 1024px) 300px, (min-width: 640px) 33vw, 50vw", 320);
     return { src: p.src, srcset: p.srcSet, sizes: p.sizes, "data-orig": p["data-orig"] };
 };
 const full = (src: string) => (isResizable(src) ? resizedUrl(src, 1600) : src);
@@ -117,7 +119,7 @@ const script = `
                 {photos.map((photo, i) => (
                     <li>
                         <button type="button" class="ct-sg__open" data-sg-photo={i} data-full={full(photo.url)} aria-label={galleryOpenLabel(i, total)}>
-                            <img {...img(photo.url)} alt={galleryPhotoAlt(storeName, i, total)} loading="lazy" decoding="async" width="320" height="320" />
+                            <img {...img(photo.url, bigFirst && i === 0)} alt={galleryPhotoAlt(storeName, i, total)} loading="lazy" decoding="async" width="320" height="320" />
                         </button>
                     </li>
                 ))}

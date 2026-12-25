@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanUtm, isPrivatePath, orderSource, readSource, rememberSource, SOURCE_DAYS, tabSource } from "./source";
-import { clickEvent, consentRefused, isLocalHost, ListImpressions, MAX_LIST_IMPRESSIONS, pageVisitorStats, reportedPage, refusedFrom, reportedPath, startVisitorStats, storeEnv, storeMeasured, trackPurchase, trackStore, visitorStatsFrom } from "./stats";
+import { clickEvent, consentRefused, isLocalHost, ListImpressions, MAX_LIST_IMPRESSIONS, pageVisitorStats, reportedPage, refusedFrom, reportedPath, serviceRefs, startVisitorStats, storeEnv, storeMeasured, trackPurchase, trackStore, visitorStatsFrom } from "./stats";
 
 const STORE = "https://rokas.cashierthru.com";
 
@@ -388,8 +388,16 @@ describe("when the visitor numbers are on", () => {
         expect(sent).toHaveLength(MAX_LIST_IMPRESSIONS);
     });
 
+    it("names the services a page is about by their ids only", () => {
+        expect(serviceRefs("/services/91-قص-شعر")).toEqual(["s91"]);
+        expect(serviceRefs("/services/91")).toEqual(["s91"]);
+        expect(serviceRefs("/book", "?service=91,92&service=92&service=7")).toEqual(["s91", "s92", "s7"]);
+        expect(serviceRefs("/book/", `?service=${Array.from({ length: 15 }, (_, i) => i + 1).join(",")}`)).toHaveLength(10);
+        for (const [path, search] of [["/services", ""], ["/services/01012345678", ""], ["/services/omar@example.com", ""], ["/book", ""], ["/book", "?service=01012345678,omar,-1,0"], ["/product/8", "?service=91"]]) expect(serviceRefs(path, search), path + search).toEqual([]);
+    });
+
     it("reports only the kind of page", () => {
-        for (const [path, sent] of [["/product/8/01012345678", "/product/8"], ["/services/5-omar@example.com", "/services"], ["/shop/cart/", "/shop/cart"], ["/book/", "/book"], ["/", "/"]]) expect(reportedPath(path)).toBe(sent);
+        for (const [path, sent] of [["/product/8/01012345678", "/product/8"], ["/services/5-omar@example.com", "/services"], ["/shop/cart/", "/shop/cart"], ["/book/", "/book"], ["/track/Ab3dEf6hIj9K", "/track"], ["/", "/"]]) expect(reportedPath(path)).toBe(sent);
     });
 
     it("reports the address without its query, plus the clean source", () => {

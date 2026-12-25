@@ -1,3 +1,4 @@
+import { minimumFrom } from "@/lib/online-minimum";
 import { defineMiddleware } from "astro:middleware";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { PLAN_COOKIE, planFromSettings, type StorePlan } from "@/lib/store-config";
@@ -203,6 +204,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     context.locals.plan = "basic";
     context.locals.socialLogin = [];
     context.locals.onlinePayment = false;
+    context.locals.onlineMinimum = null;
     context.locals.hours = { enabled: false };
     context.locals.booking = { enabled: false };
     context.locals.shopType = null;
@@ -272,6 +274,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
                 context.locals.plan = planFromSettings(settings);
                 context.locals.socialLogin = settings.social_login ?? [];
                 context.locals.onlinePayment = Boolean(settings.online_payment?.enabled);
+                context.locals.onlineMinimum = minimumFrom(settings.online_payment);
                 context.locals.hours = settings.hours?.enabled ? settings.hours : { enabled: false };
                 context.locals.booking = { enabled: Boolean(settings.booking?.enabled) };
                 context.locals.shopType = settings.data?.shop_type ?? null;

@@ -20,6 +20,7 @@ import { eligibleStaff, keepChosenStaff, staffChoiceOn, staffInitials } from "@/
 import { t } from "@/lib/booking/strings";
 import { bookingTotals, effectivePrice, formatDuration, formatMoney, groupByCategory } from "@/lib/booking/totals";
 import type { BookingCatalog, BookingLocation } from "@/lib/booking/types";
+import { trackStore } from "@/lib/visitors/stats";
 
 export interface BookingWizardProps {
   catalog: BookingCatalog;
@@ -154,6 +155,8 @@ export default function BookingWizard({ catalog, initialServiceIds, initialBranc
   }, [ready, selected, date, effectiveBranch, location, chosenStaffId, slotsKey]);
 
   const toggleService = (id: number) => {
+    // "Most visited services" on the owner's dashboard: chosen here counts like opening its page
+    if (!selected.includes(id)) trackStore("view_booking", `s${id}`);
     setSelected((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
     setSuggested([]);
     setErrors((e) => ({ ...e, services: undefined }));

@@ -69,6 +69,11 @@ export interface OrderDetailType {
   /** The customer may cancel it now (full e-commerce plans, before the store starts preparing it). */
   can_cancel?: boolean;
   is_paid?: boolean;
+  /** Part of the order paid online first (src/lib/online-minimum.ts). */
+  online_paid?: number;
+  amount_to_collect?: number;
+  /** The order's own page, sent only while its online payment is waited for. */
+  pay_url?: string | null;
   updated_at?: string | null;
   address_id: string;
   customer_id: string;
@@ -105,6 +110,8 @@ export interface OrderStatusTrackerProps {
   createdAt?: string;
   updatedAt?: string | null;
   canCancel?: boolean;
+  /** The page already shows its own pay button (the minimum paid online). */
+  hidePay?: boolean;
   onCancelled?: () => void;
 }
 

@@ -32,8 +32,8 @@ describe("policy page routes", () => {
         for (const file of ["components/Cart/Cart.tsx", "components/Checkout/Checkout.tsx", "components/Booking/BookingWizard.tsx"]) {
             const text = src(file);
             const count = (text.match(/<PolicyNotice\b/g) ?? []).length;
-            // Cart: one under the WhatsApp button and one under the checkout button (only one of them is ever shown)
-            expect(count, file).toBe(file.includes("Cart.tsx") ? 2 : 1);
+            // Cart: under the WhatsApp button, the checkout button and "pay and confirm" (only one of them is ever shown)
+            expect(count, file).toBe(file.includes("Cart.tsx") ? 3 : 1);
         }
     });
 });

@@ -14,6 +14,8 @@
 // - No personal data: only known store pages; the address as the kind of page (reportedPath), the referrer as its
 //   origin only, products as their id (also when a product card is shown in a list: view_item_list). Checkout is measured as steps only (page view, begin_checkout, purchase with
 //   the order number, total and currency): nothing typed into the order form ever goes out.
+// - An order that must be paid online first is a purchase only once the payment company confirmed the money, never when
+//   it is placed or when the payment page sends the customer back (online-purchase.ts).
 // - A refusal is respected (consentRefused): with the browser's Global Privacy Control, or when the page already carries
 //   Google's consent command saying "denied" for analytics (the merchant's own consent tool), nothing is pushed, the
 //   container is never loaded, and a refusal that comes later stops every later event. No consent bar, no setting.
@@ -60,6 +62,8 @@ export function reportedPath(path: string): string | null {
     if (product) return `/product/${product[1]}`;
     if (path === "/") return "/";
     if (/^\/shop\/checkout\/?$/.test(path)) return "/shop/checkout";
+    // The order's own page, where paying online returns to: never its token, which is the key to the order
+    if (/^\/track\/[A-Za-z0-9]{12}\/?$/.test(path)) return "/track";
     return path.match(/^\/(shop\/cart|book|reviews|helper)\/?$/) || path.match(/^\/(services)(\/|$)/)
         ? path.replace(/^\/(shop\/cart|[a-z]+).*$/, "/$1")
         : null;
@@ -208,31 +212,43 @@ export type StoreEvent =
     | "call_click"
     | "social_click";
 
-const productRef = (id: unknown): string | undefined => (/^[1-9]\d{0,6}$/.test(String(id ?? "")) ? String(id) : undefined);
+/** What an event is about: a product's id ("8"), or a salon's service as "s" + its id ("s91"). Never a name or free text. */
+const itemRef = (id: unknown): string | undefined => (/^s?[1-9]\d{0,6}$/.test(String(id ?? "")) ? String(id) : undefined);
+
+/**
+ * The services this page is about: /services/<id>-<name> (one), or /book?service=1,2 (at most 10). Ids only, as "s<id>".
+ * Laravel's "most visited services" counts them (App\Support\Analytics\VisitedProducts).
+ */
+export function serviceRefs(path: string, search = ""): string[] {
+    const page = path.match(/^\/services\/([1-9]\d{0,6})(?:[-/]|$)/);
+    const ids = page ? [page[1]] : /^\/book\/?$/.test(path) ? new URLSearchParams(search).getAll("service").flatMap((v) => v.split(",")) : [];
+    return [...new Set(ids.map((id) => itemRef(`s${id}`)).filter((ref): ref is string => Boolean(ref)))].slice(0, 10);
+}
 
 /** Send one event; does nothing when the numbers are off. Never throws. */
-export function trackStore(event: StoreEvent, productId?: number | string | null): void {
+export function trackStore(event: StoreEvent, item?: number | string | null): void {
     try {
         const stats = current();
         if (!stats) return;
         // Every per-event value is reset on every event, so a product or an order never sticks to the next event
-        push({ event, ct_store: stats.store, ct_store_env: env(stats), ct_item_ref: productRef(productId), ct_transaction_id: undefined, ct_value: undefined, ct_currency: undefined });
+        push({ event, ct_store: stats.store, ct_store_env: env(stats), ct_item_ref: itemRef(item), ct_transaction_id: undefined, ct_value: undefined, ct_currency: undefined });
     } catch {
         // numbers only: never in the way of the shop
     }
 }
 
 /**
- * An order was placed (basket/guest-buy or basket/buy answered with the order). Only the order's number, total
- * and currency: no customer details, no products' names.
+ * A purchase: an order with nothing to pay online first was placed, or the payment company confirmed one that had
+ * (lib/visitors/online-purchase.ts). Only the order's number, total and currency: no customer details, no products'
+ * names. `sent` runs once the container handled it. False when nothing was pushed.
  */
-export function trackPurchase(order: unknown): void {
+export function trackPurchase(order: unknown, sent?: () => void): boolean {
     try {
         const stats = current();
         const o = order as { id?: unknown; total?: unknown } | null | undefined;
         const id = /^[1-9]\d{0,11}$/.test(String(o?.id ?? "")) ? String(o!.id) : undefined;
         const value = Number(o?.total);
-        if (!stats || !id) return;
+        if (!stats || !id) return false;
         push({
             event: "purchase",
             ct_store: stats.store,
@@ -241,11 +257,24 @@ export function trackPurchase(order: unknown): void {
             ct_transaction_id: id,
             ct_value: Number.isFinite(value) && value >= 0 ? Math.round(value * 100) / 100 : undefined,
             ct_currency: "EGP",
+            // Tag Manager's own "all tags ran" callback; never called when the container is blocked or never loads
+            ...(sent ? { eventCallback: sent, eventTimeout: 3000 } : {}),
         });
+        return true;
     } catch {
         // numbers only: never in the way of the shop
+        return false;
     }
 }
+
+/** This page can send numbers: on for this store, a measured page, and not refused. */
+export const canMeasure = (): boolean => {
+    try {
+        return current() !== null;
+    } catch {
+        return false;
+    }
+};
 
 const SOCIAL = /^https?:\/\/([a-z0-9-]+\.)*(facebook\.com|fb\.com|instagram\.com|tiktok\.com|x\.com|twitter\.com|snapchat\.com|youtube\.com|linkedin\.com)(\/|$)/i;
 
@@ -350,7 +379,11 @@ export function startVisitorStats(): void {
         if (path.startsWith("/product/")) trackStore("view_item", path.slice(9));
         else if (path === "/shop/cart") trackStore("view_cart");
         else if (path === "/shop/checkout") trackStore("begin_checkout");
-        else if (path === "/book") trackStore("view_booking");
+        else if (path === "/services") for (const ref of serviceRefs(location.pathname)) trackStore("view_item", ref);
+        else if (path === "/book") {
+            const refs = serviceRefs(location.pathname, location.search);
+            for (const ref of refs.length ? refs : [undefined]) trackStore("view_booking", ref);
+        }
 
         document.addEventListener(
             "click",
@@ -361,6 +394,14 @@ export function startVisitorStats(): void {
             },
             true,
         );
+
+        // Orders paid online: their purchase is sent once the server says the money arrived
+        // (loaded only for a browser that has one: it brings the API client with it)
+        try {
+            if (localStorage.getItem("ct_waiting_purchases")) void import("./online-purchase").then((m) => m.sendPaidPurchases(location.pathname)).catch(() => {});
+        } catch {
+            // storage is off
+        }
 
         // Products shown in lists (once per product per page view), for "shown / picked / click rate"
         try {

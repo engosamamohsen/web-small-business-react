@@ -19,6 +19,7 @@ import { t } from "@/lib/booking/strings";
 import { effectivePrice, formatDuration, formatMoney } from "@/lib/booking/totals";
 import type { BookingServiceDetail } from "@/lib/booking/types";
 import { getSiteOrigin } from "@/lib/site-origin";
+import { storeImageProps } from "@/lib/responsive-image";
 
 export const prerender = false;
 
@@ -50,6 +51,7 @@ if (failed) Astro.response.status = 503;
 const siteOrigin = getSiteOrigin(Astro.request, Astro.url);
 const canonical = service ? `${siteOrigin}${encodedServicePath(service.slug)}` : undefined;
 const price = service ? effectivePrice(service) : 0;
+const photo = service?.image ? storeImageProps(service.image, "(min-width: 700px) 640px, 100vw", 640) : null;
 const jsonLd = service ? buildServiceJsonLd(service, settingsData, siteOrigin) : undefined;
 ---
 
@@ -87,6 +89,7 @@ const jsonLd = service ? buildServiceJsonLd(service, settingsData, siteOrigin) :
                     <a href={SERVICES_PATH} class="underline">{t.servicesTitle}</a>
                     {service.category && <> › <span>{service.category}</span></>}
                 </nav>
+                {photo && <img class="ct-bk-service__photo ct-bk-service__photo--page" src={photo.src} srcset={photo.srcSet} sizes={photo.sizes} data-orig={photo["data-orig"]} alt={service.name} decoding="async" width="640" height="480" />}
                 <h1 class="ct-bk-title">{service.name}</h1>
                 {service.at_home && <p class="mb-3"><span class="ct-bk-badge">{t.homeBadge}</span></p>}
                 {service.description && <p class="ct-bk-lead" style="white-space: pre-line">{service.description}</p>}

@@ -5,6 +5,7 @@ import { OrderStatusTracker } from "./OrderStatusTracker";
 import { OrderSummary } from "./OrderSummary";
 import { OrderItems } from "./OrderItems";
 import { useOrderDetailServices } from "@/hooks/order";
+import { money } from "@/lib/online-minimum";
 import PageLoader from "@/components/PageLoader/PageLoader";
 
 const MemoizedOrderStatusTracker = React.memo(OrderStatusTracker);
@@ -39,10 +40,26 @@ const OrderDetail = ({
           createdAt={order.created_at}
           updatedAt={order.updated_at}
           canCancel={Boolean(order.can_cancel)}
+          hidePay={Boolean(order.pay_url)}
           onCancelled={reload}
         />
 
         <div className="mt-6 space-y-4">
+          {!order.is_paid && (Boolean(order.pay_url) || Number(order.online_paid) > 0) && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-5 text-sm shadow-sm ring-1 ring-slate-100">
+              {order.pay_url ? (
+                <>
+                  <span className="font-semibold text-slate-900">طلبك محفوظ وينتظر دفع مبلغ التأكيد أونلاين.</span>
+                  <a href={order.pay_url} className="rounded-lg bg-orange-500 px-4 py-3 font-semibold text-white hover:bg-orange-600">ادفع وأكّد الطلب</a>
+                </>
+              ) : (
+                <>
+                  <span>المدفوع أونلاين: <strong>{money(Number(order.online_paid))} ج.م</strong></span>
+                  {Number(order.order_status_id) !== 6 && <span>الباقي عند الاستلام: <strong>{money(Number(order.amount_to_collect ?? 0))} ج.م</strong></span>}
+                </>
+              )}
+            </div>
+          )}
           <div className="overflow-x-auto">
             <Suspense
               fallback={

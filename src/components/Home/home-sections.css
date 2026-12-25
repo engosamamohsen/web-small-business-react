@@ -59,7 +59,7 @@
 .ct-listbar__subs a:focus-visible { outline: 3px solid #0d7a73; outline-offset: 2px; }
 
 /* Salon's display face (Markazi Text) draws small for its size: its row titles get the room the other themes' do */
-[data-theme="salon"] .ct-homesec__title { font-size: clamp(1.7rem, 1.3rem + 1.3vw, 2.2rem); font-weight: 700; }
+:is([data-theme="salon"], [data-theme="glow"], [data-theme="barber"]) .ct-homesec__title { font-size: clamp(1.7rem, 1.3rem + 1.3vw, 2.2rem); font-weight: 700; }
 
 /* The themes (not Classic): a short accent bar under each row title, on its start side, that grows on hover */
 .ct-homesecs:not(.ct-homesecs--classic) .ct-homesec__title a {

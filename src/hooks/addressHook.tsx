@@ -1,14 +1,14 @@
 // get ALL expense
 
 import { orderSource } from "@/lib/visitors/source";
-import { trackPurchase } from "@/lib/visitors/stats";
+import { orderPlaced } from "@/lib/visitors/online-purchase";
 import { $api } from "@/client";
 
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { useAsync, useAsyncRetry } from "react-use";
 import { transformSelectData } from "@/lib/global";
-import { closedRefusal } from "@/lib/guest-order";
+import { closedRefusal, paymentStep } from "@/lib/guest-order";
 
 export const useGovernorate = () => {
   const { value, loading, retry } = useAsyncRetry(async () => {
@@ -204,7 +204,7 @@ export const useCheckout = () => {
         payment_method: Number(inputs.paymentMethod || 1),
         ...orderSource(),
       });
-      trackPurchase(data?.data?.order);
+      orderPlaced(data?.data?.order, paymentStep(data?.data), data?.data?.track_url);
       toast.success(data?.data?.message || `تمت إضافة الطلب بنجاح`, {
         position: "top-right",
         autoClose: 2000,

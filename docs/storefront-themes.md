@@ -68,3 +68,9 @@ NODE_OPTIONS="--require /path/to/localhost-dns.cjs" npx astro dev --port 3000
 `http://moda.localhost:3000` then loads the local `moda` store, `http://nilebakery.localhost:3000` the
 `nilebakery` store (`src/lib/config.ts → devApiOrigin`). Node on Windows can't resolve `*.localhost`, so
 the preload maps it to 127.0.0.1 (Chrome and curl already do).
+
+| Glow (`glow`) | beauty, service | Its own home page (2026-12-24): petal-shaped photo beside a service picker that adds up price and time and opens `/book?service=…`, photo strip, products, home visits, about and branches, contact. Petal pink / raspberry, El Messiri + Readex Pro. Works without JavaScript |
+
+| Barber (`barber`) | men's barbershops | Its own home page (2026-12-24): navy shop sign, turning barber pole and photo; services as photo cards to tick (a category without photos becomes a price board), large photo wall, home visits, about and branches, contact. Navy / disinfectant blue, Changa + Alexandria. Glow is the women's beauty center one |
+
+**Service photos (2026-12-24):** `GET v1/booking/services` sends `image` (or null) per service, uploaded in dashboard → Services. Every theme except Classic shows it on /services and the service page; Glow and Barber also on the home page.
