@@ -1,0 +1,32 @@
+---
+// A table's QR code opens this page (docs/table-qr.md). Laravel decides, on every scan, whether the code works right
+// now: website open, products, tables, and a cashier or tables user on an open shift. Working → the menu.
+import Layout from "@/layouts/Layout.astro";
+import { TABLE_MENU, askTableQr } from "@/lib/table-qr";
+
+export const prerender = false;
+
+const answer = await askTableQr(Astro.params.code, Astro.locals.apiBase);
+if (answer === "active") return Astro.redirect(TABLE_MENU, 302);
+
+Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+Astro.response.status = answer === "unknown" ? 404 : 503;
+const heading = answer === "unknown" ? "الرمز ده مش صحيح" : "رمز الطاولة مش شغال دلوقتي";
+const text = "اسأل حد من فريق المكان يساعدك، أو اتفرج على الموقع.";
+---
+
+<Layout title={heading} description={text} noindex>
+    <section class="ct-in ct-state flex min-h-screen items-center justify-center bg-gray-50">
+        <div class="p-8 text-center">
+            <h1 class="mb-4 text-3xl font-bold text-[var(--main-color)]">{heading}</h1>
+            <p class="mb-8 text-lg text-gray-700">{text}</p>
+            <a
+                href="/"
+                class="ct-in-btn inline-block rounded-lg bg-[var(--main-color)] !px-8 py-3 font-semibold text-white transition-opacity hover:opacity-90"
+            >
+                افتح الموقع
+            </a>
+        </div>
+    </section>
+</Layout>
