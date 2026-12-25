@@ -62,6 +62,12 @@ describe("parseVatRate", () => {
   });
 });
 
+describe("table order", () => {
+  it("adds the store's service on the products, like the cashier", () => {
+    expect(computeOrderTotals({ subtotal: 100, vatRate: 14, serviceRate: 12 })).toMatchObject({ vat: 14, service: 12, total: 126 });
+  });
+});
+
 describe("totalsFromServerOrder", () => {
   it("reads the stored totals from the guest-buy response order", () => {
     expect(totalsFromServerOrder({ sub_total: 270, vat: 37.8, shipping: 0, total: 307.8 })).toEqual({

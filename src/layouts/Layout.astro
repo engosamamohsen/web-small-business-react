@@ -10,6 +10,7 @@ import { storeIconUrl } from "@/lib/responsive-image";
 import { resolveTheme, fontsHref, THEME_PREVIEW_PARAM } from "@/themes/registry";
 import { isFoodStore } from "@/lib/shop-type";
 import { pageVisitorStats, storeMeasured } from "@/lib/visitors/stats";
+import { LEAVE_TABLE, readTable, tableLabel } from "@/lib/table-qr";
 import { MODE_BOOT_SCRIPT } from "@/lib/color-mode/color-mode";
 
 // CSS Imports
@@ -132,6 +133,9 @@ const showMealHelper =
     !Astro.isPrerendered && path !== "/helper" && path !== "/store-unavailable" &&
     isFoodStore(Astro.locals.shopType);
 
+// The customer scanned a table's QR code (docs/table-qr.md): a line says the order goes to that table
+const table = Astro.isPrerendered || path === "/store-unavailable" ? null : readTable(Astro.cookies);
+
 // Phone tab bar (ShopTabBar.astro): the browsing pages of every theme but Classic. Product, cart, checkout and booking pages have their own bottom bar.
 const showTabBar =
     !Astro.isPrerendered && theme.key !== "classic" &&
@@ -225,7 +229,13 @@ const showTabBar =
                 </div>
             )
         }
-        {showHoursBanner && <StoreHoursBanner hours={storeHours} now={new Date().toISOString()} client:load />}
+        {table && (
+            <div class="ct-preview-bar ct-table-bar" role="status">
+                <span>أنت على <strong>{tableLabel(table.name)}</strong>، اطلب من السلة وهيوصل للكاشير.</span>
+                <a href={`/table/${LEAVE_TABLE}`} rel="nofollow">مش على الطاولة؟</a>
+            </div>
+        )}
+        {showHoursBanner && !table && <StoreHoursBanner hours={storeHours} now={new Date().toISOString()} client:load />}
         <slot />
         {showTabBar && <ShopTabBar shop={shop} categories={categories} />}
         {showMealHelper && <MealHelperFab lifted={path.startsWith("/product/")} client:idle />}

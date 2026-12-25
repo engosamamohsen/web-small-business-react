@@ -1,3 +1,4 @@
+import { readTable } from "@/lib/table-qr";
 import { minimumFrom } from "@/lib/online-minimum";
 import { defineMiddleware } from "astro:middleware";
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -271,7 +272,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
             context.locals.tracking = tenantUnknown ? [] : settings.tracking ?? [];
             context.locals.visitorStats = tenantUnknown ? null : settings.ok ? settings.visitor_stats ?? null : undefined;
             if (!tenantUnknown) {
-                context.locals.plan = planFromSettings(settings);
+                // A customer at a table orders without an account, from the local cart (docs/table-qr.md)
+                context.locals.plan = readTable(context.cookies) ? "basic" : planFromSettings(settings);
                 context.locals.socialLogin = settings.social_login ?? [];
                 context.locals.onlinePayment = Boolean(settings.online_payment?.enabled);
                 context.locals.onlineMinimum = minimumFrom(settings.online_payment);

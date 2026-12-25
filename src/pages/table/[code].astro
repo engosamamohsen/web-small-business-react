@@ -1,18 +1,31 @@
 ---
 // A table's QR code opens this page (docs/table-qr.md). Laravel decides, on every scan, whether the code works right
-// now: website open, products, tables, and a cashier or tables user on an open shift. Working → the menu.
+// now: website open, products, tables, and a cashier or tables user in the branch. Working → the menu, and when the
+// store takes orders from the table, this browser remembers it for the visit so the cart sends the order there.
 import Layout from "@/layouts/Layout.astro";
-import { TABLE_MENU, askTableQr } from "@/lib/table-qr";
+import { LEAVE_TABLE, TABLE_COOKIE, TABLE_HOURS, TABLE_MENU, askTableQr } from "@/lib/table-qr";
 
 export const prerender = false;
 
+if (Astro.params.code === LEAVE_TABLE) {
+    Astro.cookies.delete(TABLE_COOKIE, { path: "/" });
+    return Astro.redirect("/shop/cart", 302);
+}
+
 const answer = await askTableQr(Astro.params.code, Astro.locals.apiBase);
-if (answer === "active") return Astro.redirect(TABLE_MENU, 302);
+if (answer.state === "active") {
+    if (answer.table) {
+        Astro.cookies.set(TABLE_COOKIE, JSON.stringify(answer.table), { path: "/", httpOnly: true, sameSite: "lax", maxAge: TABLE_HOURS * 3600 });
+    } else {
+        Astro.cookies.delete(TABLE_COOKIE, { path: "/" });
+    }
+    return Astro.redirect(TABLE_MENU, 302);
+}
 
 Astro.response.headers.set("Cache-Control", "no-store");
 Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
-Astro.response.status = answer === "unknown" ? 404 : 503;
-const heading = answer === "unknown" ? "الرمز ده مش صحيح" : "رمز الطاولة مش شغال دلوقتي";
+Astro.response.status = answer.state === "unknown" ? 404 : 503;
+const heading = answer.state === "unknown" ? "الرمز ده مش صحيح" : "رمز الطاولة مش شغال دلوقتي";
 const text = "اسأل حد من فريق المكان يساعدك، أو اتفرج على الموقع.";
 ---
 

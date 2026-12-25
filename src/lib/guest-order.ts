@@ -93,6 +93,38 @@ export async function submitGuestOrder(payload: GuestOrderPayload) {
     return data;
 }
 
+/** What the cashier received from a table (docs/table-qr.md). */
+export interface PlacedTableOrder {
+    table: string;
+    number: number | string | null;
+    total: number;
+}
+
+/**
+ * Send the cart to the cashier for a scanned table. `ref` is one per order: the same order sent again is not a second
+ * one. Throws on network / API error; the cart stays.
+ */
+export async function submitTableOrder(code: string, ref: string, items: CartItemType[], name: string, notes: string): Promise<PlacedTableOrder> {
+    const { data } = await $api.post(`v1/table-qr/${code}/order`, {
+        items: buildGuestOrderItems(items),
+        full_name: name,
+        notes,
+        client_ref: ref,
+        ...orderSource(),
+    });
+    orderPlaced(data?.order, null, null);
+    return { table: String(data?.table ?? ""), number: data?.order?.order_number ?? null, total: Number(data?.order?.total) || 0 };
+}
+
+/** A random id for submitTableOrder (crypto.randomUUID is missing on older phones). */
+export function orderRef(): string {
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    b[6] = (b[6] & 15) | 64;
+    b[8] = (b[8] & 63) | 128;
+    const hex = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+    return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+}
+
 /**
  * Where to send the customer when the order must be paid online first: the payment page, or the order's own page when
  * the payment page couldn't be opened. Null when nothing is due (the order went through as usual).

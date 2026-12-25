@@ -13,6 +13,7 @@
 //       OrderCalculationService::calculateOrderTotals():
 //         vat   = vat% > 0 ? vat% × sub_total / 100 : 0      ← every plan, every order type
 //         total = sub_total + vat + service + shipping
+//   • orders from a table's QR code, tableOrder(): the same, plus service = settings.service × sub_total / 100
 //   • logged-in checkout, buy():
 //       vat = settings.vat × subtotal / 100, total = subtotal + city shipping + vat
 // sub_total is Σ (price − price × discount% + extras) × qty — the product discount
@@ -28,6 +29,8 @@ export interface OrderTotalsInput {
     vatRate?: number | string | null;
     /** Delivery fee added by the server (0 when the order has none). */
     shipping?: number | string | null;
+    /** Service percentage: only on table orders. */
+    serviceRate?: number | string | null;
 }
 
 export interface OrderTotals {
@@ -37,7 +40,9 @@ export interface OrderTotals {
     /** VAT amount, rounded to 2 decimals for display. */
     vat: number;
     shipping: number;
-    /** sub_total + vat + shipping, rounded to 2 decimals. */
+    /** Service amount, only on table orders. */
+    service?: number;
+    /** sub_total + vat + service + shipping, rounded to 2 decimals. */
     total: number;
 }
 
@@ -48,18 +53,20 @@ export function parseVatRate(value: unknown): number {
 }
 
 /** The totals the server will store for this order (see the rule above). */
-export function computeOrderTotals({ subtotal, vatRate, shipping }: OrderTotalsInput): OrderTotals {
+export function computeOrderTotals({ subtotal, vatRate, shipping, serviceRate }: OrderTotalsInput): OrderTotals {
     const sub = Number(subtotal) || 0;
     const rate = parseVatRate(vatRate);
     const ship = Math.max(0, Number(shipping) || 0);
     const vatRaw = rate > 0 ? (rate * sub) / 100 : 0;
+    const serviceRaw = (parseVatRate(serviceRate) * sub) / 100;
 
     return {
         subtotal: round2(sub),
         vatRate: rate,
         vat: round2(vatRaw),
         shipping: round2(ship),
-        total: round2(sub + vatRaw + ship),
+        ...(serviceRaw > 0 ? { service: round2(serviceRaw) } : {}),
+        total: round2(sub + vatRaw + serviceRaw + ship),
     };
 }
 

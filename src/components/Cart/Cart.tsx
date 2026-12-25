@@ -34,6 +34,7 @@ import {
   stockRefusal,
   submitGuestOrder,
   type CartStockCheck,
+  type PlacedTableOrder,
 } from "@/lib/guest-order";
 import { captureElementToFile, shareImageFile } from "@/lib/cart-screenshot";
 import { trackWhatsAppOrder } from "@/lib/firebase-tracker";
@@ -44,6 +45,8 @@ import { useStoreHours } from "@/hooks/useStoreHours";
 import { toast } from "react-toastify";
 import PageLoader from "../PageLoader/PageLoader";
 import OrderReceipt from "./OrderReceipt";
+import { TableOrderPanel, TableOrderPlaced } from "./TableOrder";
+import type { StoreTable } from "@/lib/table-qr";
 import { CartItemType } from "@/types/types";
 
 // ===== Cart Item Component =====
@@ -542,7 +545,10 @@ const EmptyCart = () => (
 export default function Cart({
   settings: propSettings,
   subscriptionPlan: propSubscriptionPlan = null,
+  table = null,
 }: {
+  /** Set when the customer scanned a table's QR code: the cart goes to the cashier (docs/table-qr.md). */
+  table?: StoreTable | null;
   settings?: SettingsData | null;
   subscriptionPlan?: CurrentSubscriptionPlan | null;
 }) {
@@ -585,6 +591,7 @@ export default function Cart({
   // Guards the WhatsApp order flow (API call for Plus + image capture) against
   // double submits.
   const [processing, setProcessing] = useState(false);
+  const [tableOrder, setTableOrder] = useState<PlacedTableOrder | null>(null);
 
   // Opening hours: while the store is closed the order button waits (a hint from the
   // cached settings, re-checked every minute). The server's 422 store_closed /
@@ -679,7 +686,7 @@ export default function Cart({
   // on website orders, and no delivery fee (guest-buy sends none). A missing /
   // zero vat → no tax line, total = subtotal.
   const subtotal = cartResponse?.total_price ?? 0;
-  const totals = computeOrderTotals({ subtotal, vatRate: settings?.vat });
+  const totals = computeOrderTotals({ subtotal, vatRate: settings?.vat, serviceRate: table?.service });
   const taxRate = totals.vatRate;
   const taxAmount = totals.vat;
   // Part of the order paid online first (cart orders carry no area, so no delivery fee: the store's amount is used)
@@ -1025,6 +1032,10 @@ export default function Cart({
     return <PageLoader text="جاري تحميل عربة التسوق" />;
   }
 
+  if (tableOrder) {
+    return <TableOrderPlaced order={tableOrder} />;
+  }
+
   if (!cartResponse?.cart_items?.length) {
     return <EmptyCart />;
   }
@@ -1103,6 +1114,22 @@ export default function Cart({
           )}
         </div>
         <div id="cart-details" className="ct-cart__side lg:self-start">
+          {table ? (
+            <TableOrderPanel
+              table={table}
+              items={cartResponse.cart_items}
+              totals={totals}
+              stockMessage={stock.unavailableIds.length ? stock.message || "بعض المنتجات غير متاحة حالياً" : null}
+              onStockRefused={setStock}
+              onPlaced={(placed) => {
+                clearLocalCart();
+                setCartCount(0);
+                setTableOrder(placed);
+                retry();
+              }}
+            />
+          ) : (
+          <>
           {(isPlusOrder || (storeConfig.checkoutMode === "whatsapp" && (whatsappAvailable || paysFirst) && !orderingBlocked)) && (
             <CustomerInfoFields
               contactOnly={!isPlusOrder && !paysFirst}
@@ -1148,6 +1175,8 @@ export default function Cart({
             minimumNow={minimumNow}
             onPayOrder={handleWhatsAppOrder}
           />
+          </>
+          )}
         </div>
       </div>
     </div>

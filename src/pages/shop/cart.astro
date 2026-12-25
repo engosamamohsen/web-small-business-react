@@ -11,6 +11,7 @@ import { SettingsProvider } from "@/providers";
 import { fetchSettings } from "@/hooks/fetchSettings";
 import { buildWhatsAppLink, floatingWhatsappNumber } from "@/lib/whatsapp-order";
 import { storeConfig } from "@/lib/store-config";
+import { readTable } from "@/lib/table-qr";
 import packageJson from "../../../package.json";
 
 // Get auth token from cookies
@@ -71,6 +72,7 @@ export const prerender = false;
             <CartComponent
                 settings={settingsData}
                 subscriptionPlan={currentSubscriptionPlan}
+                table={readTable(Astro.cookies)}
                 client:load
             />
         </main>
