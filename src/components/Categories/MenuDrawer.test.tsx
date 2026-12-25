@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-vi.mock("./CategorySwiper", () => ({ scrollToProducts: () => {} }));
-vi.mock("@/components/Categories/CategorySwiper", () => ({ scrollToProducts: () => {} }));
+vi.mock("@/lib/scroll-to-products", () => ({ scrollToProducts: () => {} }));
 vi.mock("./SubCategories", () => ({
   default: ({ categories }: { categories: { name: string }[] }) => <div data-testid="subrow">{categories.map((c) => c.name).join(",")}</div>,
 }));

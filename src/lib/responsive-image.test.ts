@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isResizable, resizedUrl, storeSrcSet, storeImageProps } from "./responsive-image";
+import { isResizable, resizedUrl, storeIconUrl, storeSrcSet, storeImageProps } from "./responsive-image";
 
 const SRC = "https://admin-roka.cashierthru.com/image/products/1700-abc.jpg";
 
@@ -28,6 +28,20 @@ describe("responsive store images", () => {
         expect(set).toContain(" 240w");
         expect(set).not.toContain("/img/320/");
         expect(storeSrcSet("/x.jpg")).toBeUndefined();
+    });
+
+    it("leaves out copies narrower than the image is ever shown", () => {
+        const set = storeSrcSet(SRC, 400, 160)!;
+        expect(set.split(", ").map((s) => s.split(" ")[1])).toEqual(["160w", "240w", "320w", "480w", "640w", "800w"]);
+        expect(storeImageProps(SRC, "50vw", 400, 160)).toMatchObject({ srcSet: set });
+        // Without a minimum the list is the same as always
+        expect(storeSrcSet(SRC, 100)).toContain(" 64w");
+    });
+
+    it("gives the tab icon a small copy of the logo", () => {
+        expect(storeIconUrl(SRC)).toBe("https://admin-roka.cashierthru.com/img/96/image/products/1700-abc.jpg.webp");
+        expect(storeIconUrl("https://cdn.example.com/logo.svg")).toBe("https://cdn.example.com/logo.svg");
+        expect(storeIconUrl(null)).toBe("/favicon.ico");
     });
 
     it("gives plain <img> attributes, or the URL alone when it can't be resized", () => {

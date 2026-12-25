@@ -14,8 +14,12 @@ export function categoryHasProducts(category: { has_products?: unknown; products
     return Array.isArray(category?.products_active) && category.products_active.length > 0;
 }
 
-/** The category without the product fields, for the pages and islands (they never needed them). */
+/**
+ * The category without the product fields, for the pages and islands (they never needed them). Its sub-categories lose
+ * their picture address: no menu shows one, and it is printed once per sub-category.
+ */
 export function withoutProductFields<T extends Record<string, any>>(category: T): Omit<T, "has_products" | "products_active"> {
     const { has_products: _hasProducts, products_active: _products, ...rest } = category;
-    return rest;
+    if (!Array.isArray(rest.subcategories)) return rest;
+    return { ...rest, subcategories: rest.subcategories.map(({ icon: _icon, ...sub }: Record<string, any>) => sub) };
 }

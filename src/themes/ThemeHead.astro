@@ -4,6 +4,7 @@
 // <html data-theme={resolveTheme(Astro.locals.theme).key}>; Classic adds nothing.
 import "../styles/themes.css";
 import "../styles/dark-mode.css";
+import ThemeFonts from "./ThemeFonts.astro";
 import { fontsHref, resolveTheme } from "./registry";
 import { MODE_BOOT_SCRIPT } from "@/lib/color-mode/color-mode";
 
@@ -15,4 +16,4 @@ const darkMode = !Astro.isPrerendered && Astro.locals.darkMode === true;
 {darkMode && <meta name="color-scheme" content="light dark" />}
 {darkMode && <script is:inline set:html={MODE_BOOT_SCRIPT}></script>}
 
-{href && <link href={href} rel="stylesheet" />}
+{href && <ThemeFonts href={href} />}

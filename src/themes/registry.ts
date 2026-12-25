@@ -196,6 +196,10 @@ export function resolveTheme(value: unknown): ThemeDefinition {
   return THEMES[isThemeKey(value) ? value : DEFAULT_THEME];
 }
 
+/** Salon's hero photo: index.astro preloads it with the same sizes the page draws it with. */
+export const SALON_HERO_SIZES = "(min-width: 900px) 460px, 78vw";
+export const SALON_HERO_MAX = 520;
+
 // Preview: the dashboard opens the store with ?theme_preview=<key>. The choice is kept
 // in a session cookie so the owner can browse the store in that theme; customers never
 // see it. ?theme_preview=off ends the preview.

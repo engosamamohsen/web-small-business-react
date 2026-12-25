@@ -7,7 +7,7 @@ import MealHelperPrompt from "@/components/MealHelper/MealHelperPrompt";
 import ThemedHero from "@/components/Themed/ThemedHero";
 import CategoryNav from "@/components/Themed/CategoryNav";
 import ThemedProducts from "@/components/Themed/ThemedProducts";
-import { resolveTheme } from "@/themes/registry";
+import { SALON_HERO_MAX, SALON_HERO_SIZES, resolveTheme } from "@/themes/registry";
 
 export const prerender = false;
 
@@ -21,6 +21,8 @@ import { ToastContainer } from "react-toastify";
 import FaviconHandler from "@/layouts/FaviconHandler";
 import { fetchSettings } from "@/hooks/fetchSettings";
 import { fetchHook } from "@/hooks/fetch-hook";
+import { publicData } from "@/lib/public-data";
+import { cardProducts } from "@/lib/product/card-product";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { buildStoreOrganization, normalizeKeywords } from "@/lib/seo";
 import { productReturnPolicy } from "@/lib/store-policies";
@@ -61,6 +63,7 @@ import {
     hasHomeSections,
     homeLayoutFrom,
     homeSectionsFrom,
+    homeSectionsUrl,
     isListingView,
     listingTitle,
     type HomeSectionsData,
@@ -107,20 +110,23 @@ const prefetchHomeSections = homeLayoutFrom(earlySettings?.ok ? earlySettings.da
 const [settingsResult, bannerResult, categoriesResult, productsResult, catalogResult, galleryResult, branchesResult, reviewsResult, homeSectionsResult] =
     await Promise.allSettled([
         fetchSettings(token, false, apiBase),
-        fetchHook({ url: "v1/banner", init: {}, token, baseUrl: apiBase }),
+        publicData(apiBase, "v1/banner"),
         // ?lite=1: has_products instead of every product of every category (src/lib/category/category-products.ts)
-        fetchHook({ url: CATEGORIES_URL, init: {}, token, baseUrl: apiBase }),
-        fetchHook({ url: productsUrl, init: {}, baseUrl: apiBase }),
+        publicData(apiBase, CATEGORIES_URL),
+        // The first page of all products is the same for everybody; searches, categories and other pages are asked each time
+        productsUrl === buildProductsUrl(new URLSearchParams())
+            ? publicData(apiBase, productsUrl)
+            : fetchHook({ url: productsUrl, init: {}, baseUrl: apiBase }),
         wantsCatalog ? getCatalog(apiBase) : Promise.resolve(null),
-        fetchHook({ url: "v1/gallery", init: {}, baseUrl: apiBase }),
+        publicData(apiBase, "v1/gallery"),
         // Branches: the Salon theme shows them; a food store also names its address in its local-business data
         salonTheme || foodBusinessType(Astro.locals.shopType)
-            ? fetchHook({ url: "v1/store-branches", init: {}, baseUrl: apiBase })
+            ? publicData(apiBase, "v1/store-branches")
             : Promise.resolve(null),
         // The reviews the owner chose for the home page (every theme); none, a failure or slower than
         // HOME_TIMEOUT_MS (3 s): no section, and the rest of the page is never held up by it
         getReviews(apiBase, 1, 12, HOME_TIMEOUT_MS),
-        prefetchHomeSections ? fetchHook({ url: "v1/home-sections", init: {}, baseUrl: apiBase }) : Promise.resolve(null),
+        prefetchHomeSections ? publicData(apiBase, homeSectionsUrl(resolveTheme(Astro.locals.theme).layout.products)) : Promise.resolve(null),
     ]);
 
 // Extract settings data (handle rejected promises)
@@ -220,6 +226,9 @@ const salonShowcase: string[] = salonTheme
 const theme = resolveTheme(Astro.locals.theme);
 const layout = theme.layout;
 const isClassic = theme.key === "classic";
+// The product list as its cards need it (printed in the page for the island); the page's own texts and SEO data
+// above keep using productsData
+const listProducts = cardProducts(productsData as any[], { photos: isClassic ? "all" : "first", text: layout.products === "menu" });
 // Menu layout (dashboard → Website settings → Menu layout, docs/menu-layout.md): every theme, Classic included.
 // A store that never chose gets "horizontal" + "default", which draws exactly the original category row.
 const menu = menuSettingsFrom(settingsData);
@@ -241,7 +250,7 @@ if (sectionsMode && !listingView) {
         homeData = homeSectionsFrom(
             homeSectionsResult.status === "fulfilled" && homeSectionsResult.value
                 ? homeSectionsResult.value
-                : await fetchHook({ url: "v1/home-sections", init: {}, baseUrl: apiBase }),
+                : await publicData(apiBase, homeSectionsUrl(resolveTheme(Astro.locals.theme).layout.products)),
         );
     } catch {
         // no rows: the catalog home below is drawn instead, so the page is never empty
@@ -297,10 +306,10 @@ const bannerSrcSet = storeSrcSet(firstBanner, 1600);
 const salonHeroPhoto: string | undefined = salonPage
     ? (bannerData.find((b: any) => b?.image)?.image ?? gallery[0]?.url ?? salonShowcase[0]) || undefined
     : undefined;
-const salonHeroSrcSet = salonHeroPhoto ? storeSrcSet(salonHeroPhoto, 520) : undefined;
+const salonHeroSrcSet = salonHeroPhoto ? storeSrcSet(salonHeroPhoto, SALON_HERO_MAX) : undefined;
 const preloadImage = salonHeroPhoto
     ? salonHeroSrcSet
-        ? { href: resizedUrl(salonHeroPhoto, 520), srcset: salonHeroSrcSet, sizes: "(min-width: 900px) 460px, 78vw" }
+        ? { href: resizedUrl(salonHeroPhoto, SALON_HERO_MAX), srcset: salonHeroSrcSet, sizes: SALON_HERO_SIZES }
         : { href: salonHeroPhoto }
     : firstBanner && !salonTheme
       ? bannerSrcSet
@@ -494,7 +503,7 @@ const homeJsonLd = [
                         <section id="products">
                             <ThemedProducts
                                 products={showProducts
-                                    ? { data: productsData, pagination: productsPagination }
+                                    ? { data: listProducts, pagination: productsPagination }
                                     : { data: [] }}
                                 defaultImage={settingsData?.product_default_image}
                                 query={Astro.url.search}
@@ -617,13 +626,14 @@ const homeJsonLd = [
                 <section id="products">
                     <ThemedProducts
                         products={showProducts
-                            ? { data: productsData, pagination: productsPagination }
+                            ? { data: listProducts, pagination: productsPagination }
                             : { data: [] }}
                         defaultImage={settingsData?.product_default_image}
                         query={Astro.url.search}
                         layout={layout.products}
                         title={listingView ? listingTitle(searchParams, categoriesData, wording.title) : wording.title}
                         categoryHeading={categoryHeading}
+                        eagerCards={listingView ? 2 : 0}
                         client:visible
                     />
                 </section>
@@ -634,7 +644,7 @@ const homeJsonLd = [
             <ProductsSection
                 products={showProducts
                     ? {
-                          data: productsData,
+                          data: listProducts,
                           isSuccess: true,
                           pagination: productsPagination,
                       }

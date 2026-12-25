@@ -23,7 +23,7 @@ import {
   type SubcategoryDisplay,
 } from "@/lib/category/menu-layout";
 import { MENU_OPEN_EVENT, MENU_PANEL_ID, MENU_STATE_EVENT } from "@/lib/category/menu-events";
-import SubCategories from "./SubCategories";
+import SubCategories from "./SubCategoriesLazy";
 import { storeImageProps } from "@/lib/responsive-image";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -59,6 +59,7 @@ export default function MenuDrawer({
   );
 
   const [open, setOpen] = useState(false);
+  const [opened, setOpened] = useState(false); // at least once: the category icons load from then on (menu.css)
   // Dropdown mode: which categories show their sub-categories (the one on screen starts open)
   const [expanded, setExpanded] = useState<Set<number>>(() => new Set(selected ? [selected.id] : []));
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -77,7 +78,10 @@ export default function MenuDrawer({
 
   // The header's button opens the panel; the button learns whether the panel is open (aria-expanded)
   useEffect(() => {
-    const onOpen = () => setOpen(true);
+    const onOpen = () => {
+      setOpen(true);
+      setOpened(true);
+    };
     window.addEventListener(MENU_OPEN_EVENT, onOpen);
     return () => window.removeEventListener(MENU_OPEN_EVENT, onOpen);
   }, []);
@@ -170,6 +174,7 @@ export default function MenuDrawer({
         aria-modal="true"
         aria-labelledby={titleId}
         data-open={open ? "" : undefined}
+        data-opened={opened ? "" : undefined}
         inert={!open}
       >
         <div className="ct-menupanel__head">

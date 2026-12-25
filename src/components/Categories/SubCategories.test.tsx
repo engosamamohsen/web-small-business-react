@@ -13,7 +13,7 @@ vi.mock("swiper/react", () => ({
     Swiper: ({ children }: { children: ReactNode }) => <div>{children}</div>,
     SwiperSlide: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-vi.mock("./CategorySwiper", () => ({ scrollToProducts: vi.fn() }));
+vi.mock("@/lib/scroll-to-products", () => ({ scrollToProducts: vi.fn() }));
 vi.mock("@/lib/navigation", () => ({
     useSearchParams: () => new URLSearchParams(globalThis.window?.location?.search ?? ""),
     useRouter: () => ({}),

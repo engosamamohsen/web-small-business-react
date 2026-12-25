@@ -33,6 +33,12 @@ export interface HomeSectionsData {
     sections: HomeSection[];
 }
 
+/**
+ * The rows' address. card=1: without the texts only the product page shows (an older API ignores it and sends all).
+ * The Bistro menu rows show each product's description, so they ask for the full answer.
+ */
+export const homeSectionsUrl = (productsLayout: string): string =>
+    productsLayout === "menu" ? "v1/home-sections" : "v1/home-sections?card=1";
 export const OFFERS_PATH = "/?offer=1";
 export const ALL_PRODUCTS_PATH = "/?view=all";
 

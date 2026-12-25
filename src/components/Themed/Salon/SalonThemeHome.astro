@@ -16,6 +16,7 @@ import { isResizable, resizedUrl, storeImageProps } from "@/lib/responsive-image
 import { socialLinks, mapsLink, type GalleryPhoto, type StoreBranch } from "@/lib/showcase";
 import { buildWhatsAppLink, resolveWhatsappNumber } from "@/lib/whatsapp-order";
 import type { SettingsData } from "@/hooks/fetchSettings";
+import { SALON_HERO_MAX, SALON_HERO_SIZES } from "@/themes/registry";
 import "@/styles/booking.css";
 import "./salon.css";
 
@@ -162,7 +163,7 @@ const facts = [
             <div class="sl-hero__media" data-reveal style="--ct-i: 1">
                 <div class="sl-arch">
                     {heroPhoto ? (
-                        <img {...img(heroPhoto, "(min-width: 900px) 460px, 78vw", 520)} alt={banners[0]?.title || storeName} fetchpriority="high" decoding="async" width="460" height="600" />
+                        <img {...img(heroPhoto, SALON_HERO_SIZES, SALON_HERO_MAX)} alt={banners[0]?.title || storeName} fetchpriority="high" decoding="async" width="460" height="600" />
                     ) : (
                         <div class="sl-arch__drawn" aria-hidden="true"><span>{initial}</span></div>
                     )}

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // CategorySwiper (scrollToProducts) pulls in swiper's style sheets; the unit-test config has no PostCSS
-vi.mock("@/components/Categories/CategorySwiper", () => ({ scrollToProducts: () => {} }));
+vi.mock("@/lib/scroll-to-products", () => ({ scrollToProducts: () => {} }));
 
 import { menuCategoriesFrom, menuSettingsFrom, selectSubCategory, showCategory, subCategoryHref, subcategoriesOf } from "./menu-layout";
 

@@ -1,0 +1,13 @@
+---
+// The theme's Google Fonts stylesheet, without holding back the page: it used to block the first paint until a
+// second site had answered. The text is drawn in Cairo (our own copy, next in every theme's font list) and changes to
+// the theme's font when it arrives, as display=swap already did. Without JavaScript: the plain stylesheet.
+interface Props {
+    href: string;
+}
+const { href } = Astro.props;
+---
+
+<link rel="preload" as="style" href={href} />
+<link rel="stylesheet" href={href} media="print" onload="this.onload=null;this.media='all'" />
+<noscript><link rel="stylesheet" href={href} /></noscript>

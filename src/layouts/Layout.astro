@@ -4,6 +4,8 @@ import Tracking from "../components/Tracking/Tracking.astro";
 import MealHelperFab from "../components/MealHelper/MealHelperFab";
 import StoreHoursBanner from "../components/common/StoreHoursBanner";
 import { getSiteOrigin } from "@/lib/site-origin";
+import ThemeFonts from "@/themes/ThemeFonts.astro";
+import { storeIconUrl } from "@/lib/responsive-image";
 import { resolveTheme, fontsHref, THEME_PREVIEW_PARAM } from "@/themes/registry";
 import { isFoodStore } from "@/lib/shop-type";
 import { pageVisitorStats, storeMeasured } from "@/lib/visitors/stats";
@@ -152,11 +154,12 @@ const showMealHelper =
         <link rel="preload" href="/fonts/cairo/cairo-latin.woff2" as="font" type="font/woff2" crossorigin />
         {themeFonts && <link rel="preconnect" href="https://fonts.googleapis.com" />}
         {themeFonts && <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />}
-        {themeFonts && <link href={themeFonts} rel="stylesheet" />}
+        {themeFonts && <ThemeFonts href={themeFonts} />}
 
         <!-- Favicon -->
-        <link rel="icon" type="image/png" href={favicon || "/favicon.ico"} />
-        <link rel="shortcut icon" href={favicon || "/favicon.ico"} />
+        <!-- One small copy of the logo: the full file used to be fetched for the tab, twice (FaviconHandler too).
+             The original stays for phones' home screens, which only fetch it when the store is added there. -->
+        <link rel="icon" href={storeIconUrl(favicon)} />
         <link rel="apple-touch-icon" href={favicon || "/favicon.ico"} />
 
         <!-- SEO Component -->

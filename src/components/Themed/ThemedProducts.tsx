@@ -16,6 +16,7 @@ import "./themed.css";
 import { storeImageProps } from "@/lib/responsive-image";
 import { useState } from "react";
 import { collectProductImages } from "@/components/products/detail-components/gallery-images";
+import { plainText } from "@/lib/product/card-product";
 import RatingStars from "@/components/Reviews/RatingStars";
 import { productRating } from "@/lib/product-reviews/api";
 
@@ -57,19 +58,13 @@ function isBrokenImage(img: HTMLImageElement | null): boolean {
   return !!img && img.complete && img.naturalWidth === 0;
 }
 
-function plainText(html?: string): string {
-  return (html ?? "")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 // ─── Grid card (Studio, Souq, Street) ─────────────────────────────────────────
 
 function Card({
   product,
   defaultImage,
   cascade,
+  eager = false,
 }: {
   product: ProductType;
   defaultImage?: string;
@@ -78,6 +73,8 @@ function Card({
    * home page rows scroll sideways, where a card off to the side would wait hidden).
    */
   cascade: number | null;
+  /** On the first screen: its photo is downloaded at once instead of when the page has been laid out. */
+  eager?: boolean;
 }) {
   const { base, now, discount, hasDiscount } = prices(product);
   const [broken, setBroken] = useState(false); // the photo failed to load: show "no image"
@@ -93,9 +90,10 @@ function Card({
       >
         {image ? (
           <img
-            {...storeImageProps(image, "(min-width: 1024px) 300px, (min-width: 640px) 33vw, 50vw", 400)}
+            {...storeImageProps(image, "(min-width: 1024px) 300px, (min-width: 640px) 33vw, 50vw", 400, 160)}
             alt={`صورة المنتج ${product.name}`}
-            loading="lazy"
+            loading={eager ? "eager" : "lazy"}
+            fetchPriority={eager ? "high" : undefined}
             decoding="async"
             ref={(node) => { if (isBrokenImage(node)) setBroken(true); }}
             onError={(e) => { if (isBrokenImage(e.currentTarget)) setBroken(true); }}
@@ -221,6 +219,7 @@ export default function ThemedProducts({
   title,
   query = "",
   categoryHeading = null,
+  eagerCards = 0,
 }: {
   // Same shape the classic ProductsSection gets from the page (products API items).
   products?: { data?: any[]; pagination?: any };
@@ -231,6 +230,8 @@ export default function ThemedProducts({
   query?: string;
   /** On a category page (catalog layout): its name is the page's <h1> while the address shows it (SEO round 3, D1). */
   categoryHeading?: CategoryHeading | null;
+  /** Cards already on a phone's first screen (a listing page, which has no hero above it). */
+  eagerCards?: number;
 }) {
   const {
     products: list,
@@ -292,6 +293,7 @@ export default function ThemedProducts({
             product={product}
             defaultImage={defaultImage}
             cascade={i % 4}
+            eager={i < eagerCards}
           />
         ))}
       </div>

@@ -23,7 +23,7 @@ import { codTexts, productReturnPolicy, productShippingDetails, returnTexts, shi
 import packageJson from "../../../package.json";
 import type { ProductType } from "@/lib/types";
 import MenuDrawer from "@/components/Categories/MenuDrawer";
-import { fetchHook } from "@/hooks/fetch-hook";
+import { publicData } from "@/lib/public-data";
 import { menuCategoriesFrom, menuSettingsFrom } from "@/lib/category/menu-layout";
 import { CATEGORIES_URL } from "@/lib/category/category-products";
 // Styles of the vertical menu panel (only used when the store picked "Vertical")
@@ -60,7 +60,7 @@ const settingsData = settingsResponse?.data ?? null;
 // page; here its links open the home page on that category. Categories are only fetched when the store uses it.
 const productMenu = menuSettingsFrom(settingsData);
 const menuCategories = productMenu.layout === "vertical"
-    ? menuCategoriesFrom(await fetchHook({ url: CATEGORIES_URL, init: {}, token, baseUrl: apiBase }).catch(() => null))
+    ? menuCategoriesFrom(await publicData(apiBase, CATEGORIES_URL).catch(() => null))
     : [];
 const showMenu = menuCategories.length > 0;
 const isLogin = settingsResponse?.ok

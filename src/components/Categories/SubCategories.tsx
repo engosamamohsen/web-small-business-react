@@ -9,7 +9,7 @@ import "swiper/css/scrollbar";
 import { FreeMode, Scrollbar } from "swiper/modules";
 import { useSearchParams } from "@/lib/navigation";
 import { cn } from "@/utils/utils";
-import { scrollToProducts } from "./CategorySwiper";
+import { scrollToProducts } from "@/lib/scroll-to-products";
 import styles from "./style.module.css";
 import { CategoryType } from "@/lib/types";
 import { categoryParam, isSelectedCategory } from "@/lib/category/category-param";

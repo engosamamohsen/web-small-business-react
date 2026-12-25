@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasHomeSections, homeLayoutFrom, homeSectionsFrom, isListingView, listingTitle } from "./home-sections";
+import { hasHomeSections, homeLayoutFrom, homeSectionsFrom, homeSectionsUrl, isListingView, listingTitle } from "./home-sections";
 import { productsUrl } from "./products-query";
 
 const p = (q: string) => new URLSearchParams(q);
@@ -11,6 +11,11 @@ describe("home page layout setting", () => {
         expect(homeLayoutFrom({ home_layout: "grid" })).toBe("catalog");
         expect(homeLayoutFrom({ home_layout: "catalog" })).toBe("catalog");
         expect(homeLayoutFrom({ home_layout: "sections" })).toBe("sections");
+    });
+
+    it("asks for the light rows, except for the menu rows that show descriptions (Bistro)", () => {
+        expect(homeSectionsUrl("grid")).toBe("v1/home-sections?card=1");
+        expect(homeSectionsUrl("menu")).toBe("v1/home-sections");
     });
 
     it("shows the listing page for any category, offer, search, filter, page or all products", () => {

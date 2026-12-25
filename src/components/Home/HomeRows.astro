@@ -6,6 +6,7 @@
 // still for visitors who ask for reduced motion. Classic (motion "none") gets no animation.
 import ScaleIn from "@astroanimate/core/ScaleIn";
 import { HomeSectionRow } from "@/components/Home/HomeSections";
+import { cardProducts } from "@/lib/product/card-product";
 import { ALL_PRODUCTS_PATH, HOME_STRINGS, OFFERS_PATH, sectionPath, type HomeSectionsData } from "@/lib/home-sections";
 
 interface Props {
@@ -18,6 +19,8 @@ interface Props {
 
 const { data, classic, defaultImage, animate } = Astro.props;
 
+// Each row is printed twice (the cards and the island's data): only what the cards need
+const card = { photos: classic ? "all" : "first", text: false } as const;
 const rows = [
     ...(data.offers
         ? [{ id: "home-offers", title: HOME_STRINGS.offers, href: OFFERS_PATH, row: data.offers, offers: true }]
@@ -29,7 +32,7 @@ const rows = [
         row: section,
         offers: false,
     })),
-];
+].map((r) => ({ ...r, row: { ...r.row, products: cardProducts(r.row.products, card) } }));
 const wrapClass = classic ? "ct-homesecs ct-homesecs--classic container relative mx-auto px-4 sm:px-6 lg:px-8" : "ct-homesecs ct-wrap";
 ---
 

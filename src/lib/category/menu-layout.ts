@@ -10,7 +10,7 @@
 import type { CategoryType } from "@/lib/types";
 import { categoryPagePath, categoryParam, isSelectedCategory } from "@/lib/category/category-param";
 import { categoryHasProducts, withoutProductFields } from "@/lib/category/category-products";
-import { scrollToProducts } from "@/components/Categories/CategorySwiper";
+import { scrollToProducts } from "@/lib/scroll-to-products";
 
 export type MenuLayout = "horizontal" | "vertical";
 export type SubcategoryDisplay = "default" | "dropdown" | "expanded";

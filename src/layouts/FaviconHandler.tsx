@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useSettingsData } from "@/providers/SettingsProvider";
+import { storeIconUrl } from "@/lib/responsive-image";
 
 /**
  * FaviconHandler
@@ -17,29 +18,19 @@ export default function FaviconHandler() {
         const logoUrl = settings?.logo;
         if (!logoUrl) return;
 
-        // Update all existing favicon link tags
-        const selectors = [
-            'link[rel="icon"]',
-            'link[rel="shortcut icon"]',
-            'link[rel="apple-touch-icon"]',
-        ];
-
-        let updated = false;
-        selectors.forEach((selector) => {
-            const el = document.querySelector<HTMLLinkElement>(selector);
-            if (el) {
-                el.href = logoUrl;
-                updated = true;
+        // Pages that print the store's icon already have these addresses: writing them again made the browser
+        // download the icon a second time
+        const icons = { icon: storeIconUrl(logoUrl), "apple-touch-icon": logoUrl };
+        for (const [rel, href] of Object.entries(icons)) {
+            let link = document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
+            if (link?.href === href) continue;
+            if (!link) {
+                link = document.createElement("link");
+                link.rel = rel;
+                document.head.appendChild(link);
             }
-        });
-
-        // If no favicon tag existed, create one
-        if (!updated) {
-            const link = document.createElement("link");
-            link.rel = "icon";
-            link.type = "image/png";
-            link.href = logoUrl;
-            document.head.appendChild(link);
+            link.removeAttribute("type");
+            link.href = href;
         }
     }, [settings?.logo]);
 

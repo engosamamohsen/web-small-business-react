@@ -13,6 +13,7 @@ import { LayoutGrid } from "lucide-react";
 import { CategoryType } from "@/lib/types";
 import { categoryPagePath, categoryParam, inPlaceClick, isSelectedCategory } from "@/lib/category/category-param";
 import { selectSubCategory, subCategoryHref, subcategoriesOf, type SubcategoryDisplay } from "@/lib/category/menu-layout";
+import { scrollToProducts } from "@/lib/scroll-to-products";
 import { SubMenuPopover, SubToggle, useSubMenu, useSubMenuId } from "./SubMenu";
 
 
@@ -310,20 +311,3 @@ function CategoryBox({
     </a>
   );
 }
-
-export const scrollToProducts = ({
-  elementId,
-  top = 0,
-}: {
-  elementId: string;
-  top?: number;
-}) => {
-  const element = document.getElementById(elementId);
-  if (!element) return;
-
-  const elementPosition = element.getBoundingClientRect().top + window.scrollY;
-  window.scrollTo({
-    top: elementPosition - top,
-    behavior: "smooth",
-  });
-};

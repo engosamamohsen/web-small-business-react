@@ -52,32 +52,38 @@ CSS went from 306 KB to ~40 KB. The theme is in `@layer primereact`, so the look
   production they were unstyled. They now import their CSS.
 - Accessibility: names for the quantity and sign-in buttons; policy headings in order.
 
+## Second round (25 Dec 2026): emandbuild.com and every theme
+
+The live store was slow because (1) the API fix for `v1/categories?lite=1` (commit c1f2bb4) was never merged into the
+live release, so every home page visit loaded all 5,951 products of the store (2.26 MB); (2) the page printed every
+product twice, the second time with all its texts (889 KB of HTML); (3) JavaScript and CSS are sent without gzip;
+(4) the full logo (259 KB) was downloaded twice as the tab's icon.
+
+Phone (390 px, 4x slower CPU, 1.6 Mbps, 150 ms), local production builds, the live stores' own public answers replayed with
+their measured waiting times.
+
+| Home page | | Server answer | First paint | Largest picture | Fully loaded | Downloaded |
+|---|---|---|---|---|---|---|
+| emand (Salon, sections), middle of 3 runs | live version | 0.77 s | 2.8 s | 5.2 s | 6.3 s | 1420 KB |
+| | speed branch + nginx | **0.33 s** | **2.1 s** | **4.8 s** | **4.8 s** | **637 KB** |
+| rokas (Classic), 1 run | live version | 0.66 s | 2.7 s | 2.7 s | 6.2 s | 1195 KB |
+| | speed branch + nginx | **0.47 s** | **1.7 s** | **2.4 s** | **4.1 s** | **721 KB** |
+
+- **Lighter data for the islands:** `src/lib/product/card-product.ts` leaves out what no card or cart reads;
+  `GET v1/home-sections?card=1` doesn't send it either.
+- **Short server memory:** `src/lib/public-data.ts` keeps a store's public lists 15-30 s, like its settings. A change in
+  the panel shows on the website within 30 s. Only the addresses in `PUBLIC_LISTS` can be kept, without any token: never a cart,
+  order, booking or sign-in. Searches, categories and other pages are always asked again.
+- **Icon:** a 96 px copy of the logo; the original only for a phone's home screen.
+- **Theme fonts** no longer hold back the first paint (`src/themes/ThemeFonts.astro`).
+- **Slider library** only when a sub-category row is on screen (`SubCategoriesLazy.tsx`); the closed menu's category
+  icons only once it is opened; the first two photos of a product list page start at once.
+- **SEO check:** on 23 addresses (home, category, sub-category, offers, search, product, policies, 6 themes) the title,
+  description, canonical, JSON-LD, headings, links, picture names and page text are the same as before.
+
 ## Server (nginx), apply on cashierthru-prod
 
-```nginx
-# http {} block or both server blocks (storefront and admin-*)
-gzip on;
-gzip_vary on;
-gzip_proxied any;
-gzip_comp_level 5;
-gzip_min_length 1024;
-gzip_types text/css application/javascript text/javascript application/json image/svg+xml application/xml text/plain font/ttf;
-```
-
-In the Laravel (admin-*) server block, so images are cached by browsers:
-
-```nginx
-location ^~ /img/ {
-    try_files $uri /index.php?$query_string;
-    expires 1y;
-    add_header Cache-Control "public, max-age=31536000, immutable";
-    add_header Access-Control-Allow-Origin "*";
-}
-location ~* ^/(image|uploads)/.*\.(jpe?g|png|webp|gif|svg)$ {
-    expires 30d;
-    add_header Cache-Control "public, max-age=2592000";
-}
-```
+Copy `deploy/nginx/cashierthru-speed.conf` to `/etc/nginx/conf.d/`. It replaces the blocks that stood here before.
 
 Then `nginx -t && systemctl reload nginx`.
 
@@ -86,7 +92,7 @@ Then `nginx -t && systemctl reload nginx`.
 - **Colour contrast:** Classic's orange (`#FC7643`) text and white-on-orange buttons fail WCAG contrast (2.7:1). Fixing
   it changes how Classic looks, which the rules don't allow without the owner's say.
 - **PrimeReact on checkout/product pages:** still used there (dialogs, dropdowns). Replacing it would save ~45 KB more.
-- **Server data caching** (banners/categories per store): settings are already cached 5 min on the Astro server.
+- **Self-hosting the themes' fonts** (like Cairo): saves the trip to Google; needs downloading the font files.
 
 ## How to measure
 

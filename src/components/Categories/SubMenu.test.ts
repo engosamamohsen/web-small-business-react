@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 // CategorySwiper (scrollToProducts) pulls in swiper's style sheets; the unit-test config has no PostCSS
-vi.mock("@/components/Categories/CategorySwiper", () => ({ scrollToProducts: () => {} }));
+vi.mock("@/lib/scroll-to-products", () => ({ scrollToProducts: () => {} }));
 import { placeSubMenu } from "./SubMenu";
 
 // The dropdown list under a category stays inside the screen (QA 2026-11-29: at 390 px it ran off the edge).

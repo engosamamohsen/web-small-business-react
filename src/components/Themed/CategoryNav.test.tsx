@@ -7,7 +7,7 @@ vi.mock("./themed.css", () => ({}));
 vi.mock("@/components/Categories/SubCategories", () => ({
   default: () => null,
 }));
-vi.mock("@/components/Categories/CategorySwiper", () => ({
+vi.mock("@/lib/scroll-to-products", () => ({
   scrollToProducts: () => {},
 }));
 
