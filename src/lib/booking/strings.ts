@@ -101,7 +101,7 @@ const ar = {
   statusCancelled: "الحجز اتلغى",
   statusCompleted: "تمت الخدمة",
   statusNoShow: "لم يتم الحضور",
-  pendingHint: "هنبعتلك لما المحل يأكد. تقدر تتواصل معاه على واتساب.",
+  pendingHint: "المحل هيراجع حجزك ويأكده. افتح الصفحة دي تاني عشان تشوف الرد.",
   when: "الميعاد",
   customer: "باسم",
   services: "الخدمات",

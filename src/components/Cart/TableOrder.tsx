@@ -127,7 +127,11 @@ export function TableOrderPanel({
 
 export function TableOrderPlaced({ order }: { order: PlacedTableOrder }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
+  useEffect(() => {
+    // The sent button was far down the page: without this the sticky header covers "your order arrived"
+    window.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, []);
 
   return (
     <div className="ct-in ct-in-empty mx-auto flex min-h-[600px] max-w-7xl flex-col items-center justify-center px-4 py-12 text-center">

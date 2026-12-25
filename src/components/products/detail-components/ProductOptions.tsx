@@ -23,7 +23,7 @@ export const ProductOptions = memo(({
             {sizes && sizes.length > 0 && (
                 <div className="mt-6">
                     <h3 className="mb-2 text-lg font-semibold">الحجم</h3>
-                    <div className="ct-in-pills flex gap-2">
+                    <div className="ct-in-pills flex flex-wrap gap-2">
                         {sizes.map((sizeOption) => (
                             <button
                                 key={sizeOption.id}
@@ -46,7 +46,7 @@ export const ProductOptions = memo(({
             {colors && colors.length > 0 && (
                 <div className="mt-6">
                     <h3 className="mb-2 text-lg font-semibold">اللون</h3>
-                    <div className="ct-in-pills flex gap-2">
+                    <div className="ct-in-pills flex flex-wrap gap-2">
                         {colors.map((colorOption) => (
                             <button
                                 key={colorOption.id}

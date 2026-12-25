@@ -2,6 +2,7 @@
 
 import { cn } from "@/utils/utils";
 import React, { useEffect } from "react";
+import { onRadioKeyDown, radioTabIndex } from "@/lib/radio-keys";
 
 interface AddressData {
   id: number;
@@ -48,18 +49,14 @@ export default function AddressList({
   return (
     <div className="ct-addr mb-4 space-y-3 rounded-lg border border-gray-200 px-4 py-6">
       <div className="ct-addr__list max-h-[300px] space-y-2 overflow-y-auto" role="radiogroup" aria-label="عنوان التوصيل">
-        {addresses.map((address) => (
+        {addresses.map((address, index) => (
           <div
             key={address.id}
             role="radio"
             aria-checked={selectedAddressId === address.id}
-            tabIndex={0}
+            tabIndex={radioTabIndex(selectedAddressId === address.id, index === 0, addresses.some((a) => a.id === selectedAddressId))}
             onClick={() => onSelectAddress(address)}
-            onKeyDown={(e) => {
-              if (e.key !== "Enter" && e.key !== " ") return;
-              e.preventDefault();
-              onSelectAddress(address);
-            }}
+            onKeyDown={onRadioKeyDown}
             className={cn(
               "ct-in-choice cursor-pointer rounded-md border p-3 transition hover:border-orange-400",
               selectedAddressId === address.id

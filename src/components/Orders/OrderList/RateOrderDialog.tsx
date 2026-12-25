@@ -6,6 +6,7 @@ import { Star } from "lucide-react";
 import { toast } from "react-toastify";
 import { $api } from "@/client";
 import { cn } from "@/utils/utils";
+import { onRadioKeyDown, radioTabIndex } from "@/lib/radio-keys";
 
 const LABELS = ["", "سيئ", "مقبول", "جيد", "جيد جداً", "ممتاز"];
 
@@ -77,15 +78,17 @@ export default function RateOrderDialog({
       <div className="flex flex-col items-center gap-4 text-right" dir="rtl">
         <p className="text-sm text-gray-500">كيف كانت تجربتك مع هذا الطلب؟</p>
 
-        <div className="flex flex-row-reverse items-center gap-1" role="radiogroup" aria-label="عدد النجوم">
-          {[5, 4, 3, 2, 1].map((n) => (
+        <div className="flex items-center gap-1" role="radiogroup" aria-label="عدد النجوم">
+          {[1, 2, 3, 4, 5].map((n) => (
             <button
               key={n}
               type="button"
               role="radio"
               aria-checked={rating === n}
               aria-label={`${n} من 5 — ${LABELS[n]}`}
+              tabIndex={radioTabIndex(rating === n, n === 1, rating > 0)}
               onClick={() => setRating(n)}
+              onKeyDown={onRadioKeyDown}
               onMouseEnter={() => setHover(n)}
               onMouseLeave={() => setHover(0)}
               className="rounded-lg p-1.5 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--main-color)]"
