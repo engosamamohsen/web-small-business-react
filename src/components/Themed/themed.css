@@ -170,10 +170,11 @@ html:not([data-theme="classic"]) .ct-subs__btn[aria-pressed="true"] { border-col
 .ct-filters__panel { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: var(--t-sp-3); padding-block: var(--t-sp-3); }
 .ct-filters__panel[hidden] { display: none; }
 .ct-filters__panel label { display: grid; gap: var(--t-sp-1); color: var(--t-muted); font-size: var(--t-text-sm); }
-.ct-filters__panel .ct-btn { grid-column: 1 / -1; }
+.ct-filters__panel .ct-btn, .ct-filters__brand { grid-column: 1 / -1; }
 @media (min-width: 640px) {
   .ct-filters__panel { grid-template-columns: 10rem 10rem auto; justify-content: end; }
-  .ct-filters__panel .ct-btn { grid-column: auto; }
+  .ct-filters__panel:has(.ct-filters__brand) { grid-template-columns: 14rem 10rem 10rem auto; }
+  .ct-filters__panel .ct-btn, .ct-filters__brand { grid-column: auto; }
 }
 .ct-filters__active { display: flex; flex-wrap: wrap; gap: var(--t-sp-2); margin: 0; padding: var(--t-sp-2) 0 0; list-style: none; }
 .ct-filters__active button {
@@ -247,6 +248,7 @@ html:not([data-theme="classic"]) .ct-subs__btn[aria-pressed="true"] { border-col
 .ct-card__img .ct-nophoto { position: absolute; inset: 0; }
 .ct-card__body { display: flex; flex: 1; flex-direction: column; gap: 0.25rem; min-width: 0; padding-top: var(--t-sp-3); }
 .ct-card__cat { color: var(--t-muted); font-size: var(--t-text-xs); }
+.ct-card__brand { overflow-wrap: anywhere; color: var(--t-ink); font-size: var(--t-text-xs); font-weight: 700; }
 .ct-card__name {
   display: -webkit-box;
   overflow: hidden;

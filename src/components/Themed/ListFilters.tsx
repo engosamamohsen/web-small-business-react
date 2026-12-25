@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { ArrowUpDown, SlidersHorizontal, X } from "lucide-react";
-import { PRODUCT_SORTS, filteredPageUrl, hasActiveFilters, type ProductFilters } from "@/lib/products-query";
+import { PRODUCT_SORTS, filteredPageUrl, hasActiveFilters, type BrandOption, type ProductFilters } from "@/lib/products-query";
 import "./themed.css";
 
 // Sort and price filter above the products, every theme but Classic (which keeps ProductFilters). One slim line, so
@@ -11,16 +11,21 @@ export default function ListFilters({
     filters = {},
     priceRange,
     total,
+    brands = [],
 }: {
     /** The filters in the URL, read by the page on the server (same on both sides, so hydration matches). */
     filters?: ProductFilters;
     priceRange?: { min: number | null; max: number | null } | null;
     total?: number | null;
+    /** Brands of the listed products; empty = no brand filter. */
+    brands?: BrandOption[];
 }) {
     const [open, setOpen] = useState(false);
     const [min, setMin] = useState(filters.minPrice ?? "");
     const [max, setMax] = useState(filters.maxPrice ?? "");
     const panel = useId();
+    const brandName = brands.find((b) => String(b.id) === filters.brand)?.name;
+    const [brand, setBrand] = useState(brandName ? filters.brand! : "");
     const active = hasActiveFilters(filters);
 
     const go = (change: ProductFilters) => window.location.assign(filteredPageUrl(window.location, { ...filters, ...change }));
@@ -36,7 +41,7 @@ export default function ListFilters({
             aria-label="تصفية المنتجات"
             onSubmit={(e) => {
                 e.preventDefault();
-                go({ minPrice: min, maxPrice: max });
+                go({ minPrice: min, maxPrice: max, brand });
             }}
         >
             <div className="ct-filters__bar">
@@ -62,11 +67,24 @@ export default function ListFilters({
                     onClick={() => setOpen((o) => !o)}
                 >
                     <SlidersHorizontal aria-hidden="true" />
-                    السعر
+                    {brands.length > 0 ? "تصفية" : "السعر"}
                 </button>
             </div>
 
             <div className="ct-filters__panel" id={panel} hidden={!open}>
+                {brands.length > 0 && (
+                    <label className="ct-filters__brand">
+                        الماركة
+                        <select id="filter-brand" className="ct-field" value={brand} onChange={(e) => setBrand(e.target.value)}>
+                            <option value="">كل الماركات</option>
+                            {brands.map((b) => (
+                                <option key={b.id} value={b.id}>
+                                    {b.name}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                )}
                 <label>
                     السعر من
                     <input
@@ -107,6 +125,13 @@ export default function ListFilters({
                             </button>
                         </li>
                     )}
+                    {filters.brand && (
+                        <li>
+                            <button type="button" onClick={() => go({ brand: "" })} aria-label={`إزالة الماركة: ${brandName ?? ""}`}>
+                                {brandName ?? "الماركة"} <X aria-hidden="true" />
+                            </button>
+                        </li>
+                    )}
                     {price && (
                         <li>
                             <button type="button" onClick={() => go({ minPrice: "", maxPrice: "" })} aria-label={`إزالة السعر: ${price}`}>
@@ -115,7 +140,7 @@ export default function ListFilters({
                         </li>
                     )}
                     <li>
-                        <button type="button" className="is-clear" onClick={() => go({ q: "", minPrice: "", maxPrice: "", sort: "" })}>
+                        <button type="button" className="is-clear" onClick={() => go({ q: "", minPrice: "", maxPrice: "", sort: "", brand: "" })}>
                             مسح الكل
                         </button>
                     </li>

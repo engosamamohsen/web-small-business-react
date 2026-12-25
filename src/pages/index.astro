@@ -30,7 +30,7 @@ import { productReturnPolicy } from "@/lib/store-policies";
 import { floatingWhatsappNumber } from "@/lib/whatsapp-order";
 import packageJson from "../../package.json";
 import { Product } from "@/lib/product/product";
-import { productsUrl as buildProductsUrl, filtersFromParams } from "@/lib/products-query";
+import { productsUrl as buildProductsUrl, filtersFromParams, type BrandOption } from "@/lib/products-query";
 import ProductFilters from "@/components/products/ProductFilters";
 import { isFoodStore, productsWording } from "@/lib/shop-type";
 import { resizedUrl, storeSrcSet } from "@/lib/responsive-image";
@@ -190,6 +190,7 @@ const targetFilterCategory = (() => {
 let productsData: Product[] = [];
 let productsPagination: any = { last_page: 1 };
 let productsPriceRange: { min: number | null; max: number | null } | null = null;
+let productsBrands: BrandOption[] = [];
 let showProducts = false;
 
 const productsResponse =
@@ -198,6 +199,7 @@ if (productsResponse?.ok && productsResponse?.data?.data) {
     productsData = productsResponse.data.data;
     productsPagination = productsResponse.data.pagination || { last_page: 1 };
     productsPriceRange = productsResponse.data.price_range ?? null;
+    productsBrands = productsResponse.data.brands ?? [];
     showProducts = true;
 }
 
@@ -379,7 +381,7 @@ const heroHeading = categoryHeading ? "h2" : "h1";
 // names itself as canonical (never page 1, whose canonical would hide the products further on) and its title says
 // which page it is. Only for the plain lists (all products, a category); a search, filter or sort keeps the list's
 // own canonical, as before. Classic (its own pager, unchanged) keeps its tags exactly as before.
-const plainList = ["q", "min_price", "max_price", "sort", "sub_category", "offer", "view"].every((k) => !searchParams.get(k));
+const plainList = ["q", "min_price", "max_price", "sort", "brand", "sub_category", "offer", "view"].every((k) => !searchParams.get(k));
 const listPage =
     !isClassic && currentPage > 1 && currentPage <= (Number(productsPagination?.last_page) || 1) && plainList && (!categoryParam || categorySeo)
         ? Math.floor(currentPage)
@@ -398,7 +400,7 @@ const pageKeywords = seoCategory?.name ? [seoCategory.name, ...homeKeywords] : h
 // A restaurant / café / bakery is also described as a local business: address, opening hours,
 // price range, menu (src/lib/local-seo.ts). The price range is the whole menu's, so only on the
 // unfiltered home page.
-const unfiltered = !categoryParam && !subCategoryParam && !searchParams.get("q");
+const unfiltered = !categoryParam && !subCategoryParam && !searchParams.get("q") && !searchParams.get("brand");
 const foodBusiness = salonHome
     ? null
     : buildFoodBusinessJsonLd(settingsData, siteOrigin, {
@@ -498,7 +500,7 @@ const homeJsonLd = [
                     {showShop && (
                         <ListFilters
                             filters={filtersFromParams(searchParams)}
-                            priceRange={productsPriceRange}
+                            priceRange={productsPriceRange} brands={productsBrands}
                             total={productsPagination?.total ?? null}
                             client:load
                         />
@@ -615,7 +617,7 @@ const homeJsonLd = [
         {showShop && isClassic && (
             <ProductFilters
                 filters={filtersFromParams(searchParams)}
-                priceRange={productsPriceRange}
+                priceRange={productsPriceRange} brands={productsBrands}
                 total={productsPagination?.total ?? null}
                 client:load
             />
@@ -623,7 +625,7 @@ const homeJsonLd = [
         {showShop && !isClassic && (
             <ListFilters
                 filters={filtersFromParams(searchParams)}
-                priceRange={productsPriceRange}
+                priceRange={productsPriceRange} brands={productsBrands}
                 total={productsPagination?.total ?? null}
                 client:load
             />

@@ -21,7 +21,7 @@ describe("home page layout setting", () => {
     it("shows the listing page for any category, offer, search, filter, page or all products", () => {
         expect(isListingView(p(""))).toBe(false);
         expect(isListingView(p("lang=en&theme_preview=souq"))).toBe(false);
-        for (const q of ["category=3-x", "sub_category=4", "q=كيك", "offer=1", "view=all", "page=2", "min_price=5", "max_price=9", "sort=name"]) {
+        for (const q of ["category=3-x", "sub_category=4", "q=كيك", "offer=1", "view=all", "page=2", "min_price=5", "max_price=9", "sort=name", "brand=2"]) {
             expect(isListingView(p(q))).toBe(true);
         }
         expect(isListingView(p("q=%20"))).toBe(false);

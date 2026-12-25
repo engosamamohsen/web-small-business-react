@@ -224,6 +224,9 @@ html[data-theme]:not([data-theme="classic"]) :is(.ct-pd__zoom, .ct-pd__share) { 
 html[data-theme]:not([data-theme="classic"]) .ct-pd__count { left: auto; right: 0.75rem; }
 html[data-theme]:not([data-theme="classic"]) .ct-pd__share-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 html[data-theme]:not([data-theme="classic"]) .ct-pd__cat { padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--t-muted); font-size: var(--t-text-sm); }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__brand { display: inline-flex; align-items: center; gap: 0.25rem; min-height: var(--t-ctl); border-radius: var(--t-radius-ctl); background: var(--t-soft); box-shadow: none; color: var(--t-ink); }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__brand > span { color: var(--t-muted); }
+html[data-theme]:not([data-theme="classic"]) .ct-pd__brand ~ .ct-pd__cat { align-self: center; }
 html[data-theme]:not([data-theme="classic"]) .ct-pd__cat + .ct-pd__cat::before { content: "‹"; margin-inline-end: 0.5rem; }
 html[data-theme]:not([data-theme="classic"]) .ct-pd__desc { margin: 0; color: var(--t-muted); font-size: var(--t-text-md); line-height: 1.9; overflow-wrap: anywhere; }
 

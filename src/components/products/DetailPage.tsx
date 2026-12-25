@@ -104,6 +104,15 @@ export default function DetailPage({
 
                         {/* Category / Sub-category badges */}
                         <div className="flex flex-wrap gap-2">
+                            {product?.brand?.name && (
+                                <a
+                                    href={`/?brand=${product.brand.id}#products`}
+                                    className="ct-pd__brand rounded-lg bg-white px-4 py-1.5 text-sm font-semibold text-slate-900 shadow-sm ring-1 ring-slate-200"
+                                >
+                                    <span className="font-normal text-slate-500">الماركة: </span>
+                                    {product.brand.name}
+                                </a>
+                            )}
                             {product?.category?.name && (
                                 <span className="ct-pd__cat rounded-lg bg-white px-4 py-1.5 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-200">
                                     {product.category.name}

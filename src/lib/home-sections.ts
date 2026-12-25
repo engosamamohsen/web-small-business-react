@@ -52,7 +52,7 @@ export function homeLayoutFrom(settings: { home_layout?: unknown } | null | unde
  * page number or "all products" is in the URL.
  */
 export function isListingView(params: URLSearchParams): boolean {
-    return ["category", "sub_category", "q", "offer", "view", "page", "min_price", "max_price", "sort"].some(
+    return ["category", "sub_category", "q", "offer", "view", "page", "min_price", "max_price", "sort", "brand"].some(
         (key) => (params.get(key) ?? "").trim() !== "",
     );
 }

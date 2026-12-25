@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
-import { PRODUCT_SORTS, filteredPageUrl, hasActiveFilters, type ProductFilters as Filters } from "@/lib/products-query";
+import { PRODUCT_SORTS, filteredPageUrl, hasActiveFilters, type BrandOption, type ProductFilters as Filters } from "@/lib/products-query";
 
 // Classic theme; the others draw the slim Themed/ListFilters.tsx.
 // Search, price range and sort above the product list (every store since 2026-11-29; before: full e-commerce only).
@@ -11,16 +11,20 @@ export default function ProductFilters({
     filters: initial = {},
     priceRange,
     total,
+    brands = [],
 }: {
     /** The filters in the URL, read by the page on the server (same on both sides, so hydration matches). */
     filters?: Filters;
     priceRange?: { min: number | null; max: number | null } | null;
     total?: number | null;
+    /** Brands of the listed products; empty = no brand filter. */
+    brands?: BrandOption[];
 }) {
     const [q, setQ] = useState(initial.q ?? "");
     const [minPrice, setMinPrice] = useState(initial.minPrice ?? "");
     const [maxPrice, setMaxPrice] = useState(initial.maxPrice ?? "");
     const [sort, setSort] = useState(initial.sort ?? "");
+    const [brand, setBrand] = useState(brands.some((b) => String(b.id) === initial.brand) ? initial.brand! : "");
     const active = hasActiveFilters(initial);
 
     const go = (next: Filters) => {
@@ -29,7 +33,7 @@ export default function ProductFilters({
 
     const apply = (e: React.FormEvent) => {
         e.preventDefault();
-        go({ q, minPrice, maxPrice, sort });
+        go({ q, minPrice, maxPrice, sort, brand });
     };
 
     const clear = () => go({});
@@ -57,6 +61,24 @@ export default function ProductFilters({
                         className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
                     />
                 </label>
+                {brands.length > 0 && (
+                    <label className="flex min-w-[150px] flex-col gap-1 text-xs text-gray-600">
+                        الماركة
+                        <select
+                            id="filter-brand"
+                            value={brand}
+                            onChange={(e) => setBrand(e.target.value)}
+                            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900"
+                        >
+                            <option value="">كل الماركات</option>
+                            {brands.map((b) => (
+                                <option key={b.id} value={b.id}>
+                                    {b.name}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                )}
                 <label className="flex w-28 flex-col gap-1 text-xs text-gray-600">
                     السعر من
                     <input

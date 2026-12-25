@@ -68,7 +68,7 @@ describe("Product structured data only with a real price (owner decision 2026-11
             expect(buildProductSchema(base({ name: "Roca basin", price: 50 }, { brandName }))).not.toHaveProperty("brand");
         }
         const page = readFileSync(new URL("../pages/product/[...slug].astro", import.meta.url), "utf8");
-        expect(page).toContain("brandName: foodBusinessType(settingsData?.shop_type) ? settingsData?.name : null");
+        expect(page).toContain("brandName: productData?.brand?.name ?? (foodBusinessType(settingsData?.shop_type) ? settingsData?.name : null)");
     });
 
     it("leaves the image out when the product has no real photo", () => {

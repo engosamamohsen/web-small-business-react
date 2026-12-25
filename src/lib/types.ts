@@ -50,6 +50,8 @@ export interface ProductType {
   description_steps?: string[];
   category?: CategoryType;
   sub_category?: CategoryType;
+  /** The maker (Toshiba…), picked by the merchant; null or missing = none. */
+  brand?: { id: number; name: string } | null;
   tags?: ProductTag[];
   /** Main product image from API (product_image field) */
   product_image?: string;

@@ -111,6 +111,7 @@ function Card({
         </span>
       )}
       <div className="ct-card__body">
+        {product.brand?.name && <span className="ct-card__brand">{product.brand.name}</span>}
         {product.category?.name && (
           <span className="ct-card__cat">{product.category.name}</span>
         )}
@@ -166,6 +167,7 @@ function MenuRow({
             <span className="ct-row__price">{isPriceOnRequest(now) ? PRICE_ON_REQUEST : money(now)}</span>
           </span>
         </div>
+        {product.brand?.name && <span className="ct-card__brand">{product.brand.name}</span>}
         {description && <p className="ct-row__desc">{description}</p>}
         <RatingStars rating={productRating(product.rating)} className="ct-row__rating" />
         {hasDiscount && <span className="ct-row__tag">خصم {discount}%</span>}

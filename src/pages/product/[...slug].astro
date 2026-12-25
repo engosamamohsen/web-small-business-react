@@ -178,9 +178,9 @@ const schema = JSON.stringify(
             product: productData,
             canonicalUrl,
             images: productImages,
-            // A restaurant's / café's / bakery's dishes are its own brand; an online store resells other brands
-            // (emandbuild.com: Roca, Grohe…) and has no product brand field yet, so it sends no brand.
-            brandName: foodBusinessType(settingsData?.shop_type) ? settingsData?.name : null,
+            // The brand the merchant picked on the product. Without one: a restaurant's / café's / bakery's dishes
+            // are its own brand; an online store resells other brands (emandbuild.com: Roca, Grohe…), so none is sent.
+            brandName: productData?.brand?.name ?? (foodBusinessType(settingsData?.shop_type) ? settingsData?.name : null),
             sellerId: storeOrganizationId(siteOrigin),
             shippingDetails,
             // Shown ratings only (never invented); only inside a priced Product, like the Offer

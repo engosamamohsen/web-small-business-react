@@ -255,6 +255,9 @@ export function Product({ product, defaultImage }: ProductProps) {
       {/* ── Content ───────────────────────────────────────────────────── */}
       <div className="flex flex-1 flex-col justify-between gap-2 px-4 pb-4 pt-3">
         <div className="w-full space-y-1 text-right">
+          {product.brand?.name && (
+            <p className="text-[11px] font-semibold text-slate-600 sm:text-xs">{product.brand.name}</p>
+          )}
           <Link href={buildProductPath(product)}>
             <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900 transition-colors hover:text-[var(--main-color)] sm:text-base">
               {product.name}

@@ -6,6 +6,7 @@ export interface Product {
     name: string;
     category: CategoryType;
     sub_category: CategoryType | null;
+    brand?: { id: number; name: string } | null;
 
     price: number;
     discount: number;
