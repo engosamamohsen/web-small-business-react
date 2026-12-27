@@ -18,8 +18,9 @@ export interface SettingsData {
   seo_description?: string | null;
   phone?: string;
   whatsapp_phone?: string;
-  /** The owner hid the floating WhatsApp button (Website settings → Orders & WhatsApp). Missing or false = it shows. */
+  /** The owner hid WhatsApp / the phone number (Website settings → Orders & WhatsApp). Missing or false = it shows. */
   hide_whatsapp_button?: boolean;
+  hide_phone?: boolean;
   logo?: string;
   main_color?: string;
   main_bg?: string;

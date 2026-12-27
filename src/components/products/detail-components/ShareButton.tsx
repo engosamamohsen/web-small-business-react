@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Share2, Check } from "lucide-react";
 import { toast } from "react-toastify";
+import { earlyTapRef } from "@/lib/early-tap";
 
 interface ShareButtonProps {
     productName: string;
@@ -41,6 +42,8 @@ export const ShareButton: React.FC<ShareButtonProps> = ({ productName, className
 
     return (
         <button
+            ref={earlyTapRef}
+            data-early-tap=""
             onClick={handleShare}
             className={`ct-pd__share flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-200 transition-all hover:bg-slate-50 active:scale-95 ${className}`}
             title="مشاركة المنتج"

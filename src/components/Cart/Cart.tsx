@@ -1029,7 +1029,13 @@ export default function Cart({
   }, [cartResponse, setCartCount]);
 
   if (cartLoading) {
-    return <PageLoader text="جاري تحميل عربة التسوق" />;
+    // An empty cart says so at once: cart.astro marks the page before it is drawn (styles: globals of the cart page)
+    return (
+      <>
+        {storeConfig.usesLocalCart && <div className="ct-cart-none"><EmptyCart /></div>}
+        <div className="ct-cart-wait"><PageLoader text="جاري تحميل عربة التسوق" /></div>
+      </>
+    );
   }
 
   if (tableOrder) {

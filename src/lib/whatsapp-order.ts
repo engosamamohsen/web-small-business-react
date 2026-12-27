@@ -102,14 +102,19 @@ export function resolveWhatsappNumber(
 }
 
 /**
- * The number behind the floating green button, or null when the owner hid that button (dashboard → Website settings →
- * Orders & WhatsApp, setting-profile `hide_whatsapp_button`). Only for the floating button: WhatsApp orders, the
- * booking messages and the contact links inside the pages keep using resolveWhatsappNumber().
+ * The WhatsApp number shown as a contact (the green button, «تواصل معنا», policies, Google data), or null when the owner
+ * hid it (dashboard → Website settings → Orders & WhatsApp, setting-profile `hide_whatsapp_button`). WhatsApp orders,
+ * booking messages and price questions keep using resolveWhatsappNumber().
  */
 export function floatingWhatsappNumber(
     settings?: (WhatsAppNumberSource & { hide_whatsapp_button?: boolean | null }) | null,
 ): string | null {
     return settings?.hide_whatsapp_button === true ? null : resolveWhatsappNumber(settings);
+}
+
+/** The phone number shown on the website, or null when there is none or the owner hid it (same card, `hide_phone`). */
+export function contactPhone(settings?: { phone?: string | null; hide_phone?: boolean | null } | null): string | null {
+    return settings?.hide_phone === true ? null : settings?.phone || null;
 }
 
 /**

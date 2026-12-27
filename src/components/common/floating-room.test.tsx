@@ -35,7 +35,7 @@ describe("room for the floating buttons at the end of every page", () => {
     it("phone product pages: the space under the footer clears the buy bar (113px) and the lifted helper (168px)", () => {
         const phone = block(767);
         expect(phone).toMatch(/\.ct-buybar-space \{ display: block; height: 120px; \}/);
-        expect(phone).toMatch(/body:has\(\[data-floating-helper\]\) \.ct-buybar-space \{ height: 184px; \}/);
+        expect(phone).toMatch(/body:has\(\[data-floating-helper\], \[data-floating-whatsapp\]\) \.ct-buybar-space \{ height: 184px; \}/);
         expect(phone).toMatch(/body:has\(\.ct-buybar-space\) footer\.ct-footer \{ padding-bottom: 0; \}/);
         expect(css).toMatch(/^\.ct-buybar-space \{ display: none; \}/m);
     });

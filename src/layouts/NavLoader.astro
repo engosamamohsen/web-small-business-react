@@ -1,0 +1,9 @@
+---
+// Classic has no phone tab bar, so this alone starts the loader line between two pages there (owner's decision, 2026-12-27).
+// The other themes start it from ShopTabBar.astro. Nothing is drawn until a link is tapped; the line is in shell.css.
+---
+
+<script>
+    import { installNavProgress } from "@/lib/nav-progress";
+    installNavProgress();
+</script>

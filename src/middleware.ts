@@ -4,7 +4,7 @@ import { defineMiddleware } from "astro:middleware";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { PLAN_COOKIE, planFromSettings, type StorePlan } from "@/lib/store-config";
 import { fetchSettings } from "@/hooks/fetchSettings";
-import { floatingWhatsappNumber, resolveWhatsappNumber } from "@/lib/whatsapp-order";
+import { contactPhone, floatingWhatsappNumber, resolveWhatsappNumber } from "@/lib/whatsapp-order";
 import { isStoreExpired } from "@/lib/subscription";
 import { decideStoreAccess } from "@/lib/store-status";
 import { devApiOrigin } from "@/lib/config";
@@ -283,7 +283,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
                 // "اسأل عن السعر" on price-on-request products (src/lib/price-request.ts)
                 context.locals.contact = {
                     whatsapp: resolveWhatsappNumber(settings.data) ?? null,
-                    phone: settings.data?.phone ?? null,
+                    phone: contactPhone(settings.data),
                 };
                 // The phone tab bar's WhatsApp tab (src/layouts/ShopTabBar.astro): null when the owner hid the button
                 context.locals.floatingWhatsapp = floatingWhatsappNumber(settings.data);

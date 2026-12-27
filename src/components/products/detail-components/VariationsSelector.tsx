@@ -1,6 +1,7 @@
 import { Variation, Choice } from "@/lib/types";
 import { currency } from "@/constants/constansts";
 import { memo } from "react";
+import { earlyTapRef } from "@/lib/early-tap";
 import {
     CHOICE_UNAVAILABLE_LABEL,
     NO_CHOICE_AVAILABLE_MESSAGE,
@@ -84,6 +85,8 @@ export const VariationsSelector = memo(({
                             <div className="flex items-center">
                                 <label className={optionClass(true, !hasPick)}>
                                     <input
+                                        ref={earlyTapRef}
+                                        data-early-tap={name}
                                         type="radio"
                                         name={name}
                                         value=""
@@ -106,6 +109,8 @@ export const VariationsSelector = memo(({
                                     aria-disabled={!available || undefined}
                                 >
                                     <input
+                                        ref={earlyTapRef}
+                                        data-early-tap={name}
                                         type="radio"
                                         name={name}
                                         value={choice.id}

@@ -3,7 +3,7 @@
 // pages (src/pages/product/[...slug].astro): Arabic slugs are percent-encoded in headers and hrefs.
 
 import type { SettingsData } from "@/hooks/fetchSettings";
-import { resolveWhatsappNumber } from "@/lib/whatsapp-order";
+import { contactPhone, floatingWhatsappNumber } from "@/lib/whatsapp-order";
 import { t } from "./strings";
 import { effectivePrice } from "./totals";
 import type { BookingServiceDetail } from "./types";
@@ -77,7 +77,7 @@ export function providerType(shopType: string | null | undefined): "BeautySalon"
 
 /** The store as the service's provider. */
 export function buildServiceProvider(settings: SettingsData | null | undefined, origin: string): Record<string, unknown> {
-  const telephone = resolveWhatsappNumber(settings) ?? settings?.phone ?? null;
+  const telephone = floatingWhatsappNumber(settings) ?? contactPhone(settings);
   const address = settings?.full_address?.trim();
   return {
     "@type": providerType(settings?.shop_type),

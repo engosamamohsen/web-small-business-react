@@ -135,6 +135,8 @@ const large = (src: string) => (isResizable(src) ? resizedUrl(src, GLOW_HERO_MAX
         </section>
     )}
 
+    {/* Nothing to show (both numbers hidden, no social links): no empty section */}
+    {(booking || whatsapp || phones.length > 0 || social.instagram || social.facebook || social.tiktok) && (
     <section class="gl-contact" id="contact" aria-labelledby="gl-contact-title">
         <div class="gl-wrap">
             <h2 class="gl-h2" id="gl-contact-title">{booking ? "مستنيينك" : "كلّمنا"}</h2>
@@ -152,6 +154,7 @@ const large = (src: string) => (isResizable(src) ? resizedUrl(src, GLOW_HERO_MAX
             )}
         </div>
     </section>
+    )}
 </div>
 
 <script>

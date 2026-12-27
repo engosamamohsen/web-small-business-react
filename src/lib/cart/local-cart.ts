@@ -8,7 +8,7 @@
 import type { CartItemType, CartResponseType } from "@/types/types";
 import { cartLineKey, cartVariationsExtra } from "@/lib/product/variations";
 
-const STORAGE_KEY = "local_cart_v1";
+export const LOCAL_CART_KEY = "local_cart_v1";
 /** Fired on every mutation so headers/badges can resync. */
 export const LOCAL_CART_EVENT = "local-cart-changed";
 
@@ -23,7 +23,7 @@ function notifyChange(): void {
 function readItems(): CartItemType[] {
     if (!isBrowser()) return [];
     try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(LOCAL_CART_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed : [];
     } catch {
@@ -34,7 +34,7 @@ function readItems(): CartItemType[] {
 function writeItems(items: CartItemType[]): void {
     if (!isBrowser()) return;
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        localStorage.setItem(LOCAL_CART_KEY, JSON.stringify(items));
     } catch {
         // storage full/blocked — cart simply won't persist
     }

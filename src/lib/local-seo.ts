@@ -10,7 +10,7 @@
 
 import type { SettingsData } from "@/hooks/fetchSettings";
 import type { StoreHoursSetting } from "@/lib/store-hours";
-import { resolveWhatsappNumber } from "@/lib/whatsapp-order";
+import { contactPhone, floatingWhatsappNumber } from "@/lib/whatsapp-order";
 import { storeOrganizationId } from "@/lib/seo";
 
 /** schema.org type per food store type (src/lib/shop-type.ts FOOD_SHOP_TYPES); null = not a food store. */
@@ -110,7 +110,7 @@ export function buildFoodBusinessJsonLd(
     const storeAddress = settings?.full_address?.replace(/\s+/g, " ").trim();
     const main = storeAddress ? { address: storeAddress, geo: places[0]?.geo ?? null } : places[0] ?? null;
     const postal = (address: string) => ({ "@type": "PostalAddress", streetAddress: address, addressCountry: "EG" });
-    const telephone = settings?.phone || resolveWhatsappNumber(settings);
+    const telephone = contactPhone(settings) || floatingWhatsappNumber(settings);
     const about = settings?.about_us?.replace(/\s+/g, " ").trim();
     const image = settings?.logo && !/no_image|placeholder/i.test(settings.logo) ? settings.logo : null;
     const hours = openingHoursSpecification(extra.hours);

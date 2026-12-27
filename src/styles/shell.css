@@ -168,9 +168,27 @@ html:not([data-theme="classic"]) body:has(.ct-preview-bar) .ct-header { top: 2.2
     line-height: 1.4;
     text-decoration: none;
   }
+  .ct-tab { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .ct-tab:active { background: color-mix(in srgb, var(--t-ink) 8%, transparent); }
   .ct-tab__icon { position: relative; display: block; }
+  /* The green of the floating button (bg-green-500), in every theme and in dark mode */
+  .ct-tab .ct-tab__whatsapp { display: block; color: #22c55e; font-size: 1.375rem; line-height: 1; }
   .ct-tab[aria-current="page"] { color: var(--t-accent-text); }
   .ct-tab[aria-current="page"]::before { content: ""; position: absolute; top: -1px; inset-inline: 25%; height: 3px; background: var(--t-accent-text); }
+  /* Tapped, the next page is on its way: this tab is the current one already, with a ring around its icon */
+  html[data-going] .ct-tab[aria-current="page"]:not([data-going-tab]) { color: var(--t-muted); }
+  html[data-going] .ct-tab[aria-current="page"]:not([data-going-tab])::before { display: none; }
+  .ct-tab[data-going-tab] { color: var(--t-accent-text); }
+  .ct-tab[data-going-tab] .ct-tab__icon::after {
+    content: "";
+    position: absolute;
+    inset: -0.3125rem;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 999px;
+    opacity: 0;
+    animation: ct-going-show 0s 150ms forwards, ct-going-spin 700ms linear infinite;
+  }
   html:not([data-theme="classic"]) .ct-tab:focus-visible { outline-offset: -3px; }
   .ct-tab__count {
     position: absolute;
@@ -187,14 +205,46 @@ html:not([data-theme="classic"]) body:has(.ct-preview-bar) .ct-header { top: 2.2
   }
   /* What the bar already offers is not repeated in the header or floating over the products */
   /* The product page has its buy bar there; a round button above it covered the description */
-  html:not([data-theme="classic"]) body:has(.ct-buybar-space) [data-floating-helper] { display: none; }
+  html:not([data-theme="classic"]) body:has(.ct-buybar-space) :is([data-floating-helper], [data-floating-whatsapp]) { display: none; }
   html:not([data-theme="classic"]) body:has(.ct-buybar-space) .ct-buybar-space { height: 120px; }
   body:has(.ct-tabbar) :is(.ct-header__cart, [data-floating-helper], [data-floating-whatsapp]) { display: none; }
   html:not([data-theme="classic"]) body:has(.ct-tabbar):not(:has(.gl-bar[data-on], .br-bar[data-on])) footer.ct-footer { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px)); }
+  /* The cart's total strip (pages.css) rests on the bar instead of behind it */
+  html[data-theme]:not([data-theme="classic"]) body:has(.ct-tabbar) .ct-cart__jump { bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px)); padding-bottom: 0.625rem; }
   /* Glow and Barber: their own "book" bar takes its place once a service is picked */
   body:has(.gl-bar[data-on], .br-bar[data-on]) .ct-tabbar { display: none; }
   /* Out of the way while the phone's keyboard is up */
   body:has(.ct-tabbar):has(:is(input, textarea):not([type="checkbox"], [type="radio"]):focus) .ct-tabbar { display: none; }
+}
+
+/* ── Between two pages (src/lib/nav-progress.ts, ShopTabBar.astro) ───────────── */
+/* A line along the top; it waits 150ms, so a fast page shows none */
+html[data-going]::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 9999;
+  height: 3px;
+  background: var(--t-accent-text, var(--main-color)); /* Classic has only the store's colour */
+  transform: scaleX(0);
+  transform-origin: right; /* the site is right to left */
+  pointer-events: none;
+  animation: ct-going-line 8s 150ms cubic-bezier(0.1, 0.7, 0.1, 1) forwards;
+}
+@keyframes ct-going-line { from { transform: scaleX(0.08); } to { transform: scaleX(0.95); } }
+@keyframes ct-going-show { to { opacity: 1; } }
+@keyframes ct-going-spin { to { transform: rotate(1turn); } }
+/* The tab bar stays still while the content changes under it */
+@media (max-width: 1023px) {
+  .ct-tabbar { view-transition-name: ct-tabs; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 120ms; }
+  ::view-transition-group(ct-tabs), ::view-transition-new(ct-tabs) { animation: none; }
+  ::view-transition-old(ct-tabs) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  .ct-tab[data-going-tab] .ct-tab__icon::after { animation: ct-going-show 0s 150ms forwards; border-color: currentColor; }
 }
 
 /* ── Floating buttons ────────────────────────────────────────────────────────────

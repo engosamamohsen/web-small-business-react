@@ -3,6 +3,7 @@ import {
   normalizeWhatsappNumber,
   isUsableWhatsappNumber,
   resolveWhatsappNumber,
+  contactPhone,
   floatingWhatsappNumber,
   buildWhatsAppLink,
   buildWhatsAppOrderMessage,
@@ -46,6 +47,20 @@ describe("floatingWhatsappNumber", () => {
 
   it("has no button without settings", () => {
     expect(floatingWhatsappNumber(null)).toBeNull();
+  });
+});
+
+describe("contactPhone", () => {
+  it("shows the number unless the owner hid it (older API: no field)", () => {
+    expect(contactPhone({ phone: "01011112222" })).toBe("01011112222");
+    expect(contactPhone({ phone: "01011112222", hide_phone: false })).toBe("01011112222");
+    expect(contactPhone({ phone: "01011112222", hide_phone: true })).toBeNull();
+    expect(contactPhone({ phone: "" })).toBeNull();
+    expect(contactPhone(null)).toBeNull();
+  });
+
+  it("keeps WhatsApp orders working on a hidden phone", () => {
+    expect(resolveWhatsappNumber({ phone: "01093341796", hide_phone: true } as never)).toBe("01093341796");
   });
 });
 

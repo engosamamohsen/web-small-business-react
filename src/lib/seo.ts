@@ -7,7 +7,7 @@
 // facebook_link / instagram_link) stay consistent and dynamic across the site.
 
 import type { SettingsData } from "@/hooks/fetchSettings";
-import { resolveWhatsappNumber } from "@/lib/whatsapp-order";
+import { contactPhone, floatingWhatsappNumber } from "@/lib/whatsapp-order";
 
 /** Keep only real http(s) URLs (store social / profile links). */
 function httpUrls(...values: Array<string | null | undefined>): string[] {
@@ -38,10 +38,11 @@ export function buildStoreOrganization(
 ): Record<string, unknown> {
     const about = settings?.about_us?.replace(/\s+/g, " ").trim();
     const sameAs = httpUrls(settings?.facebook_link, settings?.instagram_link, settings?.tiktok_link);
-    // Same resolution as every wa.me link on the site: whatsapp_phone, else the
+    const phone = contactPhone(settings);
+    // Same resolution as every wa.me contact link on the site (null when the owner hid it): whatsapp_phone, else the
     // general phone, and null for a missing/placeholder number — publishing a
     // fake contact point in structured data would be as wrong as linking to it.
-    const whatsapp = resolveWhatsappNumber(settings);
+    const whatsapp = floatingWhatsappNumber(settings);
     const realLogo = settings?.logo && !/no_image|placeholder/i.test(settings.logo) ? settings.logo : null;
 
     return {
@@ -65,7 +66,7 @@ export function buildStoreOrganization(
                   },
               }
             : {}),
-        ...(settings?.phone ? { telephone: settings.phone } : {}),
+        ...(phone ? { telephone: phone } : {}),
         ...(sameAs.length ? { sameAs } : {}),
         ...(whatsapp
             ? {

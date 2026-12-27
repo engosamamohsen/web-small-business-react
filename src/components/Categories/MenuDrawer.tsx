@@ -67,9 +67,10 @@ export default function MenuDrawer({
   const panelId = MENU_PANEL_ID;
   const titleId = `${MENU_PANEL_ID}-title`;
 
-  /** Back to the header's "القائمة" button, so keyboard users continue where they were. */
+  /** Back to the header's "القائمة" button (the phone tab on pages without it), so keyboard users continue where they were. */
   const focusTrigger = () =>
-    document.querySelector<HTMLElement>("[data-ct-menu-trigger]")?.focus({ preventScroll: true });
+    (document.querySelector<HTMLElement>("[data-ct-menu-trigger]") ??
+      document.querySelector<HTMLElement>('.ct-tab[data-tab="categories"]'))?.focus({ preventScroll: true });
 
   const close = useCallback(() => {
     setOpen(false);

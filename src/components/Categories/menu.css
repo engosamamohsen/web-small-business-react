@@ -35,7 +35,8 @@
   transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.26s;
 }
 [dir="ltr"] .ct-menupanel { transform: translateX(-100%); }
-.ct-menupanel[data-open] { transform: none; visibility: visible; }
+/* Visible from the first moment (only the slide takes time), or the close button could not take the keyboard focus */
+.ct-menupanel[data-open] { transform: none; visibility: visible; transition-duration: 0.26s, 0s; }
 .ct-menupanel__backdrop[data-open] { opacity: 1; visibility: visible; }
 .ct-menupanel__head {
   display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;

@@ -32,3 +32,18 @@ describe("store Organization address and image", () => {
         }
     });
 });
+
+// Website settings → Orders & WhatsApp (owner 2026-12-26): a hidden number is not sent to Google either
+describe("store Organization with hidden numbers", () => {
+    const both = { phone: "01011112222", whatsapp_phone: "01093341796" };
+
+    it("sends both numbers by default and leaves out the hidden one", () => {
+        const phoneOf = (extra: Record<string, unknown>) => {
+            const org = buildStoreOrganization(settings({ ...both, ...extra }), origin) as any;
+            return [org.telephone, org.contactPoint?.telephone];
+        };
+        expect(phoneOf({})).toEqual(["01011112222", "01093341796"]);
+        expect(phoneOf({ hide_phone: true })).toEqual([undefined, "01093341796"]);
+        expect(phoneOf({ hide_whatsapp_button: true })).toEqual(["01011112222", undefined]);
+    });
+});

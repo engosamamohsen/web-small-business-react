@@ -5,7 +5,7 @@ import { useProductOptions } from "./hooks/useProductOptions";
 import { useMemo, useState, lazy, Suspense } from "react";
 import { useSettingsData } from "@/providers/SettingsProvider";
 import type { SettingsData } from "@/providers/SettingsProvider";
-import { buildWhatsAppLink, resolveWhatsappNumber } from "@/lib/whatsapp-order";
+import { buildWhatsAppLink, contactPhone, floatingWhatsappNumber } from "@/lib/whatsapp-order";
 import { toCartVariations } from "@/lib/product/variations";
 import type { PolicyTexts, PolicyTextSection, ReturnTexts, ShippingTexts } from "@/lib/store-policies";
 
@@ -55,7 +55,7 @@ export default function DetailPage({
     const contextSettings = useSettingsData();
     const settings = settingsProp ?? contextSettings;
     // null for missing/placeholder numbers so we never link to the default line
-    const whatsappNumber = resolveWhatsappNumber(settings);
+    const whatsappNumber = floatingWhatsappNumber(settings);
     const whatsappContactLink = buildWhatsAppLink(whatsappNumber);
 
 
@@ -222,7 +222,7 @@ export default function DetailPage({
                     shippingTexts={shippingTexts}
                     shippingTerms={shippingTerms}
                     contactEmail={settings?.contact_email}
-                    phone={settings?.phone}
+                    phone={contactPhone(settings)}
                     whatsappNumber={whatsappNumber}
                     whatsappContactLink={whatsappContactLink}
                     fullPolicyLinks

@@ -151,3 +151,14 @@ describe("never empty", () => {
         expect(slow.fallback).toBe(true);
     });
 });
+
+describe("fallback contact with hidden numbers", () => {
+    it("leaves out the numbers the owner hid", () => {
+        const store = { phone: "01011112222", whatsapp_phone: "01093341796" };
+        const items = (extra: object) => fallbackPolicyPage("terms", "ar", { ...store, ...extra }).contact.items.join(" ");
+        expect(items({})).toMatch(/01011112222.*01093341796/);
+        expect(items({ hide_phone: true })).not.toContain("01011112222");
+        expect(items({ hide_whatsapp_button: true })).not.toContain("01093341796");
+        expect(items({ hide_phone: true, hide_whatsapp_button: true })).toBe("");
+    });
+});

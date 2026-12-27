@@ -2,7 +2,8 @@
 // message, hidden honeypot). No reviews list here (owner, 2026-11-22): the reviews the owner
 // chooses show on the home page (StoreReviews.astro). After a successful send the customer is
 // taken back to the store's home page. openspec/changes/store-reviews. Styles: src/styles/reviews.css.
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { earlyTapRef } from "@/lib/early-tap";
 import { getApiUrl } from "@/lib/config";
 import { getReviewForm, NO_BRANCH_FORM, ReviewApiError, sendReview, validateReview, type ReviewForm, type ReviewInput } from "@/lib/reviews/api";
 import { homeHref, reviewsStrings, type ReviewsLang } from "@/lib/reviews/strings";
@@ -35,6 +36,18 @@ export default function ReviewsPage({ lang, source = null, form: initialForm = N
     const [hover, setHover] = useState(0);
     const formRef = useRef<HTMLFormElement>(null);
     const sentRef = useRef<HTMLDivElement>(null);
+
+    // Written before this code arrived: it is on the screen, so keep it (the stars keep their own tap, earlyTapRef)
+    useLayoutEffect(() => {
+        const typed = (key: keyof ReviewInput) => formRef.current?.querySelector<HTMLInputElement>(`[data-field="${key}"]`)?.value ?? "";
+        const [name, phone, message, branch] = [typed("name"), typed("phone"), typed("message"), Number(typed("branch_id")) || null];
+        if (name || phone || message) setForm((f) => ({ ...f, name, phone, message }));
+        if (branch && branch !== initialBranch) {
+            setForm((f) => ({ ...f, branch_id: branch }));
+            setFromReceipt(false);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     // Sent: say thanks, then back to the store's home page
     useEffect(() => {
@@ -153,6 +166,8 @@ export default function ReviewsPage({ lang, source = null, form: initialForm = N
                         {[1, 2, 3, 4, 5].map((n) => (
                             <label key={n} className={n <= shown ? "is-on" : ""} onMouseEnter={() => setHover(n)}>
                                 <input
+                                    ref={earlyTapRef}
+                                    data-early-tap="rating"
                                     type="radio"
                                     name="rating"
                                     value={n}
@@ -244,7 +259,7 @@ export default function ReviewsPage({ lang, source = null, form: initialForm = N
                     </p>
                 )}
 
-                <button type="submit" className="ct-rv-btn ct-rv-submit" disabled={sending}>
+                <button type="submit" ref={earlyTapRef} data-early-tap="" className="ct-rv-btn ct-rv-submit" disabled={sending}>
                     {sending ? t.sending : t.send}
                 </button>
             </form>

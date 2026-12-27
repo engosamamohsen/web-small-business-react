@@ -18,6 +18,7 @@ import {
 import { productReviewsStrings } from "@/lib/product-reviews/strings";
 import type { PublicReview } from "@/lib/reviews/api";
 import type { ReviewsLang } from "@/lib/reviews/strings";
+import { earlyTapRef } from "@/lib/early-tap";
 import RatingStars from "@/components/Reviews/RatingStars";
 
 interface Props {
@@ -140,7 +141,7 @@ export default function ProductReviews({ productId, initial, rating, lang = "ar"
                     <div className="ct-pr__summary">
                         {summary && <RatingStars rating={summary} size="lg" lang={lang} />}
                         {!open && (
-                            <button type="button" className="ct-rv-btn" onClick={() => { setOpen(true); setSent(false); }} aria-expanded={false} aria-controls={`${uid}-form`}>
+                            <button type="button" ref={earlyTapRef} data-early-tap="" className="ct-rv-btn" onClick={() => { setOpen(true); setSent(false); }} aria-expanded={false} aria-controls={`${uid}-form`}>
                                 {t.write}
                             </button>
                         )}

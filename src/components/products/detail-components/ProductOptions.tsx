@@ -1,5 +1,6 @@
 import { SizeOption, ColorOption } from "@/lib/types";
 import { memo } from "react";
+import { earlyTapRef } from "@/lib/early-tap";
 
 interface ProductOptionsProps {
     sizes?: SizeOption[];
@@ -27,6 +28,8 @@ export const ProductOptions = memo(({
                         {sizes.map((sizeOption) => (
                             <button
                                 key={sizeOption.id}
+                                ref={earlyTapRef}
+                                data-early-tap="size"
                                 type="button"
                                 aria-label={`الحجم ${sizeOption.size}`}
                                 aria-pressed={selectedSize?.id === sizeOption.id}
@@ -50,6 +53,8 @@ export const ProductOptions = memo(({
                         {colors.map((colorOption) => (
                             <button
                                 key={colorOption.id}
+                                ref={earlyTapRef}
+                                data-early-tap="color"
                                 type="button"
                                 aria-label={`اللون ${colorOption.color}`}
                                 aria-pressed={selectedColor?.id === colorOption.id}

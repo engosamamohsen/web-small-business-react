@@ -80,6 +80,9 @@ export interface PolicyStoreDetails {
     phone?: string | null;
     whatsapp_phone?: string | null;
     contact_email?: string | null;
+    /** The owner hid these on the website (Website settings → Orders & WhatsApp). */
+    hide_phone?: boolean | null;
+    hide_whatsapp_button?: boolean | null;
 }
 
 /** A short page that is true for every store: the page name, a note, general lines and the contact details. */
@@ -91,9 +94,10 @@ export function fallbackPolicyPage(page: PolicyPageKey, lang: PolicyLang, store:
     const add = (label: string, value: string | null) => value && contact.push(`${label} ${value}`);
     add(t.contact.name, name || null);
     add(t.contact.address, clean(store?.full_address));
-    add(t.contact.phone, clean(store?.phone));
-    const whatsapp = clean(store?.whatsapp_phone);
-    if (whatsapp !== clean(store?.phone)) add(t.contact.whatsapp, whatsapp);
+    const phone = store?.hide_phone === true ? null : clean(store?.phone);
+    add(t.contact.phone, phone);
+    const whatsapp = store?.hide_whatsapp_button === true ? null : clean(store?.whatsapp_phone);
+    if (whatsapp !== phone) add(t.contact.whatsapp, whatsapp);
     add(t.contact.email, clean(store?.contact_email));
 
     return {

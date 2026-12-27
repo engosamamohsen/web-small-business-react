@@ -17,7 +17,8 @@ body:has([data-floating-helper], [data-floating-whatsapp]) footer.ct-footer { pa
 
 @media (max-width: 767px) {
     .ct-buybar-space { display: block; height: 120px; }
-    body:has([data-floating-helper]) .ct-buybar-space { height: 184px; }
+    body:has([data-floating-helper], [data-floating-whatsapp]) .ct-buybar-space { height: 184px; }
+    body:has(.ct-buybar-space) [data-floating-whatsapp] { bottom: 7rem; }
     /* the space under the footer already clears everything on product pages */
     body:has(.ct-buybar-space) footer.ct-footer { padding-bottom: 0; }
 }

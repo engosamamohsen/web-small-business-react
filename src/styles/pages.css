@@ -474,6 +474,8 @@ html[data-theme]:not([data-theme="classic"]) .ct-addr-card { border-color: var(-
 html[data-theme]:not([data-theme="classic"]) .ct-addr-card .ct-in-btn { padding-inline: 0.875rem; font-size: var(--t-text-sm); }
 
 /* ── 11. Sign-in, register, reset ────────────────────────────────────────────── */
+/* Every theme, Classic too: the form stood against the right edge (owner, 2026-12-27) */
+body.ct-auth-page .ct-auth { max-width: calc(100vw - 2rem); margin-inline: auto; }
 html[data-theme]:not([data-theme="classic"]) body.ct-auth-page { min-height: 100dvh; background: var(--t-bg); }
 html[data-theme]:not([data-theme="classic"]) .ct-auth { width: 100%; max-width: 26rem; margin: 0 auto; padding: var(--t-sp-5); }
 html[data-theme]:not([data-theme="classic"]) .ct-auth-page .ct-auth { margin-block: var(--t-sp-5); border: 1px solid var(--t-line); border-radius: var(--t-radius-lg); background: var(--t-surface); }

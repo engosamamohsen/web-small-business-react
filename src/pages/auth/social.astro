@@ -7,6 +7,7 @@ import "nprogress/nprogress.css";
 import "react-toastify/dist/ReactToastify.css";
 import "@/styles/primereact-theme";
 import "primeicons/primeicons.css";
+import { ToastContainer } from "react-toastify";
 import ThemeHead from "@/themes/ThemeHead.astro";
 import "@/styles/pages.css";
 import { resolveTheme } from "@/themes/registry";
@@ -57,6 +58,8 @@ export const prerender = false;
     </head>
     <body class="ct-auth-page relative font-cairo bg-gray-50">
         <SocialLoginCallback client:only="react" />
+        <!-- Wrong password, code sent…: these pages had no place to show the messages -->
+        <ToastContainer position="top-right" rtl={true} client:load />
     </body>
 </html>
 

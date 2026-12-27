@@ -3,9 +3,8 @@
 // things a shopper needs and takes the place of the floating "ساعدني أختار" and WhatsApp buttons there, which covered
 // the add-to-cart buttons. Plain links that work without JavaScript; the script hands three of them to the island
 // that already does the job (the menu panel, the helper dialog, the header's cart with its sign-in rule and count).
-// Layout.astro leaves it out where the page has its own bottom bar or one thing to finish (product, cart, checkout,
-// booking).
-import { CalendarDays, House, LayoutGrid, MessageCircle, ShoppingCart, Sparkles, UtensilsCrossed } from "lucide-react";
+// Layout.astro leaves it out where the page has its own bottom bar or one thing to finish (product, checkout, booking).
+import { CalendarDays, House, LayoutGrid, ShoppingCart, Sparkles, UtensilsCrossed } from "lucide-react";
 import { t as booking } from "@/lib/booking/strings";
 import { isFoodStore } from "@/lib/shop-type";
 import { buildWhatsAppLink } from "@/lib/whatsapp-order";
@@ -13,7 +12,7 @@ import { buildWhatsAppLink } from "@/lib/whatsapp-order";
 interface Props {
     /** false on the home page of a salon that sells no products: no categories, no cart. */
     shop?: boolean;
-    /** Known only on the home page. Elsewhere a store that takes bookings may have none, so the tab is left out there. */
+    /** Known only on the home page and in the cart. Elsewhere a store that takes bookings may have none, so the tab is left out there. */
     categories?: boolean;
 }
 
@@ -30,10 +29,18 @@ const tabs = [
         : Astro.locals.booking?.enabled
           ? [{ key: "book", href: "/book", label: booking.navBookShort, icon: CalendarDays }]
           : []),
-    ...(shop ? [{ key: "cart", href: "/shop/cart", label: "السلة", icon: ShoppingCart }] : []),
-    ...(whatsapp ? [{ key: "whatsapp", href: whatsapp, label: "واتساب", icon: MessageCircle, external: true }] : []),
-] as { key: string; href: string; label: string; icon: typeof House; current?: boolean; external?: boolean }[];
+    ...(shop ? [{ key: "cart", href: "/shop/cart", label: "السلة", icon: ShoppingCart, current: /^\/shop\/cart\/?$/.test(path) }] : []),
+    ...(whatsapp ? [{ key: "whatsapp", href: whatsapp, label: "واتساب", external: true }] : []),
+] as { key: string; href: string; label: string; icon?: typeof House; current?: boolean; external?: boolean }[];
 ---
+
+{/* Changing pages keeps the bar on screen (shell.css names it "ct-tabs"): only the content above it changes. Printed here,
+    not in shell.css, so it is on only between pages that have the bar and never in Classic. Browsers without it open pages as before. */}
+<style is:inline>
+    @media (max-width: 1023px) { @view-transition { navigation: auto; } }
+</style>
+{/* The page is asked for while the finger is still on the tab (Chrome) */}
+<script is:inline type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { selector_matches: path === "/" ? ".ct-tab:not([target])" : ".ct-tab:not([target], [data-tab=categories])" }, eagerness: "moderate" }] })} />
 
 <nav class="ct-tabbar" aria-label="تنقل سريع">
     {tabs.map(({ key, href, label, icon: Icon, current, external }) => (
@@ -45,7 +52,8 @@ const tabs = [
             {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         >
             <span class="ct-tab__icon">
-                <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
+                {/* WhatsApp keeps its own logo and green, like the floating button (WhatsAppButton.tsx) */}
+                {Icon ? <Icon size={22} strokeWidth={1.75} aria-hidden="true" /> : <i class="pi pi-whatsapp ct-tab__whatsapp" aria-hidden="true" />}
                 {key === "cart" && <span class="ct-tab__count" data-tab-count hidden />}
             </span>
             <span>{label}</span>
@@ -54,7 +62,11 @@ const tabs = [
 </nav>
 
 <script>
-    import { MENU_OPEN_EVENT, MENU_PANEL_ID } from "@/lib/category/menu-events";
+    import { MENU_PANEL_ID, openMenu } from "@/lib/category/menu-events";
+    import { installMenuHere } from "@/lib/category/menu-here";
+    import { installNavProgress, startProgress, stopProgress } from "@/lib/nav-progress";
+
+    installNavProgress();
 
     const bar = document.querySelector<HTMLElement>(".ct-tabbar");
     const tab = (key: string) => bar?.querySelector<HTMLAnchorElement>(`[data-tab="${key}"]`);
@@ -62,14 +74,28 @@ const tabs = [
     const handOver = (key: string, selector: string, act: (el: HTMLElement) => void) =>
         tab(key)?.addEventListener("click", (e) => {
             const el = document.querySelector<HTMLElement>(selector);
-            // An island that isn't running yet would lose the tap
-            if (!el || el.closest("astro-island[ssr]") || e.ctrlKey || e.metaKey || e.shiftKey) return;
+            // An island that isn't running yet would lose the tap. The tab of the page you are on only scrolls to the top (nav-progress.ts)
+            if (!el || tab(key)?.hasAttribute("aria-current") || el.closest("astro-island[ssr]") || e.ctrlKey || e.metaKey || e.shiftKey) return;
             e.preventDefault();
             act(el);
         });
-    handOver("categories", `#${MENU_PANEL_ID}`, () => window.dispatchEvent(new CustomEvent(MENU_OPEN_EVENT)));
+    // Pages without the panel draw it over themselves; the home page has its own (or its row of categories), the cart too
+    const menuTab = tab("categories");
+    menuTab?.addEventListener("click", (e) => {
+        const panel = document.getElementById(MENU_PANEL_ID);
+        if (!panel || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        // Its code is still on the way: show that the tap was heard, and stay on this page
+        if (panel.closest("astro-island[ssr]")) startProgress(menuTab.href, menuTab);
+        void openMenu().then(stopProgress);
+    });
+    if (menuTab && window.location.pathname !== "/") installMenuHere(menuTab);
     handOver("helper", "[data-floating-helper]", (el) => el.click());
-    handOver("cart", ".ct-header__cart", (el) => el.click());
+    handOver("cart", ".ct-header__cart", (el) => {
+        el.click();
+        // The header's link opened the cart page (it may open the sign-in box instead): light up this tab
+        if (document.documentElement.hasAttribute("data-going")) tab("cart")?.setAttribute("data-going-tab", "");
+    });
 
     // The count in the header is the one source; the tab repeats it. On some pages the header is drawn after this runs,
     // so wait for it, then watch only the header.

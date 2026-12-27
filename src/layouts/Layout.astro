@@ -1,9 +1,11 @@
 ---
+import { EARLY_TAP_SCRIPT } from "@/lib/early-tap";
 import SEO from "../components/SEO.astro";
 import Tracking from "../components/Tracking/Tracking.astro";
 import MealHelperFab from "../components/MealHelper/MealHelperFab";
 import StoreHoursBanner from "../components/common/StoreHoursBanner";
 import ShopTabBar from "./ShopTabBar.astro";
+import NavLoader from "./NavLoader.astro";
 import { getSiteOrigin } from "@/lib/site-origin";
 import ThemeFonts from "@/themes/ThemeFonts.astro";
 import { storeIconUrl } from "@/lib/responsive-image";
@@ -43,7 +45,7 @@ interface Props {
     preloadImage?: { href: string; srcset?: string; sizes?: string };
     /** false: this page has nothing to buy (a salon's home without products), so the phone tab bar shows no cart. */
     shop?: boolean;
-    /** Whether the home page shows categories (its phone tab); other pages leave it out. */
+    /** Whether the store has categories to show (the phone tab): said by the home page and the cart; other pages leave it out. */
     categories?: boolean;
 }
 
@@ -136,10 +138,11 @@ const showMealHelper =
 // The customer scanned a table's QR code (docs/table-qr.md): a line says the order goes to that table
 const table = Astro.isPrerendered || path === "/store-unavailable" ? null : readTable(Astro.cookies);
 
-// Phone tab bar (ShopTabBar.astro): the browsing pages of every theme but Classic. Product, cart, checkout and booking pages have their own bottom bar.
-const showTabBar =
-    !Astro.isPrerendered && theme.key !== "classic" &&
+// Phone tab bar (ShopTabBar.astro): the browsing pages and the cart of every theme but Classic. Product, checkout and booking pages have their own bottom bar.
+const browsing =
+    !Astro.isPrerendered &&
     /^\/(helper|reviews|return-policy|terms|privacy|services|user\/[^/]+|order\/[^/]+)?\/?$/.test(path);
+const showTabBar = (browsing || (!Astro.isPrerendered && /^\/shop\/cart\/?$/.test(path))) && theme.key !== "classic";
 ---
 
 <!doctype html>
@@ -147,6 +150,7 @@ const showTabBar =
     <head>
         <meta charset="UTF-8" />
         <script is:inline set:html={`(function(b){window.__CT_PLAN__=b.plan;window.__CT_STORE__=b;})(${storeBoot});`}></script>
+        <script is:inline set:html={EARLY_TAP_SCRIPT}></script>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         {darkMode && <meta name="color-scheme" content="light dark" />}
         {darkMode && <script is:inline set:html={MODE_BOOT_SCRIPT}></script>}
@@ -236,8 +240,10 @@ const showTabBar =
             </div>
         )}
         {showHoursBanner && !table && <StoreHoursBanner hours={storeHours} now={new Date().toISOString()} client:load />}
-        <slot />
+        {/* Before the content, so the bar is there from the first paint of every page instead of coming back at the end of it */}
         {showTabBar && <ShopTabBar shop={shop} categories={categories} />}
+        <slot />
+        {browsing && theme.key === "classic" && <NavLoader />}
         {showMealHelper && <MealHelperFab lifted={path.startsWith("/product/")} client:idle />}
         <Tracking part="bodyEnd" />
         <script>

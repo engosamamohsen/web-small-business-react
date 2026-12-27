@@ -7,12 +7,19 @@ import ColorHandler from "@/layouts/ColorHandler";
 import LoginHandler from "@/layouts/LoginHandler";
 import { ToastContainer } from "react-toastify";
 import FaviconHandler from "@/layouts/FaviconHandler";
-import { SettingsProvider } from "@/providers";
 import { fetchSettings } from "@/hooks/fetchSettings";
-import { buildWhatsAppLink, floatingWhatsappNumber } from "@/lib/whatsapp-order";
+import { floatingWhatsappNumber } from "@/lib/whatsapp-order";
+import WhatsAppButton from "@/components/common/WhatsAppButton";
 import { storeConfig } from "@/lib/store-config";
+import { LOCAL_CART_KEY } from "@/lib/cart/local-cart";
 import { readTable } from "@/lib/table-qr";
 import packageJson from "../../../package.json";
+import MenuDrawer from "@/components/Categories/MenuDrawer";
+import { publicData } from "@/lib/public-data";
+import { menuCategoriesFrom, menuSettingsFrom } from "@/lib/category/menu-layout";
+import { CATEGORIES_URL } from "@/lib/category/category-products";
+// Styles of the vertical menu panel (only used when the store picked "Vertical")
+import "@/components/Categories/menu.css";
 
 // Get auth token from cookies
 const token = Astro.cookies.get("app_token")?.value;
@@ -24,20 +31,21 @@ if (storeConfig.canAuthenticate && !token) {
 }
 
 // Fetch settings for the page
-const settingsResponse = await fetchSettings(token, false, Astro.locals.apiBase);
+const [settingsResponse, categoriesResponse] = await Promise.all([
+    fetchSettings(token, false, Astro.locals.apiBase),
+    publicData(Astro.locals.apiBase, CATEGORIES_URL).catch(() => null),
+]);
 
 // Extract data with defaults
 const settingsData = settingsResponse?.data ?? null;
 // Top-level sibling of `data` — drives the Plus-plan customer-info fields.
 const currentSubscriptionPlan = settingsResponse?.current_subscription_plan ?? null;
-const isLogin = settingsResponse?.ok
-    ? Boolean(settingsResponse?.is_login)
-    : false;
-const cartCount = settingsResponse?.cart_count ?? 0;
 const appVersion = packageJson.version;
-
-// WhatsApp contact link — null for missing/placeholder numbers (shared helper).
-const whatsappLink = buildWhatsAppLink(floatingWhatsappNumber(settingsData));
+// The menu is in the cart too, not only on Home (owner, 2026-12-27): the header's ☰ where the store picked "Vertical", as on
+// the product page, and the phone tab also for stores that take bookings, which have it only when there are categories.
+const menuCategories = menuCategoriesFrom(categoriesResponse);
+const cartMenu = menuSettingsFrom(settingsData);
+const showMenu = cartMenu.layout === "vertical" && menuCategories.length > 0;
 
 // SEO metadata
 const pageTitle = "سلة المشتريات - " + (settingsData?.name || "المتجر");
@@ -51,88 +59,67 @@ export const prerender = false;
     title={pageTitle}
     description={pageDescription}
     favicon={settingsData?.logo}
+    categories={categoriesResponse?.ok ? menuCategories.length > 0 : undefined}
 >
-    <SettingsProvider
-        initialSettings={settingsData}
-        isLogin={isLogin}
-        cartCount={cartCount}
-        token={token}
-        client:only="react"
-    >
-        <!-- Color and Login Handlers -->
-        <ColorHandler client:only="react" />
-        <LoginHandler client:only="react" />
-        <FaviconHandler client:load />
+    {/* Not inside <SettingsProvider client:only>: the whole page was hidden until its code arrived, and context never reached these
+        islands anyway (each is its own React root) */}
+    <!-- Color and Login Handlers -->
+    <ColorHandler client:only="react" />
+    <LoginHandler client:only="react" />
+    <FaviconHandler client:load />
 
-        <!-- Header -->
-        <Header client:load />
+    <!-- Header -->
+    <Header settingsData={settingsData || undefined} initialIsLoggedIn={Boolean(settingsResponse?.is_login)} menuButton={showMenu} client:load />
+    {showMenu && (
+        <MenuDrawer categories={menuCategories} subDisplay={cartMenu.subcategories} inPlace={false} client:load />
+    )}
 
-        <!-- Main Content -->
-        <main class="min-h-screen">
-            <CartComponent
-                settings={settingsData}
-                subscriptionPlan={currentSubscriptionPlan}
-                table={readTable(Astro.cookies)}
-                client:load
-            />
-        </main>
+    <!-- Nothing in the cart: say so from the first moment, not after the page's code arrives (Cart.tsx draws both) -->
+    {storeConfig.usesLocalCart && (
+        <script is:inline define:vars={{ key: LOCAL_CART_KEY }}>
+            let items;
+            try { items = JSON.parse(localStorage.getItem(key) || "[]"); } catch {}
+            if (!Array.isArray(items) || !items.length) document.documentElement.setAttribute("data-cart-empty", "");
+        </script>
+    )}
 
-        <!-- WhatsApp Floating Button -->
-        {
-            whatsappLink && (
-                <a
-                    href={whatsappLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="تواصل عبر الواتساب"
-                    class="group fixed left-4 top-40 z-50"
-                >
-                    <div
-                        class="
-            flex h-12 w-12 items-center overflow-hidden
-            rounded-full bg-green-500 text-white shadow-lg
-            transition-all duration-300
-            group-hover:w-[150px] group-hover:shadow-xl
-          "
-                    >
-                        <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center">
-                            <i class="pi pi-whatsapp text-2xl" />
-                        </div>
-                        <span
-                            class="
-              max-w-0 translate-x-2 whitespace-nowrap text-sm font-medium
-              opacity-0 transition-all duration-300
-              group-hover:max-w-[100px] group-hover:translate-x-0 group-hover:opacity-100
-            "
-                        >
-                            تواصل معنا
-                        </span>
-                    </div>
-                    <span class="sr-only">تواصل معنا عبر الواتساب</span>
-                </a>
-            )
-        }
-
-        <!-- Footer -->
-        <Footer
-            settingsData={settingsData}
-            appVersion={appVersion}
+    <!-- Main Content -->
+    <main class="min-h-screen">
+        <CartComponent
+            settings={settingsData}
+            subscriptionPlan={currentSubscriptionPlan}
+            table={readTable(Astro.cookies)}
             client:load
         />
+    </main>
 
-        <!-- Toast Notifications -->
-        <ToastContainer
-            position="bottom-right"
-            rtl={true}
-            autoClose={3000}
-            hideProgressBar={false}
-            newestOnTop={true}
-            closeOnClick={true}
-            pauseOnFocusLoss={true}
-            draggable={true}
-            pauseOnHover={true}
-            theme="light"
-            client:only="react"
-        />
-    </SettingsProvider>
+    <!-- WhatsApp Floating Button -->
+    <WhatsAppButton phone={floatingWhatsappNumber(settingsData)} />
+
+    <!-- Footer -->
+    <Footer
+        settingsData={settingsData}
+        appVersion={appVersion}
+        client:load
+    />
+
+    <!-- Toast Notifications -->
+    <ToastContainer
+        position="bottom-right"
+        rtl={true}
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={true}
+        closeOnClick={true}
+        pauseOnFocusLoss={true}
+        draggable={true}
+        pauseOnHover={true}
+        theme="light"
+        client:only="react"
+    />
 </Layout>
+
+<style is:global>
+    .ct-cart-none, html[data-cart-empty] .ct-cart-wait { display: none; }
+    html[data-cart-empty] .ct-cart-none { display: block; }
+</style>

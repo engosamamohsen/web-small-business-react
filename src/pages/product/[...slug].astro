@@ -7,9 +7,9 @@ import ColorHandler from "@/layouts/ColorHandler";
 import LoginHandler from "@/layouts/LoginHandler";
 import { ToastContainer } from "react-toastify";
 import FaviconHandler from "@/layouts/FaviconHandler";
-import { SettingsProvider } from "@/providers";
 import { fetchSettings } from "@/hooks/fetchSettings";
-import { buildWhatsAppLink, floatingWhatsappNumber } from "@/lib/whatsapp-order";
+import { floatingWhatsappNumber } from "@/lib/whatsapp-order";
+import WhatsAppButton from "@/components/common/WhatsAppButton";
 import { lookupProduct } from "@/lib/product-lookup";
 import { productPageJsonLd } from "@/lib/product-schema";
 import { FIRST_PAGE, getProductReviews, PAGE_TIMEOUT_MS, productRating, type ProductReviewsPage } from "@/lib/product-reviews/api";
@@ -63,14 +63,7 @@ const menuCategories = productMenu.layout === "vertical"
     ? menuCategoriesFrom(await publicData(apiBase, CATEGORIES_URL).catch(() => null))
     : [];
 const showMenu = menuCategories.length > 0;
-const isLogin = settingsResponse?.ok
-    ? Boolean(settingsResponse?.is_login)
-    : false;
-const cartCount = settingsResponse?.cart_count ?? 0;
 const appVersion = (packageJson as any).version;
-
-// WhatsApp contact link — null for missing/placeholder numbers (shared helper).
-const whatsappLink = buildWhatsAppLink(floatingWhatsappNumber(settingsData));
 
 // Fetch product details — same API contract as before, id-only (src/lib/product-lookup.ts).
 // Missing product: 404 at this address. API down or slow (after one more try): 503 "try again",
@@ -204,100 +197,61 @@ export const prerender = false;
     canonical={canonicalUrl}
     noindex={unlisted}
 >
-    <SettingsProvider
-        initialSettings={settingsData}
-        isLogin={isLogin}
-        cartCount={cartCount}
-        token={token}
+    {/* Not inside <SettingsProvider client:only>: the whole page was hidden until its code arrived, and context never reached these
+        islands anyway (each is its own React root) */}
+    <!-- Color and Login Handlers -->
+    <ColorHandler client:only="react" />
+    <LoginHandler client:only="react" />
+    <FaviconHandler client:load />
+
+    <!-- Header -->
+    <Header settingsData={settingsData || undefined} initialIsLoggedIn={Boolean(settingsResponse?.is_login)} menuButton={showMenu} client:load />
+    {showMenu && (
+        <MenuDrawer categories={menuCategories} subDisplay={productMenu.subcategories} inPlace={false} client:load />
+    )}
+
+    <!-- Main Content -->
+    <main class="min-h-screen">
+        <DetailPage
+            product={productData}
+            settings={settingsData}
+            shippingTexts={shippingPolicyTexts}
+            returnTexts={returnPolicyTexts}
+            codTexts={codPolicyTexts}
+            shippingTerms={shippingPolicyTerms}
+            reviews={reviewsPage}
+            client:load
+        />
+    </main>
+
+    <!-- WhatsApp Floating Button -->
+    <WhatsAppButton phone={floatingWhatsappNumber(settingsData)} />
+
+    <!-- Footer -->
+    <Footer
+        settingsData={settingsData}
+        appVersion={appVersion}
+        client:visible
+    />
+    <!-- Phones: room under the footer for the fixed "Add to cart / Buy now" bar (CartActions) and the lifted
+         "ساعدني أختار" button, so the footer's contact details and policy links are never hidden behind them.
+         Sized in src/styles/floating-room.css. -->
+    <div class="ct-buybar-space" aria-hidden="true"></div>
+
+    <!-- Toast Notifications -->
+    <ToastContainer
+        position="bottom-right"
+        rtl={true}
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={true}
+        closeOnClick={true}
+        pauseOnFocusLoss={true}
+        draggable={true}
+        pauseOnHover={true}
+        theme="light"
         client:only="react"
-    >
-        <!-- Color and Login Handlers -->
-        <ColorHandler client:only="react" />
-        <LoginHandler client:only="react" />
-        <FaviconHandler client:load />
-
-        <!-- Header -->
-        <Header menuButton={showMenu} client:load />
-        {showMenu && (
-            <MenuDrawer categories={menuCategories} subDisplay={productMenu.subcategories} inPlace={false} client:load />
-        )}
-
-        <!-- Main Content -->
-        <main class="min-h-screen">
-            <DetailPage
-                product={productData}
-                settings={settingsData}
-                shippingTexts={shippingPolicyTexts}
-                returnTexts={returnPolicyTexts}
-                codTexts={codPolicyTexts}
-                shippingTerms={shippingPolicyTerms}
-                reviews={reviewsPage}
-                client:load
-            />
-        </main>
-
-        <!-- WhatsApp Floating Button -->
-        {
-            whatsappLink && (
-                <a
-                    href={whatsappLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="تواصل عبر الواتساب"
-                    class="group fixed left-4 top-40 z-50"
-                >
-                    <div
-                        class="
-            flex h-12 w-12 items-center overflow-hidden
-            rounded-full bg-green-500 text-white shadow-lg
-            transition-all duration-300
-            group-hover:w-[150px] group-hover:shadow-xl
-          "
-                    >
-                        <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center">
-                            <i class="pi pi-whatsapp text-2xl" />
-                        </div>
-                        <span
-                            class="
-              max-w-0 translate-x-2 whitespace-nowrap text-sm font-medium
-              opacity-0 transition-all duration-300
-              group-hover:max-w-[100px] group-hover:translate-x-0 group-hover:opacity-100
-            "
-                        >
-                            تواصل معنا
-                        </span>
-                    </div>
-                    <span class="sr-only">تواصل معنا عبر الواتساب</span>
-                </a>
-            )
-        }
-
-        <!-- Footer -->
-        <Footer
-            settingsData={settingsData}
-            appVersion={appVersion}
-            client:visible
-        />
-        <!-- Phones: room under the footer for the fixed "Add to cart / Buy now" bar (CartActions) and the lifted
-             "ساعدني أختار" button, so the footer's contact details and policy links are never hidden behind them.
-             Sized in src/styles/floating-room.css. -->
-        <div class="ct-buybar-space" aria-hidden="true"></div>
-
-        <!-- Toast Notifications -->
-        <ToastContainer
-            position="bottom-right"
-            rtl={true}
-            autoClose={3000}
-            hideProgressBar={false}
-            newestOnTop={true}
-            closeOnClick={true}
-            pauseOnFocusLoss={true}
-            draggable={true}
-            pauseOnHover={true}
-            theme="light"
-            client:only="react"
-        />
-    </SettingsProvider>
+    />
 
     <!-- Product Structured Data (JSON-LD) -->
     <script is:inline type="application/ld+json" set:html={schema} />

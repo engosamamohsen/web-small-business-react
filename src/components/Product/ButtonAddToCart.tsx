@@ -11,6 +11,8 @@ import { useRouter } from "@/lib/navigation";
 import { quickAddPlan } from "@/lib/product/variations";
 import { getEffectiveDiscount, getLinePrices } from "@/lib/pricing-utils";
 import { isOnRequestProduct } from "@/lib/price-request";
+import { earlyTapRef } from "@/lib/early-tap";
+import { startProgress } from "@/lib/nav-progress";
 import { AskPriceButton } from "./AskPriceButton";
 
 export function ButtonAddToCart({ product }: { product: ProductType }) {
@@ -46,7 +48,13 @@ export function ButtonAddToCart({ product }: { product: ProductType }) {
     return (
       <button
         type="button"
-        onClick={() => router.push(buildProductPath(product))}
+        ref={earlyTapRef}
+        data-early-tap=""
+        onClick={() => {
+          const url = buildProductPath(product);
+          startProgress(url);
+          router.push(url);
+        }}
         // ct-choose / ct-choose__icon: restyled by the themes (themed.css); Classic looks as before.
         className="ct-choose items-center gap-1.5 rounded-full bg-[var(--main-color)] px-3 py-1.5 text-xs font-semibold text-white shadow transition-opacity hover:opacity-90"
         aria-label={`اختر خيارات ${product?.name ?? "المنتج"}`}
@@ -62,6 +70,8 @@ export function ButtonAddToCart({ product }: { product: ProductType }) {
   return (
     <button
   type="button"
+  ref={earlyTapRef}
+  data-early-tap=""
   aria-label="أضف إلى السلة"
   aria-busy={loading || undefined}
   disabled={loading}

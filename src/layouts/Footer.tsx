@@ -7,6 +7,7 @@ import { useSettingsData } from "@/providers/SettingsProvider";
 import { useEffect, useState } from "react";
 import { pickReviewsLang, reviewsHref, reviewsStrings, type ReviewsLang } from "@/lib/reviews/strings";
 import { POLICY_PAGES, policyHref, policyStrings } from "@/lib/policy-pages/strings";
+import { contactPhone } from "@/lib/whatsapp-order";
 import PoweredBy from "@/components/common/PoweredBy";
 import { isPlaceholderImage } from "@/lib/placeholder-image";
 
@@ -31,6 +32,7 @@ export default function Footer({ settingsData, appVersion, lang }: FooterProps) 
   const contextSettings = useSettingsData();
   const settings = contextSettings || settingsData;
 
+  const phone = contactPhone(settings);
   const siteName = settings?.name || "Business Platform";
   const year = new Date().getFullYear();
 
@@ -76,10 +78,10 @@ export default function Footer({ settingsData, appVersion, lang }: FooterProps) 
                   {settings.about_us}
                 </p>
               )}
-              {settings?.phone && (
+              {phone && (
                 <div className="ct-footer__contact flex flex-wrap gap-2 text-xs text-gray-400">
                   <Phone size={12} className="mt-0.5" />
-                  {settings.phone.split(" ").map((p: string) => (
+                  {phone.split(" ").map((p: string) => (
                     <a key={p} href={`tel:${p}`} className="hover:text-white">
                       {p}
                     </a>

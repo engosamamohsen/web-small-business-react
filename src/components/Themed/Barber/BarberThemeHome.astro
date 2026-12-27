@@ -145,6 +145,8 @@ const start = groups.length > 0 ? { href: "#services", label: "اختار خدم
         </section>
     )}
 
+    {/* Nothing to show (both numbers hidden, no social links): no empty section */}
+    {(booking || whatsapp || phones.length > 0 || social.instagram || social.facebook || social.tiktok) && (
     <section class="br-contact" id="contact" aria-labelledby="br-contact-title">
         <div class="br-wrap">
             <h2 class="br-h2" id="br-contact-title">{booking ? "الكرسي جاهز" : "كلّمنا"}</h2>
@@ -162,6 +164,7 @@ const start = groups.length > 0 ? { href: "#services", label: "اختار خدم
             )}
         </div>
     </section>
+    )}
 </div>
 
 <script>

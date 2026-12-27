@@ -1,4 +1,4 @@
-import { useState, memo, useCallback, lazy, Suspense } from "react";
+import { useState, memo, useCallback, useLayoutEffect, useRef, lazy, Suspense } from "react";
 import { useCartHook } from "@/hooks/cart/cart";
 import { ProductType, SizeOption, ColorOption } from "@/lib/types";
 import Cookies from "js-cookie";
@@ -11,9 +11,10 @@ import { useSettings } from "@/providers";
 import { storeConfig } from "@/lib/store-config";
 import { getEffectiveDiscount, getLinePrices } from "@/lib/pricing-utils";
 import { isPriceOnRequest } from "@/lib/price-display";
-import { resolveWhatsappNumber } from "@/lib/whatsapp-order";
+import { contactPhone, resolveWhatsappNumber } from "@/lib/whatsapp-order";
 import { AskPriceButton } from "@/components/Product/AskPriceButton";
 import type { CartVariation, SelectionCheck } from "@/lib/product/variations";
+import { earlyTapRef } from "@/lib/early-tap";
 
 // Lazy-load AuthDialog — only needed when user is not logged in
 const AuthDialog = lazy(() => import("@/components/auth/AuthDialog"));
@@ -50,6 +51,11 @@ export const CartActions = memo(({
 }: CartActionsProps) => {
     const [count, setCount] = useState(1);
     const [productNote, setProductNote] = useState("");
+    // A note typed before this code arrived is on the screen: keep it, or the order would go without it
+    const noteField = useRef<HTMLTextAreaElement>(null);
+    useLayoutEffect(() => {
+        if (noteField.current?.value) setProductNote(noteField.current.value);
+    }, []);
     // Options: a required group with no available choice blocks the product; a required
     // group not picked yet blocks adding until the customer picks (message on click).
     const optionsBlocked = !selectionCheck.ok && selectionCheck.reason === "no_choice_available";
@@ -191,6 +197,7 @@ export const CartActions = memo(({
                     </label>
                     <InputTextarea
                         id="product-note"
+                        ref={noteField}
                         value={productNote}
                         onChange={(e) => setProductNote(e.target.value)}
                         rows={3}
@@ -216,6 +223,8 @@ export const CartActions = memo(({
                     <span className="text-sm font-medium text-gray-600">الكمية</span>
                     <div className="ct-in-qty flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-3 py-2">
                         <button
+                            ref={earlyTapRef}
+                            data-early-tap=""
                             onClick={() => setCount((p) => Math.max(p - 1, 1))}
                             disabled={count <= 1}
                             aria-label="تقليل الكمية"
@@ -227,6 +236,8 @@ export const CartActions = memo(({
                             {count}
                         </span>
                         <button
+                            ref={earlyTapRef}
+                            data-early-tap=""
                             onClick={() => setCount((p) => p + 1)}
                             aria-label="زيادة الكمية"
                             className="flex h-7 w-7 items-center justify-center rounded-full text-gray-600 transition hover:bg-gray-100"
@@ -252,13 +263,15 @@ export const CartActions = memo(({
                         <AskPriceButton
                             product={product}
                             variant="page"
-                            contact={{ whatsapp: resolveWhatsappNumber(settings), phone: settings?.phone ?? null }}
+                            contact={{ whatsapp: resolveWhatsappNumber(settings), phone: contactPhone(settings) }}
                         />
                     ) : (
                     <>
                     {/* Add to Cart — outlined */}
                     <button
                         disabled={loading || optionsBlocked || !inStock}
+                        ref={earlyTapRef}
+                        data-early-tap=""
                         onClick={handleAddToCart}
                         className={cn(
                             "ct-in-btn ct-in-btn--line flex flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-[var(--main-color)] px-5 py-3.5 text-sm font-bold text-[var(--main-color)] transition-all duration-200",
@@ -278,6 +291,8 @@ export const CartActions = memo(({
                     {/* Buy Now — filled → goes to /shop/cart */}
                     <button
                         disabled={loading || optionsBlocked || !inStock}
+                        ref={earlyTapRef}
+                        data-early-tap=""
                         onClick={handleBuyNow}
                         className={cn(
                             "ct-in-btn flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--main-color)] px-5 py-3.5 text-sm font-bold text-white shadow-md transition-all duration-200",

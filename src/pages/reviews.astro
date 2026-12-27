@@ -9,7 +9,6 @@ import Header from "@/layouts/Header/Header";
 import Footer from "@/layouts/Footer";
 import ColorHandler from "@/layouts/ColorHandler";
 import FaviconHandler from "@/layouts/FaviconHandler";
-import { SettingsProvider } from "@/providers";
 import ReviewsPage from "@/components/Reviews/ReviewsPage";
 import { fetchSettings } from "@/hooks/fetchSettings";
 import { pickReviewsLang, reviewsStrings } from "@/lib/reviews/strings";
@@ -42,23 +41,23 @@ const title = storeName ? `${t.title} - ${storeName}` : t.title;
 ---
 
 <Layout title={title} description={`${t.lead} ${storeName}`.trim()} favicon={settingsData?.logo} canonical={canonical}>
-    <SettingsProvider initialSettings={settingsData} isLogin={Boolean(settingsResponse?.is_login)} cartCount={settingsResponse?.cart_count ?? 0} token={token} client:only="react">
-        <ColorHandler client:only="react" />
-        <FaviconHandler client:load />
-        <Header client:load />
-        <main class="ct-rv min-h-screen" id="main" lang={lang} dir={t.dir}>
-            <div class="ct-rv-wrap ct-rv-wrap--form">
-                <div class="ct-rv-top">
-                    <div>
-                        <h1 class="ct-rv-title">{t.title}</h1>
-                        <p class="ct-rv-lead">{t.lead}</p>
-                    </div>
-                    {/* No "English" button (owner 2026-11-23): the storefront is not translated yet, so every review link
-                        opens in Arabic. ?lang=en still works for later; reviewsHref keeps the source and branch for it. */}
+    {/* Not inside <SettingsProvider client:only>: the whole page was hidden until its code arrived, and context never reached these
+        islands anyway (each is its own React root) */}
+    <ColorHandler client:only="react" />
+    <FaviconHandler client:load />
+    <Header settingsData={settingsData || undefined} initialIsLoggedIn={Boolean(settingsResponse?.is_login)} client:load />
+    <main class="ct-rv min-h-screen" id="main" lang={lang} dir={t.dir}>
+        <div class="ct-rv-wrap ct-rv-wrap--form">
+            <div class="ct-rv-top">
+                <div>
+                    <h1 class="ct-rv-title">{t.title}</h1>
+                    <p class="ct-rv-lead">{t.lead}</p>
                 </div>
-                <ReviewsPage client:load lang={lang} source={source} form={reviewForm} initialBranch={initialBranch} />
+                {/* No "English" button (owner 2026-11-23): the storefront is not translated yet, so every review link
+                    opens in Arabic. ?lang=en still works for later; reviewsHref keeps the source and branch for it. */}
             </div>
-        </main>
-        <Footer settingsData={settingsData} appVersion={packageJson.version} lang={lang} client:load />
-    </SettingsProvider>
+            <ReviewsPage client:load lang={lang} source={source} form={reviewForm} initialBranch={initialBranch} />
+        </div>
+    </main>
+    <Footer settingsData={settingsData} appVersion={packageJson.version} lang={lang} client:load />
 </Layout>

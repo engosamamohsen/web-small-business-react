@@ -17,7 +17,8 @@ import { localCartCount, LOCAL_CART_EVENT } from "@/lib/cart/local-cart";
 import { loadPrimeTheme } from "@/styles/primereact-theme-lazy";
 import { bookingEnabled } from "@/lib/booking/enabled";
 import { t as bookingText } from "@/lib/booking/strings";
-import { MENU_OPEN_EVENT, MENU_PANEL_ID, MENU_STATE_EVENT } from "@/lib/category/menu-events";
+import { MENU_PANEL_ID, MENU_STATE_EVENT, openMenu } from "@/lib/category/menu-events";
+import { earlyTapRef } from "@/lib/early-tap";
 import { isPlaceholderImage } from "@/lib/placeholder-image";
 import { isBrokenImage } from "@/lib/responsive-image";
 
@@ -168,7 +169,9 @@ export default function Header({ initialIsLoggedIn = false, settingsData, hideSh
                   aria-controls={MENU_PANEL_ID}
                   aria-label="القائمة"
                   title="القائمة"
-                  onClick={() => window.dispatchEvent(new CustomEvent(MENU_OPEN_EVENT))}
+                  ref={earlyTapRef}
+                  data-early-tap=""
+                  onClick={() => void openMenu()}
                 >
                   <MenuIcon aria-hidden="true" />
                 </button>
