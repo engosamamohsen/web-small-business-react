@@ -77,9 +77,9 @@ const ar = {
   honeypot: "اترك هذا الحقل فارغاً",
   // WhatsApp reminder opt-in (only when the store sends reminders; unticked by default)
   reminderOptIn: "ذكّرني بموعدي على واتساب",
-  reminderOptInHint: "رسالة واحدة على رقمك قبل الموعد، بعد ما المحل يأكد الحجز. وتقدر توقف التذكيرات في أي وقت.",
-  reminderOn: "هيوصلك تذكير على واتساب قبل الموعد بعد ما المحل يأكد الحجز.",
-  reminderOnConfirmed: "هيوصلك تذكير على واتساب قبل الموعد.",
+  reminderOptInHint: "رسالة واحدة عن موعدك: لما الحجز يتأكد أو قبل الموعد. وتقدر توقف الرسايل في أي وقت.",
+  reminderOn: "هتوصلك رسالة واتساب بموعدك بعد ما المحل يأكد الحجز.",
+  reminderOnConfirmed: "تذكير واتساب بموعدك مفعّل.",
   summary: "ملخص الحجز",
   total: "الإجمالي",
   duration: "المدة",
