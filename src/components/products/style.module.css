@@ -107,3 +107,14 @@
     transition: none;
   }
 }
+
+/* Dark mode for visitors (src/styles/dark-mode.css): only when the store turned it on and the page is dark */
+:global(html[data-mode="dark"]) .product-swiper :global(.swiper-slide) {
+  background-color: var(--t-surface);
+}
+:global(html[data-mode="dark"]) .product-swiper :global(.swiper-button-prev),
+:global(html[data-mode="dark"]) .product-swiper :global(.swiper-button-next) {
+  background-color: color-mix(in srgb, var(--t-surface) 92%, transparent);
+  border-color: var(--t-line);
+  color: var(--t-ink);
+}

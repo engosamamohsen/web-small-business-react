@@ -134,3 +134,8 @@
     padding-inline: 0.5rem;
   }
 }
+
+/* Dark mode for visitors (src/styles/dark-mode.css): only when the store turned it on and the page is dark */
+:global(html[data-mode="dark"]) .card {
+  background-color: var(--t-surface);
+}

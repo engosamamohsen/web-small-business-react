@@ -25,3 +25,9 @@
   border-bottom: 2px solid #333;
   font-weight: 500;
 }
+
+/* Dark mode for visitors (src/styles/dark-mode.css): only when the store turned it on and the page is dark */
+:global(html[data-mode="dark"]) .tabs { border-bottom-color: var(--t-line); }
+:global(html[data-mode="dark"]) .tabButton { color: var(--t-muted); }
+:global(html[data-mode="dark"]) .tabButton:hover { color: var(--t-ink); background-color: var(--d-soft); }
+:global(html[data-mode="dark"]) .tabButton.active { color: var(--t-ink); border-bottom-color: var(--t-ink); }
