@@ -79,6 +79,11 @@ export interface BookingPublicSettings {
   staff_choice?: boolean;
   branches: BookingBranch[];
   home?: HomeVisitSettings;
+  /**
+   * The store sends automatic WhatsApp reminders (docs/whatsapp-booking-reminders.md step 3): the
+   * wizard shows the customer's own opt-in box, unticked. Missing (older API) = not offered.
+   */
+  whatsapp_reminders?: boolean;
 }
 
 export interface BookingCatalog {
@@ -113,6 +118,8 @@ export interface AppointmentView {
   home_fee?: number;
   /** Who the customer chose (null when they left it to the store, or staff choice is off). */
   staff_name?: string | null;
+  /** The customer asked for a WhatsApp reminder (sent once the store confirms). */
+  whatsapp_reminders?: boolean;
 }
 
 export interface BookingRequest {
@@ -129,6 +136,8 @@ export interface BookingRequest {
   address?: string;
   /** The staff member the customer chose (staff choice on); left out for "anyone available". */
   staff_id?: number | null;
+  /** The customer ticked "remind me on WhatsApp" (only sent when settings.whatsapp_reminders is on). */
+  whatsapp_reminders?: boolean;
   /** Honeypot: always empty from a person. */
   website: string;
 }

@@ -60,6 +60,9 @@ export default function BookingWizard({ catalog, initialServiceIds, initialBranc
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
+  // WhatsApp reminder: the customer's own choice, unticked by default; offered only when the store sends them
+  const remindersOffered = settings.whatsapp_reminders === true;
+  const [remindMe, setRemindMe] = useState(false);
   const [website, setWebsite] = useState(""); // honeypot
   const [errors, setErrors] = useState<{ services?: string; area?: string; address?: string; time?: string; name?: string; phone?: string }>({});
   // Home visits: where, the area (with its fee) and the address.
@@ -227,6 +230,7 @@ export default function BookingWizard({ catalog, initialServiceIds, initialBranc
         notes: notes.trim() || undefined,
         ...locationPayload({ location, cityId, address }),
         ...(chosenStaffId !== null ? { staff_id: chosenStaffId } : {}),
+        ...(remindersOffered && remindMe ? { whatsapp_reminders: true } : {}),
         website,
       });
       saveMyBooking({ ...booking, whatsapp_url: whatsapp?.url ?? null });
@@ -574,6 +578,15 @@ export default function BookingWizard({ catalog, initialServiceIds, initialBranc
             <label htmlFor="bk-notes">{t.notes}</label>
             <textarea id="bk-notes" rows={2} maxLength={500} placeholder={t.notesPlaceholder} value={notes} onChange={(e) => setNotes(e.target.value)} />
           </div>
+          {remindersOffered && (
+            <div className="ct-bk-optin">
+              <input id="bk-remind" type="checkbox" checked={remindMe} aria-describedby="bk-remind-hint" onChange={(e) => setRemindMe(e.target.checked)} />
+              <label htmlFor="bk-remind">
+                <span className="ct-bk-optin__label">{t.reminderOptIn}</span>
+                <span className="ct-bk-optin__hint" id="bk-remind-hint">{t.reminderOptInHint}</span>
+              </label>
+            </div>
+          )}
           {/* Honeypot: hidden from people and screen readers; bots fill it and the server refuses. */}
           <div className="ct-bk-sr" aria-hidden="true">
             <label htmlFor="bk-website">{t.honeypot}</label>
