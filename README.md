@@ -38,7 +38,7 @@ npm run dev              # http://localhost:3000
 | `PUBLIC_BASE_URL` | SSR/build-time fallback **admin API** origin (not the shop URL) |
 | `PUBLIC_DEV_API_ORIGIN` | Tenant used by `npm run dev` (e.g. `https://admin-darsh.cashierthru.com`) |
 | `PUBLIC_LAST_ROUTE_API_URL` | API path prefix (`/api/`) |
-| `PUBLIC_GA_ID` | GA4 measurement ID — one shared property for all tenants (build-time; empty disables) |
+| `ANALYTICS_INGEST_SECRET` | Signs visitor numbers for Laravel (runtime; the same value as Laravel's; empty = no visits counted) |
 | `PUBLIC_GOOGLE_SITE_VERIFICATION` | Search Console HTML-tag token (optional) |
 
 `src/lib/store-config.ts` holds the static app-mode flags (`premium` vs `basic`:

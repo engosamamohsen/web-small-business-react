@@ -104,14 +104,34 @@ const escapeAttr = (value: string) =>
 const marker = (ref: string) => `<meta name="ct-custom-code" data-ct-ref="${escapeAttr(ref)}" />`;
 
 /** Items the storefront can render: custom code, or a known service with a valid ID. */
-export function knownItems(items: TrackingItem[] = [], skipGaId?: string): TrackingItem[] {
+export function knownItems(items: TrackingItem[] = []): TrackingItem[] {
   return items.filter((i) => {
     if (!i || typeof i.ref !== "string") return false;
     if (i.type === "custom") return !!i.code?.trim();
-    const id = validId(i.type, i.id);
-    // The site-wide PUBLIC_GA_ID tag already loads this property: don't count views twice.
-    return !!id && !(i.type === "google_analytics" && id === skipGaId);
+    // CashierThru's own Google tags never get here: Laravel leaves them out (TrackingProviders::isOurs).
+    return !!validId(i.type, i.id);
   });
+}
+
+/**
+ * Pages where a customer types or sees personal details, or whose address holds a private token: checkout (the cart
+ * page itself in stores without full e-commerce), account, sign-in, an order, a booking and a shipment.
+ */
+export function isPrivatePage(path: string, plan?: string): boolean {
+  if (/^\/shop\/cart\/?$/i.test(path)) return plan !== "premium";
+  return /^\/(shop\/checkout|order|booking|user|auth|track)(\/|$)/i.test(path);
+}
+
+const GOOGLE_CODE = /googletagmanager\.com|google-analytics\.com|googleadservices\.com|\bgtag\s*\(|\bGTM-[A-Z0-9]{4,12}\b/i;
+
+/**
+ * No Google tag on a private page, the merchant's own included (owner's decision, 2026-12-16): Google's script reads
+ * the full address and can look for emails and phone numbers on the page. Everything else stays.
+ */
+export function itemsForPage(items: TrackingItem[], path: string, plan?: string): TrackingItem[] {
+  if (!isPrivatePage(path, plan)) return items;
+  return items.filter((i) =>
+    i.type === "custom" ? !GOOGLE_CODE.test(i.code ?? "") : i.type !== "google_analytics" && i.type !== "google_tag_manager");
 }
 
 /** End of <head>: verification tags and the merchant's header code. */

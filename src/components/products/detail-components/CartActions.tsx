@@ -9,6 +9,7 @@ import { toast } from "react-toastify";
 import { ShoppingCart, Zap, Plus, Minus } from "lucide-react";
 import { useSettings } from "@/providers";
 import { storeConfig } from "@/lib/store-config";
+import { trackStore } from "@/lib/visitors/stats";
 import { getEffectiveDiscount, getLinePrices } from "@/lib/pricing-utils";
 import { isPriceOnRequest } from "@/lib/price-display";
 import { resolveWhatsappNumber } from "@/lib/whatsapp-order";
@@ -125,6 +126,8 @@ export const CartActions = memo(({
                 // can show before-vs-after discount.
                 local_original_unit_price: totalPrice,
             });
+            // Stores without full e-commerce take the order on the cart page itself
+            if (!storeConfig.canAuthenticate) trackStore("started_checkout");
             window.location.href = "/shop/cart";
         } catch (error) {
             toast.error(

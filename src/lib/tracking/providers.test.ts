@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { knownItems, headHtml, bodyStartHtml, bodyEndHtml, debugItems, validId } from "./providers";
+import { isPrivatePage, itemsForPage, knownItems, headHtml, bodyStartHtml, bodyEndHtml, debugItems, validId } from "./providers";
 
 const meta = { ref: "a1", type: "meta_pixel", id: "123456789012" };
 const gsc = { ref: "a2", type: "google_search_console", id: "abcDEF123_-abcDEF123_-xyz" };
@@ -27,9 +27,31 @@ describe("knownItems", () => {
     expect(items.map((i) => i.ref)).toEqual(["a1", "c2"]);
   });
 
-  it("skips a GA property the site-wide PUBLIC_GA_ID tag already loads", () => {
-    expect(knownItems([ga], "G-ABC1234")).toEqual([]);
-    expect(knownItems([ga], "G-OTHER99")).toEqual([ga]);
+  it("keeps the merchant's own Google tags", () => {
+    expect(knownItems([ga, meta])).toEqual([ga, meta]);
+  });
+});
+
+describe("private pages", () => {
+  const gtm = { ref: "a4", type: "google_tag_manager", id: "GTM-ABC1234" };
+  const pasted = (code: string) => ({ ref: "p", type: "custom", placement: "body" as const, code });
+
+  it("knows the pages with a customer's details", () => {
+    for (const path of ["/shop/checkout", "/shop/checkout/", "/shop/cart", "/order/12", "/booking/abc", "/user/profile", "/auth/reset-password", "/track/CT1"])
+      expect(isPrivatePage(path, "basic"), path).toBe(true);
+    for (const path of ["/", "/product/5-tea", "/products/tea", "/services", "/book", "/reviews", "/trackers"])
+      expect(isPrivatePage(path, "basic"), path).toBe(false);
+    // Full e-commerce: the cart is only a list, the checkout is the next page
+    expect(isPrivatePage("/shop/cart", "premium")).toBe(false);
+    expect(isPrivatePage("/shop/checkout", "premium")).toBe(true);
+  });
+
+  it("loads no Google tag there, and keeps the merchant's other tags", () => {
+    const all = [meta, gsc, ga, gtm, footCode, pasted("<script async src='https://www.googletagmanager.com/gtag/js?id=AW-1'></script>"), pasted("<script>gtag ('event','x')</script>")];
+    expect(itemsForPage(all, "/shop/cart", "basic")).toEqual([meta, gsc, footCode]);
+    const html = [headHtml, bodyStartHtml, bodyEndHtml].map((f) => f(itemsForPage(all, "/shop/checkout", "premium"))).join("");
+    expect(html).not.toMatch(/googletagmanager|gtag|GTM-|G-ABC/);
+    expect(itemsForPage(all, "/", "basic")).toBe(all);
   });
 });
 

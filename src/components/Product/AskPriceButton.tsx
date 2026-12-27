@@ -2,6 +2,7 @@
 
 import { MessageCircle } from "lucide-react";
 import { buildProductPath } from "@/lib/product-url";
+import { trackStore } from "@/lib/visitors/stats";
 import { ASK_PRICE, askPriceHref, storeContact, type StoreContact } from "@/lib/price-request";
 
 /**
@@ -29,8 +30,10 @@ export function AskPriceButton({
         if (!href) {
             window.location.assign(path); // no WhatsApp or phone: the product page says "اطلب السعر"
         } else if (href.startsWith("tel:")) {
+            trackStore("phone_click");
             window.location.href = href;
         } else {
+            trackStore("whatsapp_click");
             window.open(href, "_blank", "noopener");
         }
     };

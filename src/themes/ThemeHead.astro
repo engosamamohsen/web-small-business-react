@@ -8,4 +8,6 @@ import { fontsHref, resolveTheme } from "./registry";
 const href = fontsHref(resolveTheme(Astro.locals.theme));
 ---
 
+<!-- Their addresses can hold an email or a code: the next page (and its tags) gets the website name only -->
+<meta name="referrer" content="strict-origin" />
 {href && <link href={href} rel="stylesheet" />}

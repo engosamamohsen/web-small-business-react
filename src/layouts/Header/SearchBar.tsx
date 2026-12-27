@@ -6,6 +6,7 @@ import { Search } from "lucide-react";
 import Image from "@/components/common/Image";
 import { fetchHookClient } from "@/hooks/fetch-hook-client";
 import { productLinkFrom } from "@/lib/product-url";
+import { trackStore } from "@/lib/visitors/stats";
 import { isPriceOnRequest, PRICE_ON_REQUEST } from "@/lib/price-display";
 
 type Category = {
@@ -79,6 +80,7 @@ export default function SearchBar() {
                         : [];
 
                 setResults(products);
+                trackStore(products.length ? "search" : "search_empty");
             } catch (error: any) {
                 if (error?.name !== "AbortError") {
                     console.error(error);

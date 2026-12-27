@@ -71,6 +71,15 @@ const ar = {
             "المتجر بيستخدم البيانات اللي بتكتبها في الطلب (زي الاسم ورقم الهاتف والعنوان) عشان يجهز طلبك ويتواصل معاك بخصوصه.",
         ],
     },
+    /** The visitor's own switch for the visit numbers (src/components/Policies/VisitCounting.astro) */
+    counting: {
+        title: "احتساب زياراتك",
+        on: "زياراتك محسوبة ضمن إحصائيات هذا الموقع.",
+        off: "تم الإيقاف. لا نحسب زياراتك لهذا الموقع من هذا المتصفح، وحذفنا الأرقام المحفوظة عليه.",
+        browser: "متصفحك يطلب عدم التتبع، لذلك لا نحسب زياراتك.",
+        stop: "أوقف احتساب زياراتي",
+        start: "اسمح باحتساب زياراتي",
+    },
     contactTitle: "التواصل مع المتجر",
     contact: {
         name: "المتجر:",
@@ -126,6 +135,14 @@ const en: Strings = {
         privacy: [
             "The store uses the details you enter with your order (such as your name, phone number and address) to prepare your order and contact you about it.",
         ],
+    },
+    counting: {
+        title: "Counting your visits",
+        on: "Your visits are counted in this website's numbers.",
+        off: "Switched off. Your visits to this website from this browser are not counted, and the numbers saved on it were deleted.",
+        browser: "Your browser asks not to be tracked, so your visits are not counted.",
+        stop: "Stop counting my visits",
+        start: "Allow counting my visits",
     },
     contactTitle: "Contact the store",
     contact: {

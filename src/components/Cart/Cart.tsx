@@ -13,6 +13,7 @@ import { useCart, useSettings, type SettingsData } from "@/providers";
 import { cn } from "@/utils/utils";
 import { buildProductPath } from "@/lib/product-url";
 import { storeConfig } from "@/lib/store-config";
+import { trackStore } from "@/lib/visitors/stats";
 import {
   buildWhatsAppGreeting,
   buildWhatsAppOrderUrl,
@@ -335,6 +336,7 @@ const OrderSummary = ({
         <>
           <Link
             href="/shop/checkout"
+            onClick={() => trackStore("started_checkout")}
             className="block w-full rounded-lg bg-orange-500 py-3 text-center font-semibold text-white transition-colors hover:bg-orange-600"
           >
             إتمام الشراء

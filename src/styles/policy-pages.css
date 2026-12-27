@@ -39,6 +39,14 @@
 .ct-pp-note--fallback { background: var(--pp-soft); }
 .ct-pp-contact { padding: 1rem; border: 1px solid var(--pp-line); border-radius: var(--pp-radius-lg); background: var(--pp-surface); }
 
+.ct-pp-count { margin: 0 0 0.8rem; line-height: 1.7; }
+.ct-pp-btn { min-height: 44px; padding: 0.5rem 1.1rem; border: 1px solid var(--pp-accent); border-radius: 999px; background: transparent; color: var(--pp-ink); font-family: inherit; font-size: 0.95rem; font-weight: 700; line-height: 1.4; cursor: pointer; }
+.ct-pp-btn:hover { background: var(--pp-soft); }
+.ct-pp-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--pp-accent) 45%, transparent); outline-offset: 2px; }
+.ct-pp-btn[hidden] { display: none; }
+visit-counting { display: block; }
+visit-counting[hidden] { display: none; }
+
 .ct-pp-back { margin: 1.5rem 0 0; }
 .ct-pp-back a { color: var(--pp-accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .ct-pp-back a:focus-visible { outline: 3px solid color-mix(in srgb, var(--pp-accent) 45%, transparent); outline-offset: 2px; }

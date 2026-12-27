@@ -6,10 +6,14 @@ declare namespace App {
         // Set by src/middleware.ts so every SSR page gets the right tenant.
         // Example: "https://admin-roka.cashierthru.com/api/"
         apiBase: string;
+        // This host belongs to no store: apiBase is the default store's. Never count a visit there (src/pages/ct-visit.ts).
+        tenantUnknown?: boolean;
         // Tracking services from the dashboard (setting-profile `tracking`), and
         // whether ?ct_debug=1 asked for the test panel. Rendered by Tracking.astro.
         tracking?: import("@/lib/tracking/providers").TrackingItem[];
         trackingDebug?: boolean;
+        // Visitor numbers (setting-profile `visitor_stats`); null when off, undefined when unknown. See src/lib/visitors/stats.ts.
+        visitorStats?: import("@/lib/visitors/stats").VisitorStats | null;
         // Website theme to draw (src/themes/registry.ts), and whether it is the
         // owner's preview from the dashboard rather than the saved theme.
         theme: import("@/themes/registry").ThemeKey;

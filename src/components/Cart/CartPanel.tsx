@@ -10,6 +10,8 @@ import { CartItemType } from "@/types/types";
 import { useSettings } from "@/providers";
 import { fetchSettings } from "@/hooks/fetchSettings";
 import { computeOrderTotals } from "@/lib/cart/order-totals";
+import { storeConfig } from "@/lib/store-config";
+import { trackStore } from "@/lib/visitors/stats";
 
 interface CartPanelProps {
     isOpen: boolean;
@@ -97,8 +99,9 @@ const MobileBottomSheet = ({ isOpen, onClose, items, total, vat, vatRate, loadin
                 onClick={onClose}
             />
 
-            {/* Sheet */}
+            {/* Sheet (in the page at every width). data-cart-panel: src/styles/floating-room.css hides the floating helper button */}
             <div
+                data-cart-panel={isOpen ? "open" : "closed"}
                 className={cn(
                     "fixed bottom-0 left-0 right-0 z-50 rounded-t-3xl bg-white shadow-2xl transition-transform duration-300 ease-out md:hidden",
                     isOpen ? "translate-y-0" : "translate-y-full"
@@ -142,6 +145,8 @@ const MobileBottomSheet = ({ isOpen, onClose, items, total, vat, vatRate, loadin
                     <div className="flex flex-col gap-3">
                         <Link
                             href="/shop/cart"
+                            // Stores without full e-commerce take the order on the cart page itself
+                            onClick={() => !storeConfig.canAuthenticate && trackStore("started_checkout")}
                             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--main-color)] py-4 text-base font-semibold text-white shadow-md transition hover:opacity-90"
                         >
                             <ShoppingCart size={18} />
@@ -240,6 +245,7 @@ const DesktopSidebar = ({ isOpen, onClose, items, total, vat, vatRate, loading }
                         </div>
                         <Link
                             href="/shop/checkout"
+                            onClick={() => trackStore("started_checkout")}
                             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--main-color)] py-4 text-base font-semibold text-white shadow-md transition hover:opacity-90"
                         >
                             إتمام الشراء
@@ -288,6 +294,7 @@ export default function CartPanel({ isOpen, onClose }: CartPanelProps) {
     // Refetch from v1/basket every time the panel opens
     useEffect(() => {
         if (isOpen) {
+            trackStore("view_cart");
             retry();
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps

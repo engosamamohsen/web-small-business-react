@@ -5,6 +5,8 @@
 // the store API), or a short true fallback when the API fails. Every theme (the theme tokens style it), both store
 // kinds, Arabic (default) and English (?lang=en). No JSON-LD at all: never Product or Offer data on these pages.
 import Layout from "@/layouts/Layout.astro";
+import VisitCounting from "./VisitCounting.astro";
+import { storeMeasured } from "@/lib/visitors/stats";
 import Header from "@/layouts/Header/Header";
 import Footer from "@/layouts/Footer";
 import ColorHandler from "@/layouts/ColorHandler";
@@ -63,6 +65,8 @@ const t = policyStrings(lang);
                         </ul>
                     </section>
                 )}
+
+                {page === "privacy" && storeMeasured(Astro.locals) && <VisitCounting lang={lang} />}
 
                 {data.contact.items.length > 0 && (
                     <section class="ct-pp-section ct-pp-contact">

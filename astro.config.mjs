@@ -23,9 +23,8 @@ export default defineConfig({
     // resolving each tenant's host + catalogue per request.
     //
     // NOTE: @astrojs/partytown was removed too — it only existed to run
-    // Google Analytics in a web worker, but Partytown is unreliable for GA4
-    // Realtime/DebugView. gtag now loads on the main thread directly
-    // (src/components/Analytics.astro).
+    // Google Analytics in a web worker. Store websites no longer load a
+    // platform Google tag (visits: src/lib/visitors).
   ],
 
   image: {

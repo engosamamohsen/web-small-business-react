@@ -39,6 +39,15 @@ describe("room for the floating buttons at the end of every page", () => {
         expect(read("src/pages/product/[...slug].astro")).toContain('<div class="ct-buybar-space" aria-hidden="true"></div>');
     });
 
+    it("the helper button steps aside while the cart panel is open, and is not on the cart and checkout pages", () => {
+        expect(css).toMatch(/^body:has\(\[data-cart-panel="open"\]\) \[data-floating-helper\] \{ visibility: hidden; pointer-events: none; \}/m);
+        expect(read("src/components/Cart/CartPanel.tsx")).toContain('data-cart-panel={isOpen ? "open" : "closed"}');
+        const rule = read("src/layouts/Layout.astro").match(/!\/(.+)\/\.test\(path\)/)?.[1] ?? "";
+        const hidden = new RegExp(rule);
+        for (const path of ["/shop/cart", "/shop/cart/", "/shop/checkout"]) expect(hidden.test(path)).toBe(true);
+        for (const path of ["/", "/product/78/x", "/products/shop", "/book"]) expect(hidden.test(path)).toBe(false);
+    });
+
     it("the footer no longer adds the late 288px padding on product pages", () => {
         const footer = read("src/layouts/Footer.tsx");
         expect(footer).not.toContain("pb-72");

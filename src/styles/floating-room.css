@@ -9,11 +9,16 @@
  *   - phone product page (< 768px): the fixed Add to cart / Buy now bar is up to 113px high; the
  *     "ساعدني أختار" button is lifted above it (112px + 56px = 168px), + 16px gap = 184px
  * Global (not scoped) so the :has() selectors can see the whole page. Hooks: data-floating-helper (MealHelperFab),
- * data-floating-whatsapp (WhatsAppButton), .ct-buybar-space (src/pages/product/[...slug].astro).
+ * data-floating-whatsapp (WhatsAppButton), .ct-buybar-space (src/pages/product/[...slug].astro),
+ * data-cart-panel (CartPanel).
  */
 .ct-buybar-space { display: none; }
 
 body:has([data-floating-helper], [data-floating-whatsapp]) footer.ct-footer { padding-bottom: 104px; }
+
+/* While the cart panel is open the helper button steps aside: it covered "عرض السلة والدفع" (vivo, 2026-12-17). It is
+   back as soon as the panel closes. The cart and checkout pages don't have it at all (Layout.astro). */
+body:has([data-cart-panel="open"]) [data-floating-helper] { visibility: hidden; pointer-events: none; }
 
 @media (max-width: 767px) {
     .ct-buybar-space { display: block; height: 120px; }

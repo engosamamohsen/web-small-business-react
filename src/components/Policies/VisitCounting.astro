@@ -1,0 +1,42 @@
+---
+// Privacy page: the visitor switches the counting of their visits off or on (src/lib/visitors/source.ts). Shown only
+// on a store that counts visits. Without JavaScript nothing is counted, so nothing is shown.
+import { policyStrings, type PolicyLang } from "@/lib/policy-pages/strings";
+
+interface Props {
+    lang: PolicyLang;
+}
+const t = policyStrings(Astro.props.lang).counting;
+---
+
+<visit-counting class="ct-pp-section ct-pp-contact" id="visit-counting" hidden data-on={t.on} data-off={t.off} data-browser={t.browser} data-stop={t.stop} data-start={t.start}>
+    <h2 class="ct-pp-h2">{t.title}</h2>
+    <p class="ct-pp-count" role="status"></p>
+    <button type="button" class="ct-pp-btn"></button>
+</visit-counting>
+
+<script>
+    import { browserSaysNo, setVisitorsAllowed, visitorsAllowed } from "@/lib/visitors/source";
+
+    // An element of its own: the page's island draws its content again after this script ran
+    class VisitCounting extends HTMLElement {
+        connectedCallback() {
+            const status = this.querySelector("p");
+            const button = this.querySelector("button");
+            if (!status || !button) return;
+            const show = () => {
+                const allowed = visitorsAllowed();
+                status.textContent = (browserSaysNo() ? this.dataset.browser : allowed ? this.dataset.on : this.dataset.off) ?? "";
+                button.textContent = (allowed ? this.dataset.stop : this.dataset.start) ?? "";
+                button.hidden = browserSaysNo();
+            };
+            button.onclick = () => {
+                setVisitorsAllowed(!visitorsAllowed());
+                show();
+            };
+            show();
+            this.hidden = false;
+        }
+    }
+    customElements.define("visit-counting", VisitCounting);
+</script>

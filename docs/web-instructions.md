@@ -1,5 +1,7 @@
 # Web Instructions — configuration values & where to change them
 
+> **2026-12-16:** `PUBLIC_GA_ID` is no longer read. Store websites load no CashierThru Google tag; visits are counted by CashierThru itself (`src/lib/visitors`, `ANALYTICS_INGEST_SECRET`). The Google Analytics steps below are history.
+
 Practical operator guide: every value you may need to set for a deployment, the
 **exact file** that holds it, the format, and whether changing it needs a
 **rebuild**. 🟢 canonical.

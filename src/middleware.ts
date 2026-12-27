@@ -139,6 +139,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const { origin: adminOrigin, fallback: tenantUnknown, custom: customDomain } = deriveAdminOrigin(hostname, protocol);
     const apiBase = `${adminOrigin}/api/`;
     context.locals.apiBase = apiBase;
+    context.locals.tenantUnknown = Boolean(tenantUnknown);
 
     // Sitemap last known-good copy (src/lib/sitemap.ts): nothing is confirmed until the checks below
     // say so; a failed lookup never confirms anything.
@@ -267,6 +268,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
             // Only when the tenant is known: on the PUBLIC_BASE_URL fallback every store
             // would get the default tenant's pixels and send its visitors to that account.
             context.locals.tracking = tenantUnknown ? [] : settings.tracking ?? [];
+            context.locals.visitorStats = tenantUnknown ? null : settings.ok ? settings.visitor_stats ?? null : undefined;
             if (!tenantUnknown) {
                 context.locals.plan = planFromSettings(settings);
                 context.locals.socialLogin = settings.social_login ?? [];

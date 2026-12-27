@@ -8,6 +8,7 @@
 //                    the dashboard's "Check my store" reads, and the test panel
 import {
     knownItems,
+    itemsForPage,
     headHtml,
     bodyStartHtml,
     bodyEndHtml,
@@ -23,7 +24,11 @@ const { part } = Astro.props;
 // Prerendered pages (404/500) are built once for every tenant: no per-store tracking there.
 const items = Astro.isPrerendered
     ? []
-    : knownItems(Astro.locals.tracking, import.meta.env.PUBLIC_GA_ID || undefined);
+    : itemsForPage(
+          knownItems(Astro.locals.tracking),
+          Astro.url.pathname,
+          Astro.locals.plan,
+      );
 const debug = part === "bodyEnd" && Astro.locals.trackingDebug === true;
 
 const html =

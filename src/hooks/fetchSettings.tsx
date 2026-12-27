@@ -1,4 +1,5 @@
 // src/hooks/fetchSettings.ts
+import { visitorStatsFrom, type VisitorStats } from "@/lib/visitors/stats";
 import { codPolicyFrom, returnsPolicyFrom, shippingPolicyFrom, type CodPolicy, type ReturnsPolicy, type ShippingPolicy } from "@/lib/store-policies";
 import { getApiUrl } from "@/lib/config";
 import type { CurrentSubscriptionPlan } from "@/lib/subscription";
@@ -79,6 +80,8 @@ export type SettingsResponse = {
   // Q1 (Laravel docs/store-activation-plan.md 11): a Testing / QA store. Open as usual, but every page says
   // noindex, nofollow, the sitemap is empty and robots.txt has no Sitemap line (src/lib/indexing.ts).
   never_index?: boolean;
+  // Visitor numbers (src/lib/visitors/stats.ts): {on: true}, or null when off for this store.
+  visitor_stats?: VisitorStats | null;
   // Top-level sibling of `data` in the setting-profile response. Drives the
   // expired-store lockout (see src/lib/subscription.ts + src/middleware.ts).
   current_subscription_plan?: CurrentSubscriptionPlan | null;
@@ -125,6 +128,7 @@ const serverSettingsCache = new Map<
     returns: ReturnsPolicy | null;
     cod: CodPolicy | null;
     never_index: boolean;
+    visitor_stats: VisitorStats | null;
     timestamp: number;
   }
 >();
@@ -230,6 +234,7 @@ async function fetchSettingsBase(token?: string, baseUrl?: string): Promise<Sett
       returns: returnsPolicyFrom(result.returns),
       cod: codPolicyFrom(result.cod),
       never_index: result.never_index === true,
+      visitor_stats: visitorStatsFrom(result.visitor_stats),
       is_login: result.is_login ?? false,
       cart_count: result.cart_count ?? 0,
       ok: true,
@@ -280,6 +285,7 @@ export async function fetchSettings(
           returns: cached.returns,
           cod: cached.cod,
           never_index: cached.never_index,
+          visitor_stats: cached.visitor_stats,
           ok: true,
           status: 200,
         };
@@ -344,6 +350,7 @@ function refresh(
             returns: result.returns ?? null,
             cod: result.cod ?? null,
             never_index: result.never_index === true,
+            visitor_stats: result.visitor_stats ?? null,
             timestamp: Date.now(),
           });
         } else {
